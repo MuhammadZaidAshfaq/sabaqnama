@@ -58,6 +58,16 @@ export const courses = pgTable(
     examType: text("exam_type").notNull().default("final"),
     examDate: date("exam_date"),
     isSample: boolean("is_sample").notNull().default(false),
+    // Catalog link, set when the course was created from the level/class/subject picker (lib/catalog.js)
+    // instead of typed freehand. Null for older courses and for a university course with no real
+    // per-subject catalog (lib/education.js / lib/uol.js) to pick from.
+    level: text("level"), // matric | inter | olevel | alevel | university
+    classGrade: integer("class_grade"), // 9–12
+    groupId: text("group_id"), // e.g. pre-medical, ics
+    boardId: text("board_id"), // matric / inter board
+    subjectId: text("subject_id"), // lib/catalog.js subject id
+    university: text("university"), // university-level courses only
+    degree: text("degree"), // university-level courses only
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },

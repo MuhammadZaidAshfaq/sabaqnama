@@ -8,6 +8,20 @@ import { Button, Card, Badge, EmptyState, ErrorBlock, LoadingBlock, PageHeader }
 import { PlusIcon, BooksIcon } from "@/components/icons";
 import { CourseFormModal } from "@/components/CourseFormModal";
 import { SampleButton } from "@/components/Dashboard";
+import { LEVEL_BY_ID, CLASS_NAMES, BOARD_BY_ID, subjectInfo } from "@/lib/catalog";
+
+/** "Class 9 · Physics · BISE Lahore", "O Level · Physics", or "University of Lahore · BS …". */
+function catalogLine(c) {
+  if (!c.level) return null;
+  if (c.level === "university") return c.degree || c.university ? [c.university, c.degree].filter(Boolean).join(" · ") : null;
+  const lvl = LEVEL_BY_ID[c.level];
+  if (!lvl) return null;
+  const subject = c.subjectId ? subjectInfo(c.level, c.subjectId)?.name : null;
+  if (lvl.kind === "cambridge") return [lvl.long, subject].filter(Boolean).join(" · ");
+  return [c.classGrade ? CLASS_NAMES[c.classGrade] : null, subject, c.boardId ? BOARD_BY_ID[c.boardId]?.short : null]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 export function CoursesList() {
   const router = useRouter();
@@ -70,6 +84,7 @@ export function CoursesList() {
                     {c.isSample && <Badge tone="outline">Sample</Badge>}
                   </div>
                   <div className="truncate font-medium">{c.title}</div>
+                  {catalogLine(c) && <div className="truncate text-[13px] text-ink-3">{catalogLine(c)}</div>}
                   <div className="mt-0.5 flex flex-wrap gap-x-3 text-[13.5px] text-ink-3">
                     <span>{plural(c.topicCount, "topic")}</span>
                     <span>{plural(c.paperCount, "paper")}</span>

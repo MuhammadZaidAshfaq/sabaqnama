@@ -17,6 +17,13 @@ export const GET = route(async (req) => {
       examType: c.examType,
       examDate: c.examDate,
       isSample: c.isSample,
+      level: c.level,
+      classGrade: c.classGrade,
+      groupId: c.groupId,
+      boardId: c.boardId,
+      subjectId: c.subjectId,
+      university: c.university,
+      degree: c.degree,
       createdAt: c.createdAt,
       topicCount: sql`(select count(*) from topics t where t.course_id = ${c.id})`.mapWith(Number),
       paperCount:
