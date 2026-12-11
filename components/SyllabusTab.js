@@ -86,6 +86,7 @@ export function SyllabusTab({ course, topics, onChanged }) {
   const [outline, setOutline] = useState("");
   const [mode, setMode] = useState(topics.length ? "append" : "replace");
   const [busy, setBusy] = useState(false);
+  const [drafting, setDrafting] = useState(false);
   const [notice, setNotice] = useState(null);
   const [newTopic, setNewTopic] = useState("");
   const [adding, setAdding] = useState(false);
@@ -114,6 +115,24 @@ export function SyllabusTab({ course, topics, onChanged }) {
     }
   }
 
+  async function draft() {
+    setDrafting(true);
+    setNotice(null);
+    try {
+      const res = await api(`/api/courses/${course.id}/syllabus/draft`, { method: "POST", body: { mode } });
+      setNotice({
+        tone: "success",
+        text: `Drafted ${res.added} topic${res.added === 1 ? "" : "s"} from the AI's own knowledge of this course — check them below, they're a starting point, not an official document.`,
+      });
+      onChanged();
+    } catch (err) {
+      setNotice({ tone: "error", text: err.message });
+    } finally {
+      setDrafting(false);
+      refreshCredits();
+    }
+  }
+
   async function add(e) {
     e.preventDefault();
     setAdding(true);
@@ -136,6 +155,15 @@ export function SyllabusTab({ course, topics, onChanged }) {
         <p className="mt-0.5 text-[14px] text-ink-3">
           Copy it from the LMS or the outline PDF. Sabaqnama lists the exam topics · 1 AI credit
         </p>
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-paper-2 p-3">
+          <p className="text-[13.5px] text-ink-2">
+            Don&rsquo;t have an outline handy? The AI can draft one from its own knowledge of this course&rsquo;s
+            real syllabus — review it after, it&rsquo;s a starting point.
+          </p>
+          <Button type="button" variant="secondary" size="sm" loading={drafting} onClick={draft} className="shrink-0">
+            Auto-draft · 1 credit
+          </Button>
+        </div>
         <form onSubmit={extract} className="mt-4 space-y-3">
           <Field htmlFor="outline" hint={`${outline.trim().length}/12000 characters · at least 60`}>
             <Textarea

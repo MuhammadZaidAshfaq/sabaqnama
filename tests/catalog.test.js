@@ -11,6 +11,7 @@ import {
   libraryYears,
   slotLabel,
   courseFor,
+  subjectLabelFor,
   CAMBRIDGE_SUBJECTS,
 } from "@/lib/catalog";
 
@@ -109,5 +110,23 @@ describe("Catalog", () => {
       title: "Computer Science · Class 11",
     });
     expect(courseFor({ level: "olevel", subjectId: "physics" }).code).toBe("OL 5054");
+  });
+
+  it("describes a course in plain English for the AI to draft a syllabus from", () => {
+    expect(
+      subjectLabelFor({ level: "matric", classGrade: 9, boardId: "lahore", subjectId: "physics", title: "x" }),
+    ).toBe("Physics — Class 9 (SSC Part I), BISE Lahore (Pakistan)");
+    expect(subjectLabelFor({ level: "olevel", subjectId: "physics", title: "x" })).toBe(
+      "Physics — Cambridge O Level",
+    );
+    expect(
+      subjectLabelFor({
+        level: "university",
+        university: "University of Lahore",
+        degree: "BS Robotics and Artificial Intelligence",
+        title: "Linear Algebra",
+      }),
+    ).toBe("Linear Algebra, a course in BS Robotics and Artificial Intelligence at University of Lahore");
+    expect(subjectLabelFor({ level: null, title: "My Old Course" })).toBe("My Old Course");
   });
 });

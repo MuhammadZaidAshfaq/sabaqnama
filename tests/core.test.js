@@ -5,6 +5,7 @@ import * as courses from "@/app/api/courses/route.js";
 import * as course from "@/app/api/courses/[id]/route.js";
 import * as topicsRoute from "@/app/api/courses/[id]/topics/route.js";
 import * as syllabus from "@/app/api/courses/[id]/syllabus/route.js";
+import * as syllabusDraft from "@/app/api/courses/[id]/syllabus/draft/route.js";
 import * as retag from "@/app/api/courses/[id]/retag/route.js";
 import * as radar from "@/app/api/courses/[id]/radar/route.js";
 import * as topic from "@/app/api/topics/[id]/route.js";
@@ -122,6 +123,23 @@ describe("Syllabus → topics (AI step 1)", () => {
     });
     expect(res.status).toBe(201);
     expect(res.data.added).toBeGreaterThanOrEqual(4);
+  });
+
+  it("TC-15b drafts a syllabus from the course itself when there's no outline to paste", async () => {
+    // A separate course, so this doesn't disturb the topics `courseId` needs for later tests.
+    const made = await call(courses.POST, {
+      method: "POST",
+      cookie: A,
+      body: { code: "PHY-9", title: "Physics · Class 9", examType: "final" },
+    });
+    const res = await call(syllabusDraft.POST, {
+      method: "POST",
+      cookie: A,
+      params: { id: made.data.course.id },
+      body: { mode: "replace" },
+    });
+    expect(res.status).toBe(201);
+    expect(res.data.added).toBeGreaterThan(0);
   });
 
   it("TC-16 adds, renames and deletes topics; blocks duplicates", async () => {
