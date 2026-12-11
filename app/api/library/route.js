@@ -7,7 +7,7 @@ import { assertCredits, recordUsage } from "@/lib/limits";
 import { saveFile, deleteFiles } from "@/lib/storage";
 import { readPaperFiles } from "@/lib/paper-files";
 import { cleanExtraction, PipelineError } from "@/lib/pipeline";
-import { extractQuestions, modelName, AiError } from "@/lib/ai";
+import { extractQuestions, modelUsed, AiError } from "@/lib/ai";
 import { PROMPT_VERSION } from "@/lib/prompts";
 import { isCambridge, slotLabel, subjectInfo, validateSlot } from "@/lib/catalog";
 import { librarySummary, libraryGrid, findSharedDuplicate } from "@/lib/library";
@@ -85,9 +85,11 @@ export const POST = route(async (req) => {
       stored.push(await saveFile(`library/${paper.id}/page-${i + 1}.${f.ext}`, f.buffer, f.contentType));
     }
     const label = slotLabel(meta);
-    const extraction = cleanExtraction(
-      await extractQuestions(files, { code: subjectInfo(meta.level, meta.subjectId).code, title: label }),
-    );
+    const raw = await extractQuestions(files, {
+      code: subjectInfo(meta.level, meta.subjectId).code,
+      title: label,
+    });
+    const extraction = cleanExtraction(raw);
     const rows = extraction.questions.map((q, i) => ({
       libraryPaperId: paper.id,
       number: q.number,
@@ -107,7 +109,7 @@ export const POST = route(async (req) => {
           questionCount: rows.length,
           totalMarks,
           legibility: extraction.legibility,
-          model: modelName(),
+          model: modelUsed(raw, "extract"),
           promptVersion: PROMPT_VERSION,
         })
         .where(eq(schema.libraryPapers.id, paper.id));

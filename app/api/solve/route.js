@@ -5,7 +5,7 @@ import { SolveInput } from "@/lib/validators";
 import { requireUser } from "@/lib/auth";
 import { getOwnedQuestion, getOwnedPractice, getOwnedCourse, getOwnedMock } from "@/lib/data";
 import { assertCredits, recordUsage } from "@/lib/limits";
-import { solveQuestion, modelName, AiError } from "@/lib/ai";
+import { solveQuestion, modelUsed, AiError } from "@/lib/ai";
 import { PROMPT_VERSION } from "@/lib/prompts";
 import { loadAttempts, levelFor } from "@/lib/course-data";
 
@@ -122,7 +122,7 @@ export const POST = route(async (req) => {
       ...input,
       content: solution,
       language,
-      model: modelName(),
+      model: modelUsed(solution, "solve"),
       promptVersion: PROMPT_VERSION,
     })
     .onConflictDoNothing();

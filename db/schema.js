@@ -21,8 +21,13 @@ export const users = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     passwordHash: text("password_hash").notNull(),
-    university: text("university"),
-    program: text("program"),
+    // where the student studies: university, or a board class (matric / inter), or Cambridge
+    studyLevel: text("study_level").notNull().default("university"),
+    university: text("university"), // university name, or the school / college name
+    program: text("program"), // degree (university students)
+    boardId: text("board_id"), // matric / inter: lib/catalog.js board
+    classGrade: integer("class_grade"), // 9–12
+    groupId: text("group_id"), // e.g. pre-medical, ics
     feedbackLanguage: text("feedback_language").notNull().default("en"),
     createdAt: createdAt(),
   },

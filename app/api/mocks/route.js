@@ -5,7 +5,7 @@ import { MockCreateInput, uuid } from "@/lib/validators";
 import { requireUser } from "@/lib/auth";
 import { getOwnedCourse, comparePapers, paperSource } from "@/lib/data";
 import { assertCredits, recordUsage } from "@/lib/limits";
-import { generateMockPaper, writeMarkingGuides, modelName, AiError } from "@/lib/ai";
+import { generateMockPaper, writeMarkingGuides, modelUsed, AiError } from "@/lib/ai";
 import { loadRadar } from "@/lib/course-data";
 import { structureFrom, rankTopics, buildBlueprint, verifyMock } from "@/lib/mock";
 import { normaliseGuide } from "@/lib/practice";
@@ -72,13 +72,11 @@ async function createGenerated(user, input, course) {
 
   await assertCredits(user.id, "mock");
   let verified;
+  let paperOutput;
   try {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      verified = verifyMock(
-        blueprint,
-        await generateMockPaper({ course, blueprint, reference: referenceLabel }),
-        bankTexts,
-      );
+      paperOutput = await generateMockPaper({ course, blueprint, reference: referenceLabel });
+      verified = verifyMock(blueprint, paperOutput, bankTexts);
       if (!verified.missing.length && !verified.copied.length) break;
     }
     if (verified.missing.length) throw new AiError("The AI returned an incomplete paper. Please try again.");
@@ -103,7 +101,7 @@ async function createGenerated(user, input, course) {
       totalMarks: verified.items.reduce((s, it) => s + it.marks, 0),
       basedOnPaperId: reference?.id ?? null,
       basedOnLabel: referenceLabel,
-      model: modelName(),
+      model: modelUsed(paperOutput, "mock"),
     },
     verified.items.map((it) => ({ ...it, source: "generated" })),
   );
@@ -132,8 +130,9 @@ async function createCustom(user, input, course) {
 
   await assertCredits(user.id, "mockGuides");
   let guides;
+  let result;
   try {
-    const result = await writeMarkingGuides({
+    result = await writeMarkingGuides({
       course,
       items: picked.map(({ q }, i) => ({ index: i + 1, text: q.text, marks: marksOf(q) })),
     });
@@ -158,7 +157,7 @@ async function createCustom(user, input, course) {
       durationMinutes: input.durationMinutes,
       totalMarks: picked.reduce((s, { q }) => s + marksOf(q), 0),
       basedOnLabel: "Your own selection of past questions",
-      model: modelName(),
+      model: modelUsed(result, "mockGuides"),
     },
     picked.map(({ q, p }, i) => {
       const g = guides.get(i + 1);

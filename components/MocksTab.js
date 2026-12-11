@@ -64,12 +64,12 @@ function GenerateCard({ course, onCreated }) {
   return (
     <Card className="p-5">
       <h3 className="font-display text-[22px] leading-tight">Generate a full mock paper</h3>
-      <p className="mt-1 text-[13.5px] text-ink-2">
+      <p className="mt-1 text-[14.5px] text-ink-2">
         Same structure as your latest real paper (question numbers, marks and types), with brand-new questions
         in your examiner’s style. Uses 3 AI credits.
       </p>
       <fieldset className="mt-4 space-y-2">
-        <legend className="mb-1.5 text-[13px] font-medium">Focus</legend>
+        <legend className="mb-1.5 text-[14px] font-medium">Focus</legend>
         {FOCUS.map((f) => (
           <label
             key={f.value}
@@ -88,7 +88,7 @@ function GenerateCard({ course, onCreated }) {
             />
             <span>
               <span className="block text-sm font-medium">{f.title}</span>
-              <span className="block text-[13px] text-ink-2">{f.body}</span>
+              <span className="block text-[14px] text-ink-2">{f.body}</span>
             </span>
           </label>
         ))}
@@ -112,7 +112,7 @@ function GenerateCard({ course, onCreated }) {
           {busy ? "Setting your paper…" : "Generate paper"}
         </Button>
       </div>
-      {busy && <p className="mt-2 text-[12.5px] text-ink-3">Usually 20–50 seconds. Keep this tab open.</p>}
+      {busy && <p className="mt-2 text-[13.5px] text-ink-3">Usually 20–50 seconds. Keep this tab open.</p>}
       {error && <Alert className="mt-3">{error}</Alert>}
     </Card>
   );
@@ -172,7 +172,7 @@ function BuildCard({ course, topics, onCreated }) {
   return (
     <Card className="p-5">
       <h3 className="font-display text-[22px] leading-tight">Build your own paper</h3>
-      <p className="mt-1 text-[13.5px] text-ink-2">
+      <p className="mt-1 text-[14.5px] text-ink-2">
         Pick real past questions from your bank. The AI writes a marking guide for each, so it can mark your
         answers. Uses 2 AI credits.
       </p>
@@ -257,13 +257,13 @@ function BuildCard({ course, topics, onCreated }) {
                     disabled={busy}
                   />
                   <span className="min-w-0">
-                    <span className="block text-[12px] text-ink-3">
+                    <span className="block text-[13px] text-ink-3">
                       <span className="font-mono text-ink-2">{q.number}</span> ·{" "}
                       {q.paperUniversity ? `${q.paperUniversity} · ` : ""}
                       {paperTitle(q.paperTerm, q.paperYear, q.paperExamType)}
                       {q.marks != null ? ` · ${q.marks} marks` : ""}
                     </span>
-                    <span className="mt-0.5 block line-clamp-2 text-[14px] leading-snug">{q.text}</span>
+                    <span className="mt-0.5 block line-clamp-2 text-[15px] leading-snug">{q.text}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       {q.topicName && <Badge tone="ink">{q.topicName}</Badge>}
                       <Badge tone="outline">{typeLabel[q.questionType]}</Badge>
@@ -280,7 +280,7 @@ function BuildCard({ course, topics, onCreated }) {
           <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
             Previous
           </Button>
-          <span className="font-mono text-[12px] text-ink-3">
+          <span className="font-mono text-[13px] text-ink-3">
             page {bank.data.page} of {bank.data.pageCount}
           </span>
           <Button
@@ -359,7 +359,7 @@ export function MocksTab({ course, topics, onGoTo }) {
                 <ClockIcon className="h-5 w-5 shrink-0 text-ink-3" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{m.title}</div>
-                  <div className="truncate text-[12.5px] text-ink-3">
+                  <div className="truncate text-[13.5px] text-ink-3">
                     {m.itemCount} questions · {m.totalMarks} marks · {durationLabel(m.durationMinutes)} ·{" "}
                     {m.mode === "generated"
                       ? `modelled on ${m.basedOnLabel}`

@@ -48,7 +48,7 @@ function QuestionCard({ q, topics, onUpdated, onDeleted }) {
 
   return (
     <Card id={`q-${q.id}`} className={`scroll-mt-24 p-4 sm:p-5 ${low ? "border-warm" : ""}`}>
-      <div className="flex items-center gap-2 text-[12.5px]">
+      <div className="flex items-center gap-2 text-[13.5px]">
         <span className="font-mono font-medium text-ink">{q.number}</span>
         <Badge tone="outline">{typeLabel[q.questionType]}</Badge>
         {q.marks != null && <span className="font-mono text-ink-3">[{q.marks} marks]</span>}
@@ -130,12 +130,12 @@ function QuestionCard({ q, topics, onUpdated, onDeleted }) {
           </div>
         </form>
       ) : (
-        <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{q.text}</p>
+        <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed">{q.text}</p>
       )}
 
       {!editing && (
         <div className="mt-4 flex flex-col gap-2 border-t border-dashed border-line-2 pt-3 sm:flex-row sm:items-center">
-          <label htmlFor={`topic-${q.id}`} className="text-[12.5px] font-medium text-ink-3 sm:w-12">
+          <label htmlFor={`topic-${q.id}`} className="text-[13.5px] font-medium text-ink-3 sm:w-12">
             Topic
           </label>
           <Select
@@ -288,17 +288,17 @@ export function PaperView({ id }) {
       </Link>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="font-mono text-[13px] text-ink-3">
+          <div className="font-mono text-[14px] text-ink-3">
             {course.code} · {course.title}
           </div>
           <h1 className="mt-1 font-display text-[28px] tracking-[-0.015em] sm:text-[32px]">{paper.label}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[15px] text-ink">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[16px] text-ink">
             {sourceLine(paper.university, paper.heldOn) || (
               <span className="text-ink-3">University and date not set</span>
             )}
             <button
               onClick={() => setEditingDetails(true)}
-              className="text-[13px] font-medium text-pen-dark hover:text-ink"
+              className="text-[14px] font-medium text-pen-dark hover:text-ink"
             >
               Edit details
             </button>
@@ -310,7 +310,7 @@ export function PaperView({ id }) {
           </p>
         </div>
         <div className="w-full sm:w-56">
-          <div className="flex justify-between text-[12.5px] text-ink-2">
+          <div className="flex justify-between text-[13.5px] text-ink-2">
             <span>Reviewed</span>
             <span className="font-mono">
               {reviewed}/{questions.length}
@@ -390,7 +390,7 @@ export function PaperView({ id }) {
                   className="h-40 w-28 rounded-lg border border-line bg-card object-cover lg:h-auto lg:w-full"
                   onError={(e) => (e.currentTarget.style.display = "none")}
                 />
-                <span className="mt-1 block text-center font-mono text-[11px] text-ink-3">page {i + 1}</span>
+                <span className="mt-1 block text-center font-mono text-[12px] text-ink-3">page {i + 1}</span>
               </a>
             ))}
           </aside>

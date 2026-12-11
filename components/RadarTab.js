@@ -43,8 +43,8 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
         title="Add your syllabus first"
         action={<Button onClick={() => onGoTo("syllabus")}>Add syllabus topics</Button>}
       >
-        The Radar matches every past-paper question to a syllabus topic. Paste your course outline and Sabaqnama
-        will list the topics for you.
+        The Radar matches every past-paper question to a syllabus topic. Paste your course outline and
+        Sabaqnama will list the topics for you.
       </EmptyState>
     );
 
@@ -82,7 +82,7 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
+      <div className="flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
         <Badge tone="neutral">{plural(summary.paperCount, "paper")}</Badge>
         <Badge tone="neutral">{plural(summary.questionCount, "question")}</Badge>
         <Badge tone="hot">{plural(summary.hotCount, "hot topic")}</Badge>
@@ -101,7 +101,7 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
       <div className="grid gap-5 lg:grid-cols-[1fr_1.35fr]">
         <Card className="p-5">
           <h3 className="font-display text-[22px] leading-tight">Study next</h3>
-          <p className="mt-0.5 text-[13px] text-ink-3">
+          <p className="mt-0.5 text-[14px] text-ink-3">
             Likely to be asked × marks it carries × how much you still need it.
           </p>
           {radar.studyNext.length === 0 ? (
@@ -116,7 +116,7 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate font-medium">{t.name}</span>
-                      <span className="font-mono text-[12px] text-ink-3">{t.priority}</span>
+                      <span className="font-mono text-[13px] text-ink-3">{t.priority}</span>
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-2">
                       <div
@@ -124,7 +124,7 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
                         style={{ width: `${t.priority}%` }}
                       />
                     </div>
-                    <div className="mt-1.5 text-[12.5px] text-ink-2">
+                    <div className="mt-1.5 text-[13.5px] text-ink-2">
                       In {t.appearances}/{summary.paperCount} papers · ~{t.avgMarks} marks
                       {t.mastery != null && (
                         <>
@@ -136,7 +136,7 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
                     </div>
                     <button
                       onClick={() => onPractise(t.topicId)}
-                      className="mt-1 text-[13px] font-medium text-pen-dark hover:text-ink"
+                      className="mt-1 text-[14px] font-medium text-pen-dark hover:text-ink"
                     >
                       Practise this →
                     </button>
@@ -150,12 +150,12 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
         <Card className="overflow-hidden">
           <div className="flex items-baseline justify-between px-5 pt-5">
             <h3 className="font-display text-[22px] leading-tight">Topic × paper heatmap</h3>
-            <span className="text-[12px] text-ink-3">marks per topic</span>
+            <span className="text-[13px] text-ink-3">marks per topic</span>
           </div>
           <div className="mt-3 overflow-x-auto pb-2">
-            <table className="w-full border-separate border-spacing-0 text-[13px]">
+            <table className="w-full border-separate border-spacing-0 text-[14px]">
               <thead>
-                <tr className="text-[11px] text-ink-3">
+                <tr className="text-[12px] text-ink-3">
                   <th className="sticky left-0 z-10 bg-card px-5 py-2 text-left font-medium">Topic</th>
                   {radar.papers.map((p) => (
                     <th
@@ -182,7 +182,7 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
                     {t.marksByPaper.map((m, i) => (
                       <td key={i} className="border-t border-line px-1 py-1.5 text-center">
                         <span
-                          className={`mx-auto flex h-7 w-9 items-center justify-center rounded-md font-mono text-[11.5px] ${m ? "" : "text-line-2"}`}
+                          className={`mx-auto flex h-7 w-9 items-center justify-center rounded-md font-mono text-[12.5px] ${m ? "" : "text-line-2"}`}
                           style={cellStyle(m, maxCell)}
                           title={`${t.name} — ${radar.papers[i].source}: ${m ? `${m} marks` : "not asked"}`}
                         >
@@ -200,7 +200,7 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
               </tbody>
             </table>
           </div>
-          <p className="border-t border-line px-5 py-3 text-[12px] leading-relaxed text-ink-3">
+          <p className="border-t border-line px-5 py-3 text-[13px] leading-relaxed text-ink-3">
             “Chance” is the share of papers that asked this topic, with newer papers counting more (newest
             ×1.0, oldest ×0.5). It’s a pattern in past papers, not a promise about your exam.
           </p>

@@ -68,8 +68,22 @@ function normalise(s) {
   return { level, class: cls, group, board, subject };
 }
 
+/** With no filters in the link, start at the student's own level, board, class and group. */
+function fromProfile(initial, user) {
+  if (initial.level || !user) return initial;
+  if (!LEVEL_BY_ID[user.studyLevel]) return initial;
+  return {
+    level: user.studyLevel,
+    class: user.classGrade ? String(user.classGrade) : null,
+    group: user.groupId,
+    board: user.boardId,
+    subject: null,
+  };
+}
+
 export function LibraryView({ initial }) {
-  const [s, set] = useLibraryState(initial);
+  const { user } = useShell();
+  const [s, set] = useLibraryState(fromProfile(initial, user));
   const cambridge = isCambridge(s.level);
 
   return (
@@ -138,7 +152,7 @@ function BoardFilters({ s, set }) {
       </Field>
       {!s.subject && (
         <div className="min-w-0 flex-1">
-          <span className="mb-1.5 block text-[13px] font-medium text-ink">Group</span>
+          <span className="mb-1.5 block text-[14px] font-medium text-ink">Group</span>
           <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Group">
             {groups.map((g) => (
               <button
@@ -146,7 +160,7 @@ function BoardFilters({ s, set }) {
                 role="radio"
                 aria-checked={s.group === g.id}
                 onClick={() => set({ group: g.id, subject: null })}
-                className={`h-10 rounded-lg border px-3 text-[13.5px] font-medium transition-colors ${
+                className={`h-10 rounded-lg border px-3 text-[14.5px] font-medium transition-colors ${
                   s.group === g.id
                     ? "border-ink bg-ink text-paper"
                     : "border-line-2 bg-card text-ink-2 hover:text-ink"
@@ -166,7 +180,7 @@ function BoardDirectory({ level, onPick }) {
   const boards = boardsFor(level);
   return (
     <div className="space-y-5">
-      <p className="text-[14px] text-ink-2">
+      <p className="text-[15px] text-ink-2">
         {boards.length} boards set {LEVEL_BY_ID[level].long} papers. Pick yours to see its papers by subject
         and year.
       </p>
@@ -175,7 +189,7 @@ function BoardDirectory({ level, onPick }) {
         if (!list.length) return null;
         return (
           <section key={r.id}>
-            <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">
+            <h2 className="mb-2 text-[14px] font-semibold uppercase tracking-[0.08em] text-ink-3">
               {r.name} <span className="font-mono font-normal">· {list.length}</span>
             </h2>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -187,7 +201,7 @@ function BoardDirectory({ level, onPick }) {
                 >
                   <span className="min-w-0">
                     <span className="block font-medium">{b.short}</span>
-                    <span className="block truncate text-[12.5px] text-ink-3">
+                    <span className="block truncate text-[13.5px] text-ink-3">
                       {b.city} · since {b.est}
                     </span>
                   </span>
@@ -207,17 +221,17 @@ function BoardCard({ board, onChange }) {
     <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <div className="font-display text-[22px] leading-tight">{board.name}</div>
-        <div className="mt-0.5 text-[13px] text-ink-3">
+        <div className="mt-0.5 text-[14px] text-ink-3">
           {REGIONS.find((r) => r.id === board.region)?.name} · {board.city} · since {board.est}
         </div>
-        {board.note && <p className="mt-1.5 text-[13px] text-ink-2">{board.note}</p>}
+        {board.note && <p className="mt-1.5 text-[14px] text-ink-2">{board.note}</p>}
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         <a
           href={board.website}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-2 bg-card px-3 text-[13px] font-medium hover:bg-paper-2"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-2 bg-card px-3 text-[14px] font-medium hover:bg-paper-2"
         >
           Official website <ExternalIcon className="h-3.5 w-3.5" />
         </a>
@@ -242,7 +256,7 @@ function BoardSubjects({ s, onPick }) {
   const compulsory = subjects.filter((x) => x.compulsory);
   return (
     <div className="space-y-5">
-      {group.note && <p className="text-[13.5px] text-ink-2">{group.note}</p>}
+      {group.note && <p className="text-[14.5px] text-ink-2">{group.note}</p>}
       <SubjectList title={`${group.name} subjects`} subjects={electives} onPick={onPick} />
       <SubjectList
         title="Compulsory subjects"
@@ -258,7 +272,7 @@ function SubjectList({ title, subjects, onPick, note }) {
   if (!subjects.length) return null;
   return (
     <section>
-      <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">{title}</h2>
+      <h2 className="mb-2 text-[14px] font-semibold uppercase tracking-[0.08em] text-ink-3">{title}</h2>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {subjects.map((x) => (
           <button
@@ -270,10 +284,10 @@ function SubjectList({ title, subjects, onPick, note }) {
               <span className="block font-medium">
                 {x.name}
                 {x.code && /^\d+$/.test(x.code) && (
-                  <span className="ml-2 font-mono text-[12px] font-normal text-ink-3">{x.code}</span>
+                  <span className="ml-2 font-mono text-[13px] font-normal text-ink-3">{x.code}</span>
                 )}
               </span>
-              <span className="block text-[12.5px] text-ink-3">
+              <span className="block text-[13.5px] text-ink-3">
                 {x.paperCount ? plural(x.paperCount, "paper") : "No papers yet"}
               </span>
             </span>
@@ -285,7 +299,7 @@ function SubjectList({ title, subjects, onPick, note }) {
           </button>
         ))}
       </div>
-      {note && <p className="mt-2 text-[12.5px] text-ink-3">{note}</p>}
+      {note && <p className="mt-2 text-[13.5px] text-ink-3">{note}</p>}
     </section>
   );
 }
@@ -336,22 +350,22 @@ function SubjectGrid({ s, onBack }) {
       </button>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <div className="font-mono text-[12px] text-ink-3">
+          <div className="font-mono text-[13px] text-ink-3">
             {cambridge
               ? `${LEVEL_BY_ID[s.level].long} · ${subject.code}`
               : `${CLASS_NAMES[s.class]} · ${board.short}`}
           </div>
           <h2 className="font-display text-[28px] leading-tight">{subject.name}</h2>
-          {subject.note && <p className="text-[13px] text-ink-2">{subject.note}</p>}
+          {subject.note && <p className="text-[14px] text-ink-2">{subject.note}</p>}
         </div>
-        <div className="text-[13.5px] text-ink-2">
+        <div className="text-[14.5px] text-ink-2">
           <strong className="font-mono">{grid.filled}</strong> of {grid.possible} sessions in the library
         </div>
       </div>
       {cambridge && <CambridgeNotice />}
 
       <Card className="overflow-hidden">
-        <div className="grid grid-cols-[64px_1fr_1fr] border-b border-line bg-paper-2/60 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+        <div className="grid grid-cols-[64px_1fr_1fr] border-b border-line bg-paper-2/60 text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-3">
           <div className="px-3 py-2">Year</div>
           {sessions.map((x) => (
             <div key={x.id} className="border-l border-line px-3 py-2">
@@ -361,7 +375,7 @@ function SubjectGrid({ s, onBack }) {
         </div>
         {grid.rows.map((row) => (
           <div key={row.year} className="grid grid-cols-[64px_1fr_1fr] border-b border-line last:border-b-0">
-            <div className="px-3 py-3 font-mono text-[14px] text-ink">{row.year}</div>
+            <div className="px-3 py-3 font-mono text-[15px] text-ink">{row.year}</div>
             {row.cells.map((cell) => (
               <Cell
                 key={cell.session}
@@ -373,7 +387,7 @@ function SubjectGrid({ s, onBack }) {
           </div>
         ))}
       </Card>
-      <p className="text-[12.5px] text-ink-3">
+      <p className="text-[13.5px] text-ink-3">
         {cambridge
           ? "Add the papers you have. Each one is copied out question by question so you can practise it."
           : "Every paper here was added by a student. Spot something wrong? Open the paper and report it."}
@@ -402,7 +416,7 @@ function SubjectGrid({ s, onBack }) {
 function Cell({ cell, cambridge, onAdd }) {
   if (cell.status === "none") {
     return (
-      <div className="min-w-0 border-l border-line bg-paper-2/40 px-3 py-3 text-[12px] leading-snug text-ink-3">
+      <div className="min-w-0 border-l border-line bg-paper-2/40 px-3 py-3 text-[13px] leading-snug text-ink-3">
         No exam · <span className="hidden sm:inline">{cell.note}</span>
         <span className="sm:hidden">
           {cell.note.includes("2021") ? "electives only in 2021" : "COVID-19"}
@@ -416,20 +430,20 @@ function Cell({ cell, cambridge, onAdd }) {
         <Link
           key={p.id}
           href={`/library/${p.id}`}
-          className="flex items-center justify-between gap-2 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[13px] hover:border-ink-3"
+          className="flex items-center justify-between gap-2 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[14px] hover:border-ink-3"
         >
           <span className="min-w-0 truncate font-medium">{p.paperCode || "Paper"}</span>
-          <span className="shrink-0 font-mono text-[11.5px] text-ink-3">{p.questionCount} Q</span>
+          <span className="shrink-0 font-mono text-[12.5px] text-ink-3">{p.questionCount} Q</span>
         </Link>
       ))}
       <button
         onClick={onAdd}
-        className="inline-flex h-8 items-center gap-1 rounded-lg px-1.5 text-[12.5px] font-medium text-pen-dark hover:bg-pen-soft"
+        className="inline-flex h-8 items-center gap-1 rounded-lg px-1.5 text-[13.5px] font-medium text-pen-dark hover:bg-pen-soft"
       >
         <PlusIcon className="h-3.5 w-3.5" />
         {cell.papers.length ? "Add more" : cambridge ? "Add yours" : "Add paper"}
       </button>
-      {cell.status === "partial" && <p className="text-[11.5px] leading-snug text-ink-3">{cell.note}</p>}
+      {cell.status === "partial" && <p className="text-[12.5px] leading-snug text-ink-3">{cell.note}</p>}
     </div>
   );
 }
@@ -508,9 +522,9 @@ function AddPaperModal({ open, slot, onClose, onAdded }) {
   return (
     <Modal open={open} onClose={close} title={cambridge ? "Add your copy" : "Add a past paper"}>
       <form onSubmit={submit} className="space-y-4">
-        <div className="rounded-lg bg-paper-2 px-3 py-2.5 text-[13.5px]">
+        <div className="rounded-lg bg-paper-2 px-3 py-2.5 text-[14.5px]">
           <div className="font-medium">{slotLabel({ ...slot, paperCode: paperCode.trim() })}</div>
-          <div className="mt-0.5 text-[12.5px] text-ink-3">
+          <div className="mt-0.5 text-[13.5px] text-ink-3">
             {cambridge
               ? "Private to you. Uses 1 AI credit to copy out the questions."
               : "Shared with every Sabaqnama student (your name isn’t shown). Uses 1 AI credit."}
@@ -560,7 +574,7 @@ function AddPaperModal({ open, slot, onClose, onAdded }) {
             <span className="mt-2 text-sm font-medium">
               {preparing ? "Preparing photos…" : "Take photos or choose files"}
             </span>
-            <span className="mt-0.5 text-[12.5px] text-ink-3">Up to 5 photos or 1 PDF · 4 MB total</span>
+            <span className="mt-0.5 text-[13.5px] text-ink-3">Up to 5 photos or 1 PDF · 4 MB total</span>
             <input
               ref={inputRef}
               id="lib-files"
@@ -585,14 +599,14 @@ function AddPaperModal({ open, slot, onClose, onAdded }) {
                     className="h-20 w-[60px] rounded-md border border-line object-cover"
                   />
                 ) : (
-                  <div className="flex h-20 w-[60px] flex-col items-center justify-center rounded-md border border-line bg-paper text-[11px] text-ink-2">
+                  <div className="flex h-20 w-[60px] flex-col items-center justify-center rounded-md border border-line bg-paper text-[12px] text-ink-2">
                     <FileIcon className="h-5 w-5" /> PDF
                   </div>
                 )}
                 <button
                   type="button"
                   onClick={() => setFiles((all) => all.filter((x) => x.id !== f.id))}
-                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[12px] text-white"
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[13px] text-white"
                   aria-label={`Remove page ${i + 1}`}
                 >
                   ×
@@ -622,7 +636,7 @@ function AddPaperModal({ open, slot, onClose, onAdded }) {
           </Alert>
         )}
 
-        <p className="text-[12px] text-ink-3">
+        <p className="text-[13px] text-ink-3">
           Only add real papers you have. Wrong or fake papers can be reported and are hidden.
         </p>
         <div className="flex justify-end gap-2">

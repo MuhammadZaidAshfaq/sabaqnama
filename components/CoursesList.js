@@ -61,23 +61,23 @@ export function CoursesList() {
                 href={`/courses/${c.id}`}
                 className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-paper sm:px-5"
               >
-                <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-paper-2 font-mono text-[11px] font-medium text-ink-2 sm:flex">
+                <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-paper-2 font-mono text-[12px] font-medium text-ink-2 sm:flex">
                   {c.code.split(/[- ]/)[0].slice(0, 4)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[12px] text-ink-3">{c.code}</span>
+                    <span className="font-mono text-[13px] text-ink-3">{c.code}</span>
                     {c.isSample && <Badge tone="outline">Sample</Badge>}
                   </div>
                   <div className="truncate font-medium">{c.title}</div>
-                  <div className="mt-0.5 flex flex-wrap gap-x-3 text-[12.5px] text-ink-3">
+                  <div className="mt-0.5 flex flex-wrap gap-x-3 text-[13.5px] text-ink-3">
                     <span>{plural(c.topicCount, "topic")}</span>
                     <span>{plural(c.paperCount, "paper")}</span>
                     <span>{plural(c.questionCount, "question")}</span>
                   </div>
                 </div>
                 {countdown && (
-                  <div className="hidden text-right text-[13px] sm:block">
+                  <div className="hidden text-right text-[14px] sm:block">
                     <div className="text-ink-3">{examLabel(c.examType)}</div>
                     <div className="font-medium">{countdown}</div>
                   </div>

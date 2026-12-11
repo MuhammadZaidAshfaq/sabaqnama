@@ -51,7 +51,7 @@ export function CourseView({ id, initialTab, initialTopic }) {
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[13px] font-medium text-ink-3">{course.code}</span>
+            <span className="font-mono text-[14px] font-medium text-ink-3">{course.code}</span>
             {course.isSample && <Badge tone="outline">Sample data</Badge>}
             {countdown && (
               <Badge

@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 /* Sabaqnama "Echo" identity: forest ink on warm paper, a red-pen coral and a mint highlighter.
-   Display type is Instrument Serif (italic for the brand), body is Instrument Sans. */
+   Display type is Instrument Serif (italic for the brand), body is Atkinson Hyperlegible Next. */
 @theme {
   --color-paper: #f3eee3;
   --color-paper-2: #e9e2d2;
   --color-card: #fbf8f1;
   --color-ink: #123b2c;
   --color-ink-2: #3f5a4e;
-  --color-ink-3: #5a6d63;
+  --color-ink-3: #4b5e55;
   --color-line: #e2dacb;
   --color-line-2: #d3c9b5;
   --color-pen: #ff5a36;
@@ -37,8 +37,8 @@ html {
 
 body {
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
   text-rendering: optimizeLegibility;
 }
 

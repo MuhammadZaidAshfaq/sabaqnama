@@ -1,0 +1,112 @@
+# Guide compliance check
+
+Every requirement in the _AI Full-Stack Project Guide_, checked against this repository on 11 December 2026.
+
+- ✅ means done, with the evidence named.
+- ⏳ means it needs you or real people; it can't honestly be done in code.
+
+## 1. The nine non-negotiable requirements (guide §2)
+
+| #   | Requirement                  | Status  | Evidence                                                                                                                                                                                                                                                                |
+| --- | ---------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Real, daily-life problem     | ✅ / ⏳ | Problem, persona and scoring in `docs/01-idea-pitch.md`. ⏳ The 5 user interviews and their quotes must be real: fill the `[FILL FROM INTERVIEWS]` placeholders.                                                                                                        |
+| 2   | AI is the core               | ✅      | Remove the AI and nothing works: no question extraction, tagging, Radar input, practice, mocks, marking or tutor. Passes the remove-the-AI test (`docs/01-idea-pitch.md`).                                                                                              |
+| 3   | Full-stack Node.js           | ✅      | Next.js 16 App Router (Path A): React pages plus Node.js route handlers in `app/api/*`. All AI calls, database access and business rules run on the server.                                                                                                             |
+| 4   | Persistent database          | ✅      | PostgreSQL (Neon) with Drizzle ORM, schema in `db/schema.js`, migrations in `db/migrations`.                                                                                                                                                                            |
+| 5   | Authentication               | ✅      | bcrypt (cost 12), signed httpOnly cookie, 7-day sessions, protected pages, login rate limit (`lib/auth.js`). Tests TC-01…TC-10.                                                                                                                                         |
+| 6   | Live on Vercel               | ⏳      | Vercel project `sabaqnama` is created, with Blob storage, auth secret and AI settings. ⏳ Push the code to GitHub and add the Neon database, then it deploys.                                                                                                           |
+| 7   | All features working live    | ⏳      | All 97 automated tests and 3 browser end-to-end runs pass locally. ⏳ After deploy, run Appendix B on the live URL from a phone on mobile data.                                                                                                                         |
+| 8   | Source on GitHub, no secrets | ✅ / ⏳ | No keys in the code, `.env.example` lists names only, `.gitignore` excludes `.env*`. ⏳ The guide expects commits spread across the semester. This repo is new, so its history starts now. Don't fake dates; commit each change from now on and explain it in the viva. |
+| 9   | Documentation and demo       | ✅ / ⏳ | README, design, test report, AI evaluation harness, deployment guide, AI-tool declaration and viva guide are in `docs/`. ⏳ Final report, slides and demo video come last, recorded on the live URL.                                                                    |
+
+## 2. Idea quality (§3–4)
+
+| Check                                                 | Status  | Where                                                                                                                                                                                            |
+| ----------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ChatGPT test                                          | ✅      | Sabaqnama keeps every paper, question and attempt, uses the student's own syllabus, board catalog, shared past-paper library and corrections, and tracks mastery over time. A single chat can't. |
+| Remove-the-AI test                                    | ✅      | See requirement 2.                                                                                                                                                                               |
+| Idea Quality Test ≥ 12/16                             | ✅ / ⏳ | Scored 14/16 in `docs/01-idea-pitch.md`. Criterion 1 ("interviewed 5 users") stays at 1 until the interviews happen.                                                                             |
+| Scope: one core AI workflow + 4–6 supporting features | ✅      | Core: scan → extract → tag → review → Exam Radar. Supporting: practice and marking, mock exams, tutor, past-paper library, question bank, dashboard, settings.                                   |
+
+## 3. Design artefacts (§9)
+
+| Artefact                   | Status | Where                                                                                                                |
+| -------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
+| User stories with criteria | ✅     | `docs/03-design.md` (US-1…US-15)                                                                                     |
+| Wireframes                 | ✅     | `docs/03-design.md` and `docs/screenshots/`                                                                          |
+| Architecture diagram       | ✅     | `docs/03-design.md`, README                                                                                          |
+| Database schema            | ✅     | `docs/03-design.md` (users, courses, topics, papers, questions, practice, attempts, mocks, tutor, library, AI usage) |
+| API table                  | ✅     | `docs/03-design.md` (40+ endpoints with their auth rule)                                                             |
+
+## 4. Mandatory features (§11.4)
+
+| Feature              | Status | Evidence                                                                                                                                      |
+| -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication       | ✅     | Register, login, logout, hashed passwords, protected pages, sessions survive refresh.                                                         |
+| Authorization        | ✅     | Every lookup filters by id **and** user id (`lib/data.js` `owned()`). Another user's id → 404. TC-13, 23, 32, 43, 53, 54.                     |
+| Core AI workflow     | ✅     | `app/api/papers/route.js` → `lib/pipeline.js`. Bad inputs and AI failures handled (TC-19, 20, 21, 29).                                        |
+| CRUD on main entity  | ✅     | Courses, topics, papers, questions: create, list, detail, update, delete.                                                                     |
+| History              | ✅     | Question bank with search, filters and pagination; practice attempts; mock results; library.                                                  |
+| Dashboard / insights | ✅     | Dashboard numbers, practice chart, AI accuracy; Exam Radar heatmap and Study next.                                                            |
+| Input validation     | ✅     | Zod on every body (`lib/validators.js`), plus catalog checks for library papers and study profile.                                            |
+| UI states            | ✅     | Loading, empty and error states on every data view; no blank screens (checked in the end-to-end runs).                                        |
+| Responsive design    | ✅     | No horizontal scroll at 360 px on any page (end-to-end runs). Installable as an app (manifest).                                               |
+| Usage limits         | ✅     | 30 AI credits per user per day, reset at Pakistan midnight; failed calls don't count (`lib/limits.js`).                                       |
+| Profile / settings   | ✅     | Name, where you study (HEC university list and degree, or board, class and group, or O/A Level), feedback language, password, delete account. |
+| Landing page         | ✅     | `app/page.js`: what it does, who it's for, how to start.                                                                                      |
+
+## 5. AI integration (§12)
+
+| Requirement                                      | Status  | Evidence                                                                                                                                                               |
+| ------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7-step pipeline                                  | ✅      | Input → validate (before spending) → prepare (compression, topic codes, past corrections) → model → verify (Zod plus rules) → store → present.                         |
+| Level 2 minimum / Level 3 target                 | ✅      | Level 3: own data, multi-step vision + LLM chain, history-aware tagging, two providers combined. Level 4 elements: measured accuracy from reviews and a feedback loop. |
+| Prompts in a separate, versioned file            | ✅      | `lib/prompts.js`, `PROMPT_VERSION` saved with every result.                                                                                                            |
+| Provider code in one file                        | ✅      | `lib/ai.js`. Gemini (vision + text) and NVIDIA NIM (text) with automatic fallback, and Vercel AI Gateway as a further fallback.                                        |
+| Invalid output → retry once, then friendly error | ✅      | `runOn()` in `lib/ai.js`; TC-29 and the provider tests.                                                                                                                |
+| Prompt injection                                 | ✅      | Every prompt treats `<data>` content as material, never instructions; model output never runs code or queries.                                                         |
+| Disclaimer, confidence, "was this correct?"      | ✅      | Low-confidence flags, Looks right / correct buttons, "AI can be wrong" notes on tutor and marking.                                                                     |
+| Evaluation set (20–50 items)                     | ✅ / ⏳ | 30 labelled questions plus a harness (`npm run eval`). ⏳ Run it once with your Gemini/NVIDIA keys and put the real numbers in `docs/05-ai-evaluation.md`.             |
+
+## 6. Security, performance, quality (§13)
+
+| Item                     | Status | Evidence                                                                                             |
+| ------------------------ | ------ | ---------------------------------------------------------------------------------------------------- |
+| Secrets in env vars only | ✅     | Keys go into Vercel env vars, never into code or chat. The AI Gateway on Vercel needs no stored key. |
+| Passwords                | ✅     | bcrypt cost 12, never logged.                                                                        |
+| File uploads             | ✅     | Real file signature checked, 4 MB limit, private Vercel Blob storage, served only to allowed users.  |
+| Safe errors              | ✅     | Friendly messages; details only in server logs.                                                      |
+| Rate limiting            | ✅     | Login lock after 5 failures; daily AI credits.                                                       |
+| `npm audit`              | ✅     | 0 vulnerabilities.                                                                                   |
+| Lighthouse ≥ 80          | ✅     | Landing 99/100/100/100, dashboard 87/96/100 (local production build). ⏳ Re-check on the live URL.   |
+| Prettier + ESLint        | ✅     | 0 lint problems.                                                                                     |
+
+## 7. Testing (§14)
+
+| Type                   | Status  | Evidence                                                                                         |
+| ---------------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| Functional + API       | ✅      | 97 automated tests (Vitest), all passing; table in `docs/04-test-report.md`.                     |
+| AI evaluation          | ⏳      | Harness ready; real numbers need the live keys.                                                  |
+| User testing (5 users) | ⏳      | Template in `docs/04-test-report.md`. Must be real students on the live URL.                     |
+| Device / browser       | ✅ / ⏳ | Chrome at 1366 px and 360 px. ⏳ A real phone on mobile data and a second browser, after deploy. |
+
+## 8. Submission (§16, Appendix B)
+
+| Item                       | Status                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| Live URL                   | ⏳ After the GitHub push and the Neon database                                 |
+| GitHub repository          | ⏳ Create an empty `sabaqnama` repo; I push the code                           |
+| Test account + sample data | ✅ The sample course loads with one tap; ⏳ put the live account in the README |
+| Final report (PDF)         | ⏳ Made last, when you ask                                                     |
+| Demo video (3–5 min)       | ⏳ You record it on the live URL                                               |
+| Presentation slides        | ⏳ Made as a PowerPoint when you ask                                           |
+| AI-tool declaration        | ✅ `docs/07-ai-tool-declaration.md`                                            |
+
+## What only you can do
+
+1. Interview 5 real students and paste their words (with permission) into the idea pitch and report.
+2. Add `GOOGLE_GENERATIVE_AI_API_KEY` and `NVIDIA_API_KEY` in Vercel → Settings → Environment Variables.
+3. Watch 5 students use the live app; write down where they get stuck and what changed.
+4. Record the demo video on the live URL.
+
+Nothing in these documents is filled in with invented interviews, test users or accuracy numbers. The guide calls fabricated evidence academic misconduct, so those places are marked for you to fill.

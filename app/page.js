@@ -15,21 +15,21 @@ function PaperVisual() {
       <div className="relative rounded-2xl border border-line bg-card p-5 shadow-lift sm:p-6">
         <div className="flex items-center justify-between border-b border-dashed border-line-2 pb-3">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
+            <div className="font-mono text-[12px] uppercase tracking-wider text-ink-3">
               Final examination · Fall 2024
             </div>
             <div className="font-display text-[22px] leading-tight">AI-101 Introduction to AI</div>
           </div>
-          <div className="font-mono text-[11px] text-ink-3">Marks: 50</div>
+          <div className="font-mono text-[12px] text-ink-3">Marks: 50</div>
         </div>
         <ol className="mt-3 space-y-3">
           {rows.map((r) => (
-            <li key={r.n} className="relative flex gap-3 text-[14px] leading-snug">
-              <span className="w-7 shrink-0 font-mono text-[12px] text-ink-3">{r.n}</span>
+            <li key={r.n} className="relative flex gap-3 text-[15px] leading-snug">
+              <span className="w-7 shrink-0 font-mono text-[13px] text-ink-3">{r.n}</span>
               <span className="flex-1">
                 <span className={r.hot ? "marked" : ""}>{r.t}</span>
               </span>
-              <span className="shrink-0 font-mono text-[12px] text-ink-3">[{r.m}]</span>
+              <span className="shrink-0 font-mono text-[13px] text-ink-3">[{r.m}]</span>
               {r.hot && (
                 <svg
                   className="pointer-events-none absolute -left-3 -top-2.5 h-[calc(100%+20px)] w-[calc(100%+20px)] overflow-visible"
@@ -51,7 +51,7 @@ function PaperVisual() {
           ))}
         </ol>
         <div className="mt-5 space-y-2 rounded-xl bg-paper p-3.5">
-          <div className="flex items-center justify-between text-[12px] font-medium text-ink-2">
+          <div className="flex items-center justify-between text-[13px] font-medium text-ink-2">
             <span>Exam Radar</span>
             <span className="font-mono text-ink-3">5 papers</span>
           </div>
@@ -61,17 +61,17 @@ function PaperVisual() {
             ["Constraint Satisfaction", 83, "bg-warm", "4/5"],
             ["Machine Learning Basics", 50, "bg-warm", "2/5"],
           ].map(([name, w, c, f]) => (
-            <div key={name} className="flex items-center gap-2 text-[12.5px]">
+            <div key={name} className="flex items-center gap-2 text-[13.5px]">
               <span className="w-40 shrink-0 truncate sm:w-44">{name}</span>
               <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-2">
                 <span className={`block h-full rounded-full ${c}`} style={{ width: `${w}%` }} />
               </span>
-              <span className="w-8 text-right font-mono text-[11px] text-ink-3">{f}</span>
+              <span className="w-8 text-right font-mono text-[12px] text-ink-3">{f}</span>
             </div>
           ))}
         </div>
       </div>
-      <div className="absolute -left-2 -top-3 rotate-[-4deg] rounded-md bg-pen-dark px-2 py-1 font-mono text-[11px] font-medium text-white shadow-card sm:-left-6">
+      <div className="absolute -left-2 -top-3 rotate-[-4deg] rounded-md bg-pen-dark px-2 py-1 font-mono text-[12px] font-medium text-white shadow-card sm:-left-6">
         asked in 5 of 5 papers
       </div>
     </div>
@@ -127,7 +127,7 @@ export default async function Landing() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-8 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line-2 bg-card px-3 py-1 text-[12.5px] text-ink-2">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line-2 bg-card px-3 py-1 text-[13.5px] text-ink-2">
               <span lang="ur" dir="rtl" className="text-ink">
                 سبق نامہ
               </span>
@@ -144,20 +144,20 @@ export default async function Landing() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href={primary.href}
-                className="inline-flex h-12 items-center rounded-lg bg-ink px-6 text-[15px] font-medium text-paper hover:bg-[#1c4d3a]"
+                className="inline-flex h-12 items-center rounded-lg bg-ink px-6 text-[16px] font-medium text-paper hover:bg-[#1c4d3a]"
               >
                 {primary.label}
               </Link>
               {!user && (
                 <Link
                   href="/login"
-                  className="inline-flex h-12 items-center rounded-lg border border-line-2 bg-card px-6 text-[15px] font-medium hover:bg-paper-2"
+                  className="inline-flex h-12 items-center rounded-lg border border-line-2 bg-card px-6 text-[16px] font-medium hover:bg-paper-2"
                 >
                   I have an account
                 </Link>
               )}
             </div>
-            <p className="mt-4 text-[13px] text-ink-3">
+            <p className="mt-4 text-[14px] text-ink-3">
               For students in Pakistan — university, Matric, Intermediate, O and A Level · works on your phone
             </p>
           </div>
@@ -172,9 +172,9 @@ export default async function Landing() {
             <div className="mt-10 grid gap-6 md:grid-cols-3">
               {STEPS.map((s) => (
                 <div key={s.k} className="rounded-xl border border-line bg-card p-6 shadow-card">
-                  <div className="font-mono text-[13px] font-medium text-pen-dark">{s.k}</div>
+                  <div className="font-mono text-[14px] font-medium text-pen-dark">{s.k}</div>
                   <h3 className="mt-3 font-display text-xl">{s.title}</h3>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{s.body}</p>
+                  <p className="mt-2 text-[15.5px] leading-relaxed text-ink-2">{s.body}</p>
                 </div>
               ))}
             </div>
@@ -218,7 +218,7 @@ export default async function Landing() {
                 </span>
                 <div>
                   <div className="font-medium">{t}</div>
-                  <div className="text-[14.5px] text-ink-2">{b}</div>
+                  <div className="text-[15.5px] text-ink-2">{b}</div>
                 </div>
               </li>
             ))}
@@ -236,7 +236,7 @@ export default async function Landing() {
             </p>
             <Link
               href={primary.href}
-              className="mt-6 inline-flex h-12 items-center rounded-lg bg-pen-dark px-6 text-[15px] font-medium text-white hover:bg-[#9c2b14]"
+              className="mt-6 inline-flex h-12 items-center rounded-lg bg-pen-dark px-6 text-[16px] font-medium text-white hover:bg-[#9c2b14]"
             >
               {primary.label}
             </Link>
@@ -245,7 +245,7 @@ export default async function Landing() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-[13px] text-ink-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-[14px] text-ink-3 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} Sabaqnama · A semester project, University of Lahore</span>
           <span className="flex gap-4">
             <Link href="/privacy" className="hover:text-ink">

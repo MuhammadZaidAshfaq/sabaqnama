@@ -59,10 +59,10 @@ function TopicRow({ topic, index, onChanged }) {
 
   return (
     <div className="flex items-start gap-3 px-4 py-3">
-      <span className="mt-0.5 w-6 shrink-0 font-mono text-[12px] text-ink-3">T{index + 1}</span>
+      <span className="mt-0.5 w-6 shrink-0 font-mono text-[13px] text-ink-3">T{index + 1}</span>
       <div className="min-w-0 flex-1">
         <div className="font-medium">{topic.name}</div>
-        {topic.description && <div className="text-[13px] text-ink-2">{topic.description}</div>}
+        {topic.description && <div className="text-[14px] text-ink-2">{topic.description}</div>}
       </div>
       <div className="flex shrink-0 items-center">
         <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
@@ -133,7 +133,7 @@ export function SyllabusTab({ course, topics, onChanged }) {
     <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
       <Card className="h-fit p-5">
         <h3 className="font-display text-[22px] leading-tight">Paste your course outline</h3>
-        <p className="mt-0.5 text-[13px] text-ink-3">
+        <p className="mt-0.5 text-[14px] text-ink-3">
           Copy it from the LMS or the outline PDF. Sabaqnama lists the exam topics · 1 AI credit
         </p>
         <form onSubmit={extract} className="mt-4 space-y-3">
@@ -192,7 +192,7 @@ export function SyllabusTab({ course, topics, onChanged }) {
       <div>
         <div className="mb-3 flex items-baseline justify-between">
           <h3 className="font-display text-[22px] leading-tight">Syllabus topics</h3>
-          <span className="text-[13px] text-ink-3">{topics.length}/30</span>
+          <span className="text-[14px] text-ink-3">{topics.length}/30</span>
         </div>
         <Card className="divide-y divide-line">
           {topics.length === 0 && (

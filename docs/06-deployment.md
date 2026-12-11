@@ -1,17 +1,19 @@
 # Stage 9 — Deploying Sabaqnama to Vercel
 
-About 20 minutes. Everything here is free (Vercel Hobby, Neon free tier, Vercel Blob free tier, Gemini free tier).
+About 20 minutes. Everything here is free (Vercel Hobby, Neon free tier, Vercel Blob free tier, Gemini free tier, NVIDIA API trial credits).
 
 ## What you need (keys)
 
-| Variable                       | Where it comes from                                                                    | Who creates it          |
-| ------------------------------ | -------------------------------------------------------------------------------------- | ----------------------- |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → **Create API key**  | You, by hand            |
-| `AI_MODEL`                     | Copy the exact free **Flash** model ID shown in AI Studio (default `gemini-3.6-flash`) | You                     |
-| `DATABASE_URL`                 | Vercel → Storage → **Neon**                                                            | **Added automatically** |
-| `BLOB_READ_WRITE_TOKEN`        | Vercel → Storage → **Blob** (choose _Private_)                                         | **Added automatically** |
-| `AUTH_SECRET`                  | Run `openssl rand -base64 32` (or any password generator, 32+ random characters)       | You                     |
-| `AI_DAILY_LIMIT`               | Optional, default 30                                                                   | You                     |
+| Variable                       | Where it comes from                                                                                    | Who creates it          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → **Create API key**                  | You, by hand            |
+| `NVIDIA_API_KEY`               | [build.nvidia.com](https://build.nvidia.com) → open any model → **Get API Key** (starts with `nvapi-`) | You, by hand            |
+| `AI_PROVIDER`                  | `auto` (NVIDIA for text, Gemini for images, each falls back to the other)                              | Already set             |
+| `GEMINI_MODEL`, `NVIDIA_MODEL` | Defaults `gemini-3.6-flash` and `nvidia/llama-3.3-nemotron-super-49b-v1.5`                             | Already set             |
+| `DATABASE_URL`                 | Vercel → Storage → **Neon**                                                                            | **Added automatically** |
+| `BLOB_READ_WRITE_TOKEN`        | Vercel → Storage → **Blob** (choose _Private_)                                                         | **Added automatically** |
+| `AUTH_SECRET`                  | Run `openssl rand -base64 32` (or any password generator, 32+ random characters)                       | You                     |
+| `AI_DAILY_LIMIT`               | Optional, default 30                                                                                   | You                     |
 
 Never paste these into chat, code or GitHub. They go only into Vercel's Environment Variables (and your own `.env.local`).
 

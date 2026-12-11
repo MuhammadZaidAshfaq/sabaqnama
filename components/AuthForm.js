@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Field, Input, Alert } from "@/components/ui";
 import { api } from "@/lib/client";
+import { StudyFields, EMPTY_STUDY, studyBody } from "@/components/StudyFields";
 
 export function AuthForm({ mode }) {
   const router = useRouter();
   const isRegister = mode === "register";
-  const [values, setValues] = useState({ name: "", email: "", password: "", university: "", program: "" });
+  const [values, setValues] = useState({ name: "", email: "", password: "" });
+  const [study, setStudy] = useState(EMPTY_STUDY);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.value }));
@@ -19,7 +21,9 @@ export function AuthForm({ mode }) {
     setError(null);
     setBusy(true);
     try {
-      const body = isRegister ? values : { email: values.email, password: values.password };
+      const body = isRegister
+        ? { ...values, ...studyBody(study) }
+        : { email: values.email, password: values.password };
       await api(`/api/auth/${isRegister ? "register" : "login"}`, { method: "POST", body });
       router.replace("/dashboard");
       router.refresh();
@@ -76,28 +80,7 @@ export function AuthForm({ mode }) {
             maxLength={72}
           />
         </Field>
-        {isRegister && (
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="University" htmlFor="university" hint="Optional">
-              <Input
-                id="university"
-                value={values.university}
-                onChange={set("university")}
-                maxLength={80}
-                placeholder="UoL"
-              />
-            </Field>
-            <Field label="Program" htmlFor="program" hint="Optional">
-              <Input
-                id="program"
-                value={values.program}
-                onChange={set("program")}
-                maxLength={80}
-                placeholder="BS AI"
-              />
-            </Field>
-          </div>
-        )}
+        {isRegister && <StudyFields value={study} onChange={setStudy} idPrefix="reg" disabled={busy} />}
         <Button type="submit" size="lg" className="w-full" loading={busy}>
           {isRegister ? "Create account" : "Log in"}
         </Button>
@@ -113,7 +96,7 @@ export function AuthForm({ mode }) {
         </Link>
       </p>
       {isRegister && (
-        <p className="mt-4 text-center text-[12px] text-ink-3">
+        <p className="mt-4 text-center text-[13px] text-ink-3">
           By signing up you agree to how we handle your data — see our{" "}
           <Link href="/privacy" className="underline">
             privacy page

@@ -56,7 +56,7 @@ export function PracticeTab({ course, topics, initialTopic, onGoTo }) {
     <div className="grid gap-5 lg:grid-cols-[1fr_1.3fr]">
       <Card className="h-fit p-5">
         <h3 className="font-display text-[22px] leading-tight">New practice question</h3>
-        <p className="mt-0.5 text-[13px] text-ink-3">
+        <p className="mt-0.5 text-[14px] text-ink-3">
           Written in the style of your past papers, with a marking guide · 1 AI credit
         </p>
         <div className="mt-4 space-y-3">
@@ -103,7 +103,7 @@ export function PracticeTab({ course, topics, initialTopic, onGoTo }) {
                 >
                   <PenIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" />
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-[14.5px] leading-snug">{it.question}</p>
+                    <p className="line-clamp-2 text-[15.5px] leading-snug">{it.question}</p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       {it.topicName && <Badge tone="ink">{it.topicName}</Badge>}
                       <Badge tone="outline">
@@ -113,7 +113,7 @@ export function PracticeTab({ course, topics, initialTopic, onGoTo }) {
                   </div>
                   <div className="shrink-0 text-right">
                     {pct == null ? (
-                      <span className="text-[12px] text-ink-3">not tried</span>
+                      <span className="text-[13px] text-ink-3">not tried</span>
                     ) : (
                       <span
                         className={`font-display text-[22px] leading-tight font-semibold ${pct >= 70 ? "text-moss" : pct >= 40 ? "text-[#b8341a]" : "text-pen-dark"}`}

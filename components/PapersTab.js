@@ -37,12 +37,12 @@ function ProcessingPanel() {
     <div className="rounded-xl border border-line bg-paper p-4" role="status" aria-live="polite">
       <div className="flex items-center justify-between text-sm">
         <span className="font-medium">{STAGES[stage]}…</span>
-        <span className="font-mono text-[12px] text-ink-3">step {stage + 1}/4</span>
+        <span className="font-mono text-[13px] text-ink-3">step {stage + 1}/4</span>
       </div>
       <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-paper-2">
         <div className="progress-sweep absolute inset-y-0 w-1/3 rounded-full bg-ink" />
       </div>
-      <p className="mt-2.5 text-[12.5px] text-ink-3">Usually 15–40 seconds. Keep this tab open.</p>
+      <p className="mt-2.5 text-[13.5px] text-ink-3">Usually 15–40 seconds. Keep this tab open.</p>
     </div>
   );
 }
@@ -122,7 +122,7 @@ function Uploader({ course, onDone }) {
   return (
     <Card className="p-5">
       <h3 className="font-display text-[22px] leading-tight">Scan a past paper</h3>
-      <p className="mt-0.5 text-[13px] text-ink-3">
+      <p className="mt-0.5 text-[14px] text-ink-3">
         Up to 5 photos (one per page) or one PDF · uses 2 AI credits
       </p>
 
@@ -206,7 +206,7 @@ function Uploader({ course, onDone }) {
               <span className="mt-2 text-sm font-medium">
                 {preparing ? "Preparing photos…" : "Take photos or choose files"}
               </span>
-              <span className="mt-0.5 text-[12.5px] text-ink-3">
+              <span className="mt-0.5 text-[13.5px] text-ink-3">
                 JPG, PNG, WEBP or PDF · flat, well-lit, whole page in frame
               </span>
               <input
@@ -233,17 +233,17 @@ function Uploader({ course, onDone }) {
                           className="h-24 w-[72px] rounded-md border border-line object-cover"
                         />
                       ) : (
-                        <div className="flex h-24 w-[72px] flex-col items-center justify-center rounded-md border border-line bg-paper text-[11px] text-ink-2">
+                        <div className="flex h-24 w-[72px] flex-col items-center justify-center rounded-md border border-line bg-paper text-[12px] text-ink-2">
                           <FileIcon className="h-6 w-6" /> PDF
                         </div>
                       )}
-                      <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1 font-mono text-[10px] text-white">
+                      <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1 font-mono text-[11px] text-white">
                         {i + 1}
                       </span>
                       <button
                         type="button"
                         onClick={() => setFiles((all) => all.filter((x) => x.id !== f.id))}
-                        className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[12px] text-white"
+                        className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[13px] text-white"
                         aria-label={`Remove page ${i + 1}`}
                       >
                         ×
@@ -251,7 +251,7 @@ function Uploader({ course, onDone }) {
                     </div>
                   ))}
                 </div>
-                <p className="mt-2 font-mono text-[12px] text-ink-3">
+                <p className="mt-2 font-mono text-[13px] text-ink-3">
                   {files.length} file{files.length === 1 ? "" : "s"} · {(total / 1024 / 1024).toFixed(1)} MB
                   of 4 MB
                 </p>
@@ -306,7 +306,8 @@ export function PapersTab({ course, topics, onGoTo, onChanged }) {
         title="Add syllabus topics first"
         action={<Button onClick={() => onGoTo("syllabus")}>Go to syllabus</Button>}
       >
-        Sabaqnama tags each question with a syllabus topic, so it needs at least 3 topics before you scan papers.
+        Sabaqnama tags each question with a syllabus topic, so it needs at least 3 topics before you scan
+        papers.
       </EmptyState>
     );
 
@@ -331,8 +332,8 @@ export function PapersTab({ course, topics, onGoTo, onChanged }) {
         <Card className="p-5">
           <h3 className="font-display text-[22px] leading-tight">This is the sample course</h3>
           <p className="mt-1 text-sm text-ink-2">
-            Its five papers were written by hand to show how Sabaqnama works. Create your own course to scan real
-            papers.
+            Its five papers were written by hand to show how Sabaqnama works. Create your own course to scan
+            real papers.
           </p>
         </Card>
       ) : (
@@ -363,9 +364,9 @@ export function PapersTab({ course, topics, onGoTo, onChanged }) {
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">{paperTitle(p.term, p.year, p.examType)}</div>
                   {sourceLine(p.university, p.heldOn) && (
-                    <div className="text-[12.5px] text-ink-2">{sourceLine(p.university, p.heldOn)}</div>
+                    <div className="text-[13.5px] text-ink-2">{sourceLine(p.university, p.heldOn)}</div>
                   )}
-                  <div className="text-[12.5px] text-ink-3">
+                  <div className="text-[13.5px] text-ink-3">
                     {p.status === "failed" ? (
                       <span className="text-pen-dark">{p.errorMessage}</span>
                     ) : (
@@ -393,7 +394,7 @@ export function PapersTab({ course, topics, onGoTo, onChanged }) {
                   ) : (
                     <Link
                       href={`/papers/${p.id}`}
-                      className="rounded-lg px-3 py-1.5 text-[13px] font-medium hover:bg-paper-2"
+                      className="rounded-lg px-3 py-1.5 text-[14px] font-medium hover:bg-paper-2"
                     >
                       Review
                     </Link>

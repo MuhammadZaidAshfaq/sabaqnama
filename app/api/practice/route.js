@@ -5,7 +5,7 @@ import { PracticeInput, uuid } from "@/lib/validators";
 import { requireUser } from "@/lib/auth";
 import { getOwnedCourse, getOwnedTopic } from "@/lib/data";
 import { assertCredits, recordUsage } from "@/lib/limits";
-import { generatePractice, modelName, AiError } from "@/lib/ai";
+import { generatePractice, modelUsed, AiError } from "@/lib/ai";
 import { similarity, median, normaliseGuide } from "@/lib/practice";
 
 export const maxDuration = 60;
@@ -85,7 +85,7 @@ export const POST = route(async (req) => {
         modelAnswer: draft.modelAnswer.trim(),
       },
       sourceQuestionIds: examples.map((q) => q.id),
-      model: modelName(),
+      model: modelUsed(draft, "practice"),
     })
     .returning();
   return json({ item }, 201);

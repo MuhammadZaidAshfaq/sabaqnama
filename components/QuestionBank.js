@@ -22,7 +22,7 @@ export function QuestionRow({ q, showCourse }) {
       href={`/papers/${q.paperId}#q-${q.id}`}
       className="block px-4 py-3.5 transition-colors hover:bg-paper sm:px-5"
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink-3">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">
         <span className="font-mono font-medium text-ink-2">{q.number}</span>
         <span>·</span>
         {showCourse && <span className="font-mono">{q.courseCode} ·</span>}
@@ -32,16 +32,16 @@ export function QuestionRow({ q, showCourse }) {
         </span>
         {q.marks != null && <span className="ml-auto font-mono">[{q.marks}]</span>}
       </div>
-      <p className="mt-1 line-clamp-3 text-[14.5px] leading-snug">{q.text}</p>
+      <p className="mt-1 line-clamp-3 text-[15.5px] leading-snug">{q.text}</p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {q.topicName ? <Badge tone="ink">{q.topicName}</Badge> : <Badge tone="warm">Untagged</Badge>}
         <Badge tone="outline">{typeLabel[q.questionType]}</Badge>
         {q.reviewed && (
-          <span className="inline-flex items-center gap-0.5 text-[12px] text-moss">
+          <span className="inline-flex items-center gap-0.5 text-[13px] text-moss">
             <CheckIcon className="h-3.5 w-3.5" /> reviewed
           </span>
         )}
-        {lowConfidence && <span className="text-[12px] text-[#b8341a]">check this tag</span>}
+        {lowConfidence && <span className="text-[13px] text-[#b8341a]">check this tag</span>}
       </div>
     </Link>
   );
@@ -153,7 +153,7 @@ export function QuestionBank({ courseId: fixedCourse, topics: fixedTopics }) {
         )
       ) : (
         <>
-          <div className="flex items-center justify-between text-[13px] text-ink-3">
+          <div className="flex items-center justify-between text-[14px] text-ink-3">
             <span>
               {data.total} question{data.total === 1 ? "" : "s"}
             </span>
@@ -174,7 +174,7 @@ export function QuestionBank({ courseId: fixedCourse, topics: fixedTopics }) {
               >
                 Previous
               </Button>
-              <span className="font-mono text-[12px] text-ink-3">
+              <span className="font-mono text-[13px] text-ink-3">
                 page {data.page} of {data.pageCount}
               </span>
               <Button

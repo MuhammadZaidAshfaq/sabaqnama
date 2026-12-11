@@ -6,8 +6,8 @@ const PAPER = "#F3EEE3";
 const CORAL = "#FF5A36";
 const MINT = "#BFE5CC";
 
-/** The mark: three papers stepping back like echoes; the front one carries an italic "s"
- *  (for sabaq, the lesson), circled in red pen — the question that keeps coming back. */
+/** The mark: three papers stepping back like echoes; the front one carries an italic capital "S"
+ *  (for Sabaqnama), circled in red pen — the question that keeps coming back. */
 export function LogoMark({ className = "h-8 w-8", inverted = false }) {
   const page = inverted ? PAPER : FOREST;
   const letter = inverted ? FOREST : PAPER;
@@ -37,7 +37,7 @@ export function LogoMark({ className = "h-8 w-8", inverted = false }) {
         opacity=".5"
       />
       <rect x="23" y="28" width="62" height="80" rx="7" fill={page} />
-      <path d={S_GLYPH_PATH} transform="translate(42 98) scale(0.09)" fill={letter} />
+      <path d={S_GLYPH_PATH} transform="translate(39.5 101) scale(0.068)" fill={letter} />
       <path
         d="M77 58 C88 71 79 99 52 99 C29 99 21 85 27 71 C32 59 49 53 66 55"
         stroke={CORAL}

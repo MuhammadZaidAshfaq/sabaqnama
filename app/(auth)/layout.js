@@ -30,10 +30,10 @@ export default async function AuthLayout({ children }) {
             >
               <span className={`h-2 w-2 rounded-full ${heat === "hot" ? "bg-pen" : "bg-warm"}`} />
               <span className="flex-1">{name}</span>
-              <span className="font-mono text-[12px] text-ink-3">{n}/5 papers</span>
+              <span className="font-mono text-[13px] text-ink-3">{n}/5 papers</span>
             </div>
           ))}
-          <p className="pt-1 text-[12px] text-ink-3">Example from the sample course</p>
+          <p className="pt-1 text-[13px] text-ink-3">Example from the sample course</p>
         </div>
       </aside>
       <div className="flex flex-col px-5 py-8 sm:px-10">

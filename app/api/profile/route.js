@@ -13,8 +13,12 @@ export const PATCH = route(async (req) => {
     id: schema.users.id,
     name: schema.users.name,
     email: schema.users.email,
+    studyLevel: schema.users.studyLevel,
     university: schema.users.university,
     program: schema.users.program,
+    boardId: schema.users.boardId,
+    classGrade: schema.users.classGrade,
+    groupId: schema.users.groupId,
     feedbackLanguage: schema.users.feedbackLanguage,
   });
   return json({ user: updated });

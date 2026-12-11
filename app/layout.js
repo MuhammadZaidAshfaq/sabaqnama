@@ -9,11 +9,13 @@ const serif = localFont({
   variable: "--font-serif",
   display: "swap",
 });
+// Body text: Atkinson Hyperlegible Next (Braille Institute), designed so similar letters and
+// numbers (l, I, 1 · 0, O) are easy to tell apart — easier reading for every student.
 const sans = localFont({
   src: [
-    { path: "./fonts/InstrumentSans-400.woff2", weight: "400" },
-    { path: "./fonts/InstrumentSans-500.woff2", weight: "500" },
-    { path: "./fonts/InstrumentSans-600.woff2", weight: "600" },
+    { path: "./fonts/AtkinsonHyperlegibleNext-400.woff2", weight: "400" },
+    { path: "./fonts/AtkinsonHyperlegibleNext-500.woff2", weight: "500" },
+    { path: "./fonts/AtkinsonHyperlegibleNext-600.woff2", weight: "600" },
   ],
   variable: "--font-plex-sans",
   display: "swap",

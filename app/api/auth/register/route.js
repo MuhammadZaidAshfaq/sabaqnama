@@ -19,8 +19,12 @@ export const POST = route(async (req) => {
       name: input.name,
       email: input.email,
       passwordHash: await hashPassword(input.password),
+      studyLevel: input.studyLevel,
       university: input.university,
       program: input.program,
+      boardId: input.boardId,
+      classGrade: input.classGrade,
+      groupId: input.groupId,
     })
     .returning({ id: schema.users.id, name: schema.users.name, email: schema.users.email });
 

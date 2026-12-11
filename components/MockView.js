@@ -71,7 +71,7 @@ function Header({ mock, items, course, children }) {
       </Link>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <div className="font-mono text-[13px] text-ink-3">
+          <div className="font-mono text-[14px] text-ink-3">
             {course.code} · {mock.mode === "generated" ? "Generated paper" : "Your own paper"}
           </div>
           <h1 className="mt-1 font-display text-[28px] leading-tight tracking-[-0.01em] sm:text-[34px]">
@@ -80,7 +80,7 @@ function Header({ mock, items, course, children }) {
           <p className="mt-1 text-ink-2">
             {items.length} questions · {mock.totalMarks} marks · {durationLabel(mock.durationMinutes)}
           </p>
-          <p className="mt-0.5 text-[13.5px] text-ink-3">
+          <p className="mt-0.5 text-[14.5px] text-ink-3">
             {mock.mode === "generated" ? `Modelled on ${mock.basedOnLabel}` : mock.basedOnLabel}
           </p>
         </div>
@@ -100,7 +100,7 @@ function ReadyView({ mock, items, course, onStart }) {
       <div className="grid gap-5 print:hidden lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
         <Card className="p-5 sm:p-6">
           <h2 className="font-display text-[24px] leading-tight">Before you start</h2>
-          <ul className="mt-3 space-y-2 text-[14.5px] text-ink-2">
+          <ul className="mt-3 space-y-2 text-[15.5px] text-ink-2">
             <li>• Sit somewhere quiet, as you would in the exam hall. Keep your notes closed.</li>
             <li>• The timer starts when you press Start and keeps running even if you close this page.</li>
             <li>• Your answers save automatically. When time runs out, the paper is submitted for you.</li>
@@ -138,10 +138,10 @@ function ReadyView({ mock, items, course, onStart }) {
             {items.map((it) => (
               <li key={it.id} className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="w-12 shrink-0 font-mono text-[12px] text-ink-3">{it.number}</span>
+                  <span className="w-12 shrink-0 font-mono text-[13px] text-ink-3">{it.number}</span>
                   <span className="truncate">{it.topicName ?? "Untagged"}</span>
                 </span>
-                <span className="shrink-0 font-mono text-[12px] text-ink-3">[{it.marks}]</span>
+                <span className="shrink-0 font-mono text-[13px] text-ink-3">[{it.marks}]</span>
               </li>
             ))}
           </ul>
@@ -246,7 +246,7 @@ function TestView({ mock, items, course, onSubmitted }) {
           <span className="hidden text-sm text-ink-3 sm:inline">
             {answered}/{items.length} answered
           </span>
-          <span className="ml-auto text-[12.5px] text-ink-3" aria-live="polite">
+          <span className="ml-auto text-[13.5px] text-ink-3" aria-live="polite">
             {save.state === "saving" && "Saving…"}
             {save.state === "saved" &&
               `Saved ${save.at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`}
@@ -264,12 +264,12 @@ function TestView({ mock, items, course, onSubmitted }) {
         {items.map((it) => (
           <li key={it.id}>
             <Card className="p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-[12.5px]">
+              <div className="flex items-center gap-2 text-[13.5px]">
                 <span className="font-mono font-medium">{it.number}</span>
                 <Badge tone="outline">{typeLabel[it.questionType]}</Badge>
                 <span className="ml-auto font-mono text-ink-3">[{it.marks} marks]</span>
               </div>
-              <p className="mt-2 whitespace-pre-line text-[15.5px] leading-relaxed">{it.question}</p>
+              <p className="mt-2 whitespace-pre-line text-[16.5px] leading-relaxed">{it.question}</p>
               <label htmlFor={`a-${it.id}`} className="sr-only">
                 Answer to {it.number}
               </label>
@@ -366,14 +366,14 @@ function ResultsView({ mock, items, course, onReset }) {
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="font-display text-[30px] leading-none">{pct}%</span>
-                <span className="font-mono text-[11px] text-ink-3">
+                <span className="font-mono text-[12px] text-ink-3">
                   {mock.score}/{mock.totalMarks}
                 </span>
               </div>
             </div>
             <div className="min-w-0">
-              <p className="text-[15px] leading-relaxed">{s.summary}</p>
-              <p className="mt-2 text-[13px] text-ink-3">
+              <p className="text-[16px] leading-relaxed">{s.summary}</p>
+              <p className="mt-2 text-[14px] text-ink-3">
                 {s.answered}/{items.length} answered · {s.minutesUsed} of {mock.durationMinutes} min used
                 {s.overtime && <span className="text-pen-dark"> · over time</span>}
               </p>
@@ -382,7 +382,7 @@ function ResultsView({ mock, items, course, onReset }) {
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {s.strengths?.length > 0 && (
               <div>
-                <div className="text-[12px] font-medium uppercase tracking-wide text-moss">What worked</div>
+                <div className="text-[13px] font-medium uppercase tracking-wide text-moss">What worked</div>
                 <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm text-ink-2">
                   {s.strengths.map((x, i) => (
                     <li key={i}>{x}</li>
@@ -392,7 +392,7 @@ function ResultsView({ mock, items, course, onReset }) {
             )}
             {s.improvements?.length > 0 && (
               <div>
-                <div className="text-[12px] font-medium uppercase tracking-wide text-pen-dark">
+                <div className="text-[13px] font-medium uppercase tracking-wide text-pen-dark">
                   Before the real exam
                 </div>
                 <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm text-ink-2">
@@ -407,7 +407,7 @@ function ResultsView({ mock, items, course, onReset }) {
 
         <Card className="p-5 sm:p-6">
           <h2 className="font-display text-[22px] leading-tight">By topic</h2>
-          <p className="text-[13px] text-ink-3">
+          <p className="text-[14px] text-ink-3">
             Weakest first. These scores now count towards your Exam Radar.
           </p>
           <ul className="mt-4 space-y-3">
@@ -417,7 +417,7 @@ function ResultsView({ mock, items, course, onReset }) {
                 <li key={b.topicId ?? "none"}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="truncate font-medium">{b.name}</span>
-                    <span className="shrink-0 font-mono text-[12px] text-ink-3">
+                    <span className="shrink-0 font-mono text-[13px] text-ink-3">
                       {b.awarded}/{b.marks}
                     </span>
                   </div>
@@ -430,7 +430,7 @@ function ResultsView({ mock, items, course, onReset }) {
                   {b.topicId && p < 70 && (
                     <Link
                       href={`/courses/${course.id}?tab=practice&topic=${b.topicId}`}
-                      className="mt-1 inline-block text-[12.5px] font-medium text-pen-dark hover:text-ink"
+                      className="mt-1 inline-block text-[13.5px] font-medium text-pen-dark hover:text-ink"
                     >
                       Practise this topic →
                     </Link>
@@ -447,28 +447,28 @@ function ResultsView({ mock, items, course, onReset }) {
         {items.map((it) => (
           <li key={it.id}>
             <Card className="p-4 sm:p-5">
-              <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+              <div className="flex flex-wrap items-center gap-2 text-[13.5px]">
                 <span className="font-mono font-medium">{it.number}</span>
                 {it.topicName && <Badge tone="ink">{it.topicName}</Badge>}
                 {it.sourceLabel && <span className="text-ink-3">from {it.sourceLabel}</span>}
                 <span
-                  className={`ml-auto rounded px-1.5 py-0.5 font-mono text-[12.5px] font-medium ${it.awarded >= it.marks ? "bg-moss-soft text-moss" : it.awarded > 0 ? "bg-warm-soft text-pen-dark" : "bg-pen-soft text-pen-dark"}`}
+                  className={`ml-auto rounded px-1.5 py-0.5 font-mono text-[13.5px] font-medium ${it.awarded >= it.marks ? "bg-moss-soft text-moss" : it.awarded > 0 ? "bg-warm-soft text-pen-dark" : "bg-pen-soft text-pen-dark"}`}
                 >
                   {it.awarded}/{it.marks}
                 </span>
               </div>
-              <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{it.question}</p>
-              <div className="mt-3 rounded-lg bg-paper px-3.5 py-2.5 text-[14px]">
-                <div className="text-[12px] font-medium text-ink-3">Your answer</div>
+              <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed">{it.question}</p>
+              <div className="mt-3 rounded-lg bg-paper px-3.5 py-2.5 text-[15px]">
+                <div className="text-[13px] font-medium text-ink-3">Your answer</div>
                 <p className="mt-0.5 whitespace-pre-line text-ink-2">{it.answer.trim() || "Not answered."}</p>
               </div>
               {it.feedback?.note && it.answer.trim() && (
-                <p className="mt-2 text-[14px] text-ink">{it.feedback.note}</p>
+                <p className="mt-2 text-[15px] text-ink">{it.feedback.note}</p>
               )}
               <ul className="mt-3 space-y-1.5">
                 {it.feedback?.points.map((p, i) => (
-                  <li key={i} className="flex gap-2.5 text-[13.5px]">
-                    <span className="shrink-0 font-mono text-[12px] text-ink-3">
+                  <li key={i} className="flex gap-2.5 text-[14.5px]">
+                    <span className="shrink-0 font-mono text-[13px] text-ink-3">
                       {p.awarded}/{p.max}
                     </span>
                     <span>
@@ -488,7 +488,7 @@ function ResultsView({ mock, items, course, onReset }) {
                 </Button>
               </div>
               {openGuide[it.id] && (
-                <div className="mt-2 rounded-lg bg-paper px-3.5 py-2.5 text-[14px] text-ink-2">
+                <div className="mt-2 rounded-lg bg-paper px-3.5 py-2.5 text-[15px] text-ink-2">
                   {it.markingGuide.modelAnswer}
                 </div>
               )}

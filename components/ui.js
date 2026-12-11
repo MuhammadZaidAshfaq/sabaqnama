@@ -7,7 +7,7 @@ const cx = (...c) => c.filter(Boolean).join(" ");
 export function Button({ variant = "primary", size = "md", loading = false, className, children, ...props }) {
   const base =
     "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55 select-none";
-  const sizes = { sm: "h-8 px-3 text-[13px]", md: "h-10 px-4 text-sm", lg: "h-12 px-6 text-[15px]" };
+  const sizes = { sm: "h-8 px-3 text-[14px]", md: "h-10 px-4 text-sm", lg: "h-12 px-6 text-[16px]" };
   const variants = {
     primary: "bg-ink text-paper hover:bg-[#1c4d3a] active:bg-[#0b2a1f]",
     pen: "bg-pen-dark text-white hover:bg-[#9c2b14]",
@@ -46,24 +46,24 @@ export function Field({ label, hint, error, htmlFor, children, className }) {
   return (
     <div className={cx("space-y-1.5", className)}>
       {label && (
-        <label htmlFor={htmlFor} className="block text-[13px] font-medium text-ink">
+        <label htmlFor={htmlFor} className="block text-[14px] font-medium text-ink">
           {label}
         </label>
       )}
       {children}
       {error ? (
-        <p className="text-[13px] text-pen-dark" role="alert">
+        <p className="text-[14px] text-pen-dark" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-[13px] text-ink-3">{hint}</p>
+        <p className="text-[14px] text-ink-3">{hint}</p>
       ) : null}
     </div>
   );
 }
 
 const control =
-  "w-full rounded-lg border border-line-2 bg-card px-3 text-[15px] text-ink placeholder:text-ink-3 transition-colors focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:opacity-60";
+  "w-full rounded-lg border border-line-2 bg-card px-3 text-[16px] text-ink placeholder:text-ink-3 transition-colors focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:opacity-60";
 
 export function Input({ className, ...props }) {
   return <input className={cx(control, "h-10", className)} {...props} />;
@@ -113,7 +113,7 @@ export function Badge({ tone = "neutral", className, children }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium",
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-medium",
         tones[tone],
         className,
       )}
@@ -229,7 +229,7 @@ export function ConfirmButton({
   const [error, setError] = useState(null);
   if (error)
     return (
-      <span className="inline-flex items-center gap-1 text-[12.5px] text-pen-dark" role="alert">
+      <span className="inline-flex items-center gap-1 text-[13.5px] text-pen-dark" role="alert">
         {error}
         <Button variant="ghost" size={size} onClick={() => setError(null)}>
           OK
@@ -290,7 +290,7 @@ export function Tabs({ tabs, value, onChange }) {
             )}
           >
             {t.label}
-            {t.count != null && <span className="ml-1.5 font-mono text-[11px] text-ink-3">{t.count}</span>}
+            {t.count != null && <span className="ml-1.5 font-mono text-[12px] text-ink-3">{t.count}</span>}
             {value === t.value && (
               <span className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-pen" />
             )}
@@ -305,9 +305,9 @@ export function PageHeader({ eyebrow, title, children, actions }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1 text-[13px] font-medium text-ink-3">{eyebrow}</div>}
+        {eyebrow && <div className="mb-1 text-[14px] font-medium text-ink-3">{eyebrow}</div>}
         <h1 className="font-display text-[28px] leading-tight tracking-[-0.015em] sm:text-[32px]">{title}</h1>
-        {children && <div className="mt-1.5 text-[15px] text-ink-2">{children}</div>}
+        {children && <div className="mt-1.5 text-[16px] text-ink-2">{children}</div>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>

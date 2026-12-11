@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.138",
+    "@ai-sdk/openai-compatible": "^3.0.104",
     "@electric-sql/pglite": "^0.6.3",
     "@vercel/blob": "^2.9.0",
     "ai": "^7.1.4",

@@ -4,7 +4,7 @@ import { AttemptInput } from "@/lib/validators";
 import { requireUser } from "@/lib/auth";
 import { getOwnedPractice } from "@/lib/data";
 import { assertCredits, recordUsage } from "@/lib/limits";
-import { gradeAnswer, modelName, AiError } from "@/lib/ai";
+import { gradeAnswer, modelUsed, AiError } from "@/lib/ai";
 import { scoreAttempt } from "@/lib/practice";
 
 export const maxDuration = 60;
@@ -47,7 +47,7 @@ export const POST = route(async (req, ctx) => {
         improvements: grade.improvements,
         summary: grade.summary,
       },
-      model: modelName(),
+      model: modelUsed(grade, "grade"),
     })
     .returning();
   return json({ attempt }, 201);

@@ -30,7 +30,7 @@ function Credits({ credits }) {
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className="font-mono text-[12px] text-ink-2">
+      <span className="font-mono text-[13px] text-ink-2">
         {left}
         <span className="text-ink-3">/{credits.limit}</span>
       </span>
@@ -126,7 +126,7 @@ export function AppShell({ user: initialUser, children }) {
             <Link
               key={n.href}
               href={n.href}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${active(n.href) ? "text-ink" : "text-ink-3"}`}
+              className={`flex flex-col items-center gap-0.5 py-2 text-[12px] font-medium ${active(n.href) ? "text-ink" : "text-ink-3"}`}
             >
               <n.icon className="h-[22px] w-[22px]" />
               {n.short ?? n.label}

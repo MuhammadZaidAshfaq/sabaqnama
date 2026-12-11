@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useApi, api } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
+import { StudyFields, studyFromUser, studyBody } from "@/components/StudyFields";
 import {
   Button,
   Card,
@@ -23,7 +24,7 @@ function Section({ title, description, children }) {
     <Card className="grid gap-4 p-5 md:grid-cols-[220px_1fr] md:gap-8 md:p-6">
       <div>
         <h2 className="font-display text-[22px] leading-tight">{title}</h2>
-        {description && <p className="mt-1 text-[13px] text-ink-3">{description}</p>}
+        {description && <p className="mt-1 text-[14px] text-ink-3">{description}</p>}
       </div>
       <div>{children}</div>
     </Card>
@@ -31,19 +32,15 @@ function Section({ title, description, children }) {
 }
 
 function ProfileForm({ user, onSaved }) {
-  const [profile, setProfile] = useState({
-    name: user.name,
-    university: user.university ?? "",
-    program: user.program ?? "",
-    feedbackLanguage: user.feedbackLanguage,
-  });
+  const [profile, setProfile] = useState({ name: user.name, feedbackLanguage: user.feedbackLanguage });
+  const [study, setStudy] = useState(() => studyFromUser(user));
   const [profileState, setProfileState] = useState({});
 
   async function saveProfile(e) {
     e.preventDefault();
     setProfileState({ busy: true });
     try {
-      await api("/api/profile", { method: "PATCH", body: profile });
+      await api("/api/profile", { method: "PATCH", body: { ...profile, ...studyBody(study) } });
       setProfileState({ ok: "Saved." });
       onSaved();
     } catch (err) {
@@ -52,7 +49,7 @@ function ProfileForm({ user, onSaved }) {
   }
 
   return (
-    <form onSubmit={saveProfile} className="max-w-md space-y-4">
+    <form onSubmit={saveProfile} className="max-w-xl space-y-4">
       <Field label="Full name" htmlFor="s-name">
         <Input
           id="s-name"
@@ -61,24 +58,7 @@ function ProfileForm({ user, onSaved }) {
           maxLength={60}
         />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="University" htmlFor="s-uni">
-          <Input
-            id="s-uni"
-            value={profile.university}
-            onChange={(e) => setProfile({ ...profile, university: e.target.value })}
-            maxLength={80}
-          />
-        </Field>
-        <Field label="Program" htmlFor="s-prog">
-          <Input
-            id="s-prog"
-            value={profile.program}
-            onChange={(e) => setProfile({ ...profile, program: e.target.value })}
-            maxLength={80}
-          />
-        </Field>
-      </div>
+      <StudyFields value={study} onChange={setStudy} idPrefix="s" disabled={profileState.busy} />
       <Field label="Feedback language" htmlFor="s-lang" hint="Used when your practice answers are marked.">
         <Select
           id="s-lang"
@@ -162,7 +142,7 @@ export function SettingsView() {
                 style={{ width: `${Math.min(100, (credits.used / credits.limit) * 100)}%` }}
               />
             </div>
-            <ul className="mt-3 space-y-1 text-[13px] text-ink-2">
+            <ul className="mt-3 space-y-1 text-[14px] text-ink-2">
               <li>Scan a paper — 2 credits</li>
               <li>Find syllabus topics, re-tag, practice question, marking — 1 credit each</li>
               <li>Failed AI calls don’t count.</li>
@@ -233,7 +213,7 @@ export function SettingsView() {
             >
               Delete my account
             </Button>
-            <p className="text-[12px] text-ink-3">
+            <p className="text-[13px] text-ink-3">
               Read how your data is handled on the{" "}
               <Link href="/privacy" className="underline">
                 privacy page

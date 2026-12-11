@@ -56,7 +56,7 @@ export function LibraryPaperView({ id }) {
 
       <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <div className="font-mono text-[12px] text-ink-3">
+          <div className="font-mono text-[13px] text-ink-3">
             {cambridge
               ? `${LEVEL_BY_ID[paper.level].long} · ${subject.code}`
               : `${CLASS_NAMES[paper.classGrade]} · ${board.short}`}
@@ -72,7 +72,7 @@ export function LibraryPaperView({ id }) {
                 : "Supplementary"}{" "}
             {paper.year}
           </h1>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13.5px] text-ink-2">
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[14.5px] text-ink-2">
             {paper.paperCode && (
               <Badge tone="outline">{cambridge ? `Paper ${paper.paperCode}` : paper.paperCode}</Badge>
             )}
@@ -118,7 +118,7 @@ export function LibraryPaperView({ id }) {
         </Alert>
       )}
       {board && (
-        <p className="mt-4 text-[13px] text-ink-3">
+        <p className="mt-4 text-[14px] text-ink-3">
           {board.name}.{" "}
           <a
             href={board.website}
@@ -149,7 +149,7 @@ export function LibraryPaperView({ id }) {
                   className="h-40 w-28 rounded-lg border border-line bg-card object-cover lg:h-auto lg:w-full"
                   onError={(e) => (e.currentTarget.style.display = "none")}
                 />
-                <span className="mt-1 block text-center font-mono text-[11px] text-ink-3">page {i + 1}</span>
+                <span className="mt-1 block text-center font-mono text-[12px] text-ink-3">page {i + 1}</span>
               </a>
             ))}
           </aside>
@@ -159,13 +159,13 @@ export function LibraryPaperView({ id }) {
             <li key={q.id}>
               <Card className="p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[13px] text-ink">{q.number}</span>
+                  <span className="font-mono text-[14px] text-ink">{q.number}</span>
                   <Badge tone="outline">{typeLabel[q.questionType] ?? q.questionType}</Badge>
                   {q.marks != null && (
-                    <span className="font-mono text-[12px] text-ink-3">[{q.marks} marks]</span>
+                    <span className="font-mono text-[13px] text-ink-3">[{q.marks} marks]</span>
                   )}
                 </div>
-                <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{q.text}</p>
+                <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed">{q.text}</p>
               </Card>
             </li>
           ))}
@@ -226,7 +226,7 @@ function PractiseModal({ open, paper, onClose }) {
         </>
       }
     >
-      <p className="text-[14px] text-ink-2">
+      <p className="text-[15px] text-ink-2">
         The questions are copied into a course, so they count on your Exam Radar and you can build mock exams
         and get step-by-step help on them.
       </p>
@@ -292,9 +292,9 @@ function ReportModal({ open, paperId, onClose, onReported }) {
       }
     >
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-[14px] text-ink-2">What’s wrong with this paper?</legend>
+        <legend className="mb-2 text-[15px] text-ink-2">What’s wrong with this paper?</legend>
         {REASONS.map((r) => (
-          <label key={r.value} className="flex items-center gap-2.5 text-[14px]">
+          <label key={r.value} className="flex items-center gap-2.5 text-[15px]">
             <input
               type="radio"
               name="reason"
@@ -306,7 +306,7 @@ function ReportModal({ open, paperId, onClose, onReported }) {
           </label>
         ))}
       </fieldset>
-      <p className="mt-3 text-[12.5px] text-ink-3">
+      <p className="mt-3 text-[13.5px] text-ink-3">
         A paper reported by 3 students is hidden from the library.
       </p>
       {error && <Alert className="mt-3">{error}</Alert>}

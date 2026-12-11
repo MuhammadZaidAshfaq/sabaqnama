@@ -41,7 +41,7 @@ function ScoreRing({ score, total }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-display text-[22px] leading-tight leading-none">{score}</span>
-        <span className="font-mono text-[10.5px] text-ink-3">/ {total}</span>
+        <span className="font-mono text-[11.5px] text-ink-3">/ {total}</span>
       </div>
     </div>
   );
@@ -64,7 +64,7 @@ function Feedback({ attempt }) {
         {f.points.map((p, i) => (
           <li key={i} className="flex gap-3 px-3.5 py-3">
             <span
-              className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[12px] font-medium ${p.awarded >= p.max ? "bg-moss-soft text-moss" : p.awarded > 0 ? "bg-warm-soft text-pen-dark" : "bg-pen-soft text-pen-dark"}`}
+              className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[13px] font-medium ${p.awarded >= p.max ? "bg-moss-soft text-moss" : p.awarded > 0 ? "bg-warm-soft text-pen-dark" : "bg-pen-soft text-pen-dark"}`}
             >
               {p.awarded}/{p.max}
             </span>
@@ -78,7 +78,7 @@ function Feedback({ attempt }) {
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {f.strengths?.length > 0 && (
           <div>
-            <div className="text-[12px] font-medium uppercase tracking-wide text-moss">What worked</div>
+            <div className="text-[13px] font-medium uppercase tracking-wide text-moss">What worked</div>
             <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm text-ink-2">
               {f.strengths.map((s, i) => (
                 <li key={i}>{s}</li>
@@ -88,7 +88,7 @@ function Feedback({ attempt }) {
         )}
         {f.improvements?.length > 0 && (
           <div>
-            <div className="text-[12px] font-medium uppercase tracking-wide text-pen-dark">
+            <div className="text-[13px] font-medium uppercase tracking-wide text-pen-dark">
               To get full marks
             </div>
             <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm text-ink-2">
@@ -99,7 +99,7 @@ function Feedback({ attempt }) {
           </div>
         )}
       </div>
-      <p className="mt-4 text-[12px] text-ink-3">
+      <p className="mt-4 text-[13px] text-ink-3">
         AI marking is a study guide. Your examiner’s marking may differ.
       </p>
     </Card>
@@ -154,12 +154,12 @@ export function PracticeView({ id }) {
             <div className="flex flex-wrap items-center gap-1.5">
               {topic && <Badge tone="ink">{topic.name}</Badge>}
               <Badge tone="outline">{typeLabel[item.questionType]}</Badge>
-              <span className="ml-auto font-mono text-[13px] text-ink-3">[{item.totalMarks} marks]</span>
+              <span className="ml-auto font-mono text-[14px] text-ink-3">[{item.totalMarks} marks]</span>
             </div>
             <p className="mt-4 whitespace-pre-line font-display text-[19px] leading-relaxed">
               {item.question}
             </p>
-            <p className="mt-4 text-[12px] text-ink-3">
+            <p className="mt-4 text-[13px] text-ink-3">
               Written by AI in the style of {item.sourceQuestionIds.length || "your"} past question
               {item.sourceQuestionIds.length === 1 ? "" : "s"} on this topic.
             </p>
@@ -183,13 +183,13 @@ export function PracticeView({ id }) {
                 disabled={busy}
               />
               <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-[12px] text-ink-3">{answer.trim().length}/6000 · min 20</span>
+                <span className="font-mono text-[13px] text-ink-3">{answer.trim().length}/6000 · min 20</span>
                 <Button type="submit" loading={busy} disabled={answer.trim().length < 20}>
                   {busy ? "Marking…" : "Submit for marking"}
                 </Button>
               </div>
               {submitError && <Alert>{submitError}</Alert>}
-              <p className="text-[12px] text-ink-3">
+              <p className="text-[13px] text-ink-3">
                 Uses 1 AI credit. Feedback language can be changed in Settings.
               </p>
             </form>
@@ -213,7 +213,7 @@ export function PracticeView({ id }) {
                     <button
                       key={a.id}
                       onClick={() => setSelected(i)}
-                      className={`rounded-full border px-2.5 py-1 font-mono text-[12px] ${selected === i ? "border-ink bg-ink text-paper" : "border-line-2 bg-card text-ink-2"}`}
+                      className={`rounded-full border px-2.5 py-1 font-mono text-[13px] ${selected === i ? "border-ink bg-ink text-paper" : "border-line-2 bg-card text-ink-2"}`}
                     >
                       #{attempts.length - i} · {a.score}/{a.totalMarks}
                     </button>
@@ -234,7 +234,7 @@ export function PracticeView({ id }) {
                     <ul className="space-y-1.5">
                       {guide.points.map((p, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="font-mono text-[12px] text-ink-3">[{p.marks}]</span>
+                          <span className="font-mono text-[13px] text-ink-3">[{p.marks}]</span>
                           <span>{p.point}</span>
                         </li>
                       ))}

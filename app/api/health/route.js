@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { json } from "@/lib/http";
-import { aiProvider, aiConfigured } from "@/lib/ai";
+import { aiProvider, aiConfigured, aiSummary } from "@/lib/ai";
 
 export async function GET() {
   try {
@@ -10,7 +10,8 @@ export async function GET() {
     return json({
       ok: true,
       database: "up",
-      ai: aiProvider() === "mock" ? "mock" : aiConfigured() ? `configured (${aiProvider()})` : "missing",
+      ai: aiProvider() === "mock" ? "mock" : aiConfigured() ? "configured" : "missing",
+      providers: aiSummary(),
     });
   } catch (err) {
     console.error("[health]", err);

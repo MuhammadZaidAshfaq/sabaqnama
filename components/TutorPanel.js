@@ -63,7 +63,7 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
     >
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-display text-[20px] leading-tight">Step-by-step help</h4>
-        <button onClick={() => setOpen(false)} className="text-[13px] text-ink-3 hover:text-ink">
+        <button onClick={() => setOpen(false)} className="text-[14px] text-ink-3 hover:text-ink">
           Hide
         </button>
       </div>
@@ -90,7 +90,7 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
       )}
 
       {s && (
-        <div className="mt-3 space-y-4 text-[14.5px] leading-relaxed">
+        <div className="mt-3 space-y-4 text-[15.5px] leading-relaxed">
           <p className="text-ink-2">
             <span className="font-medium text-ink">What it tests: </span>
             {s.concept}
@@ -99,7 +99,7 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
           <ol className="space-y-2">
             {s.hints.slice(0, hints).map((h, i) => (
               <li key={i} className="flex gap-2.5 rounded-lg bg-card px-3 py-2.5">
-                <span className="mt-0.5 shrink-0 font-mono text-[12px] text-pen-dark">Hint {i + 1}</span>
+                <span className="mt-0.5 shrink-0 font-mono text-[13px] text-pen-dark">Hint {i + 1}</span>
                 <span>{h}</span>
               </li>
             ))}
@@ -127,7 +127,7 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
               <ol className="space-y-3">
                 {s.steps.map((st, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[12px] text-paper">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-[13px] text-paper">
                       {i + 1}
                     </span>
                     <div className="min-w-0">
@@ -142,7 +142,7 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
                 <span className="whitespace-pre-line">{s.finalAnswer}</span>
               </div>
               <div>
-                <div className="text-[12px] font-medium uppercase tracking-wide text-pen-dark">
+                <div className="text-[13px] font-medium uppercase tracking-wide text-pen-dark">
                   Common mistakes
                 </div>
                 <ul className="mt-1 list-disc space-y-1 pl-5 text-ink-2">
@@ -159,7 +159,7 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
                 ) : (
                   <button
                     onClick={() => setShowCheck(true)}
-                    className="mt-1.5 text-[13px] font-medium text-pen-dark hover:text-ink"
+                    className="mt-1.5 text-[14px] font-medium text-pen-dark hover:text-ink"
                   >
                     Reveal answer
                   </button>
@@ -167,7 +167,7 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
               </div>
             </div>
           )}
-          <p className="text-[12px] text-ink-3">
+          <p className="text-[13px] text-ink-3">
             AI help can be wrong — check it against your notes or teacher.
           </p>
         </div>
