@@ -14,7 +14,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | 3   | Full-stack Node.js           | ✅      | Next.js 16 App Router (Path A): React pages plus Node.js route handlers in `app/api/*`. All AI calls, database access and business rules run on the server.                                                                                                             |
 | 4   | Persistent database          | ✅      | PostgreSQL (Neon) with Drizzle ORM, schema in `db/schema.js`, migrations in `db/migrations`.                                                                                                                                                                            |
 | 5   | Authentication               | ✅      | bcrypt (cost 12), signed httpOnly cookie, 7-day sessions, protected pages, login rate limit (`lib/auth.js`). Tests TC-01…TC-10.                                                                                                                                         |
-| 6   | Live on Vercel               | ⏳      | Vercel project `sabaqnama` is created, with Blob storage, auth secret and AI settings. ⏳ Push the code to GitHub and add the Neon database, then it deploys.                                                                                                           |
+| 6   | Live on Vercel               | ✅      | Live at https://sabaqnama.vercel.app. Neon Postgres (Singapore), private Blob storage, auth secret and Gemini key set in Vercel; functions run in Singapore; `/api/health` reports database up and AI configured. Every push to `main` deploys automatically. |
 | 7   | All features working live    | ⏳      | All 97 automated tests and 3 browser end-to-end runs pass locally. ⏳ After deploy, run Appendix B on the live URL from a phone on mobile data.                                                                                                                         |
 | 8   | Source on GitHub, no secrets | ✅ / ⏳ | No keys in the code, `.env.example` lists names only, `.gitignore` excludes `.env*`. ⏳ The guide expects commits spread across the semester. This repo is new, so its history starts now. Don't fake dates; commit each change from now on and explain it in the viva. |
 | 9   | Documentation and demo       | ✅ / ⏳ | README, design, test report, AI evaluation harness, deployment guide, AI-tool declaration and viva guide are in `docs/`. ⏳ Final report, slides and demo video come last, recorded on the live URL.                                                                    |
@@ -94,8 +94,8 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 
 | Item                       | Status                                                                         |
 | -------------------------- | ------------------------------------------------------------------------------ |
-| Live URL                   | ⏳ After the GitHub push and the Neon database                                 |
-| GitHub repository          | ⏳ Create an empty `sabaqnama` repo; I push the code                           |
+| Live URL                   | ✅ https://sabaqnama.vercel.app                                                |
+| GitHub repository          | ✅ https://github.com/MuhammadZaidAshfaq/sabaqnama                             |
 | Test account + sample data | ✅ The sample course loads with one tap; ⏳ put the live account in the README |
 | Final report (PDF)         | ⏳ Made last, when you ask                                                     |
 | Demo video (3–5 min)       | ⏳ You record it on the live URL                                               |

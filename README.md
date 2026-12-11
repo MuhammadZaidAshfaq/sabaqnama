@@ -2,7 +2,8 @@
 
 **Find the questions that come back.** For students in Pakistan (university, Matric, Intermediate, O and A Level) who revise from scattered past papers, Sabaqnama is a mobile-friendly web app that reads photos of past papers, tags every question to the course syllabus, and shows which topics keep coming back. It then writes fresh practice questions in the same style and marks your answers. Unlike flipping through WhatsApp photos or asking a chatbot one paper at a time, it remembers your whole course across papers and semesters, and it learns from your corrections.
 
-**Live app:** `https://<your-project>.vercel.app` ← _replace after deploying (see [docs/06-deployment.md](docs/06-deployment.md))_
+**Live app:** https://sabaqnama.vercel.app  
+**Source:** https://github.com/MuhammadZaidAshfaq/sabaqnama
 
 **Test account:** `demo@sabaqnama.app` / `Sabaqnama-demo-2026` ← _create it on the live site and open the sample course (see "Test account" below)_
 
