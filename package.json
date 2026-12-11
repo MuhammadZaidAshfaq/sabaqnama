@@ -1,0 +1,48 @@
+{
+  "name": "sabaqnama",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/migrate.js && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "eval": "node --env-file=.env.local ./node_modules/vitest/vitest.mjs run --config vitest.eval.config.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.js"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.138",
+    "@electric-sql/pglite": "^0.6.3",
+    "@vercel/blob": "^2.9.0",
+    "ai": "^7.1.4",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.3.1",
+    "next": "16.5.1",
+    "postgres": "^4.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "prettier": "^3.10.2",
+    "tailwindcss": "4.3.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "overrides": {
+    "zod": "$zod"
+  }
+}

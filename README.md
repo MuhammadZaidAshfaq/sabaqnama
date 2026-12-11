@@ -1,0 +1,135 @@
+# Sabaqnama · سبق نامہ
+
+**Find the questions that come back.** For students in Pakistan (university, Matric, Intermediate, O and A Level) who revise from scattered past papers, Sabaqnama is a mobile-friendly web app that reads photos of past papers, tags every question to the course syllabus, and shows which topics keep coming back. It then writes fresh practice questions in the same style and marks your answers. Unlike flipping through WhatsApp photos or asking a chatbot one paper at a time, it remembers your whole course across papers and semesters, and it learns from your corrections.
+
+**Live app:** `https://<your-project>.vercel.app` ← _replace after deploying (see [docs/06-deployment.md](docs/06-deployment.md))_
+
+**Test account:** `demo@sabaqnama.app` / `Sabaqnama-demo-2026` ← _create it on the live site and open the sample course (see "Test account" below)_
+
+| Dashboard                                        | Exam Radar                                    | Phone                                                     |
+| ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------------- |
+| ![Dashboard](docs/screenshots/d18-dashboard.png) | ![Exam Radar](docs/screenshots/d04-radar.png) | ![Radar on a 360px phone](docs/screenshots/m02-radar.png) |
+
+| Mock exams                                        | Marked mock                                           | Step-by-step help                                 |
+| ------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
+| ![Mock exams](docs/screenshots/n04-mocks-tab.png) | ![Marked mock](docs/screenshots/n08-mock-results.png) | ![Tutor](docs/screenshots/n03-tutor-on-paper.png) |
+
+| Past-paper library                                             | Year × session grid                                    | On a phone                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| ![Library subjects](docs/screenshots/p01-library-subjects.png) | ![Library grid](docs/screenshots/p02-library-grid.png) | ![Library on a phone](docs/screenshots/m10-library-grid.png) |
+
+---
+
+## The problem
+
+Before every quiz, mid and final, students collect past papers from class WhatsApp groups and flip through them by hand. They try to guess which topics repeat and how many marks each one usually carries. That takes hours per subject, and the guess still misses things. Practice is generic, so weak topics stay weak. (Interview evidence: [docs/02-proposal.md](docs/02-proposal.md).)
+
+## Who it's for
+
+BS students at Pakistani universities (first persona: a BS AI / Robotics student at the University of Lahore) who revise on their phones from photographed papers. They want to know what to study next, and they want feedback in English or Roman Urdu.
+
+## Key features
+
+|     | Feature                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 📷  | **Scan past papers**: up to 5 photos or one PDF. AI copies out each question with its number, marks and type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 🏛️  | **Where and when**: every paper records its university and exam date ("University of Lahore · held 15 Jan 2025"), shown on the paper, the Radar and the question bank.                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 📚  | **Past-paper library**: sections for Matric (Class 9–10), Intermediate (Class 11–12: Pre-Medical, Pre-Engineering, ICS), O Level and A Level. All 29 boards in Pakistan, every subject, the last 10 years, annual and supplementary (May/June and Oct/Nov for Cambridge). Students add papers by scanning them; board papers are shared with everyone, O/A Level papers stay private (Cambridge doesn't allow republishing). Each slot shows if it's in the library, or why no exam was held (2020 COVID cancellations, 2021 electives-only). One tap copies a paper into your course for the Radar, mock exams and the tutor. |
+| 🏷️  | **Syllabus tagging**: paste a course outline and AI lists the topics. Every question is matched to one topic.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 📡  | **Exam Radar**: a topic × paper heatmap, a recency-weighted "chance", average marks, and topics never asked.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 🎯  | **Study next**: ranks topics by _chance × marks × (1 − your mastery)_.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ✍️  | **Practice and marking**: new questions in your examiner's style with a marking guide. Point-by-point marking, with feedback in English or Roman Urdu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 📝  | **Mock exams**: generate a full paper with the same structure as your latest real paper, aimed at likely topics, weak topics or the whole syllabus. Or build your own paper from real past questions. Sit it at home with a timer and autosave, or print it, then get it marked. Results feed your Exam Radar.                                                                                                                                                                                                                                                                                                                 |
+| 🧑‍🏫  | **Stuck? Get help**: a step-by-step tutor on any question. You get the concept, then 3 hints one at a time, then the worked steps, final answer, common mistakes and a check question. It's locked during a running mock test.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 🔁  | **Feedback loop**: confirm or correct tags. Corrections become examples for the next paper, and accuracy is measured from your reviews.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 🗂️  | **Question bank**: every question you've scanned, searchable, filterable and paginated.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 👤  | Accounts, profile settings, daily AI credit limit, account deletion, and a sample course for exploring the app.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 📲  | **Installable**: "Add to Home screen" on a phone gives Sabaqnama its own icon and a full-screen window (web app manifest).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+
+## Tech stack
+
+| Layer              | Choice                                                                             | Why                                                                                                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend + backend | **Next.js 16 (App Router)**, React 19, JavaScript                                  | Path A from the guide: one project and one Vercel deployment. Route handlers are the Node.js backend.                                                                                                     |
+| Styling            | Tailwind CSS v4, custom "Echo" design system                                       | Forest ink on warm paper, a red-pen coral and a mint highlighter. Fonts are self-hosted: Instrument Serif (display and logo), Instrument Sans (text), IBM Plex Mono (numbers).                            |
+| Database           | **PostgreSQL on Neon** via **Drizzle ORM**                                         | Relational data (courses → papers → questions → topics). Joins and aggregates are needed for the Radar. Locally it uses **PGlite** (Postgres in WebAssembly), so no account is needed to develop or test. |
+| Auth               | Own sessions: **bcrypt** (cost 12) + signed **JWT** in an httpOnly cookie (`jose`) | Small enough to explain line by line in the viva.                                                                                                                                                         |
+| File storage       | **Vercel Blob** (private store)                                                    | Serverless functions have no permanent disk. Pages are streamed back only to their owner.                                                                                                                 |
+| AI                 | **Google Gemini** through the **Vercel AI SDK** (`ai`, `@ai-sdk/google`)           | Free tier, vision + PDF input, and structured output validated against Zod schemas. All provider code is in `lib/ai.js`.                                                                                  |
+| Validation         | **Zod**                                                                            | Every request body and every AI response is validated.                                                                                                                                                    |
+| Charts             | Recharts                                                                           | Practice-score chart on the dashboard.                                                                                                                                                                    |
+| Tests              | Vitest (87 tests) + Playwright end-to-end run                                      | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                   |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B["Browser (phone / laptop)<br/>React pages"] -- "HTTPS /api/*" --> API
+  subgraph Vercel
+    API["Node.js route handlers<br/>auth · validation · AI pipeline · data access"]
+    ENV[("Environment variables<br/>keys, DB URL")]
+  end
+  API --> DB[("Neon Postgres")]
+  API --> BLOB[("Vercel Blob<br/>paper photos")]
+  API --> AI["Google Gemini API"]
+  ENV -.-> API
+```
+
+The browser never talks to the database, Blob or Gemini directly. Every request goes through the backend, where the keys live and where each query is filtered by the logged-in user.
+
+## How the AI works
+
+The core workflow follows the guide's 7-step pipeline (`app/api/papers/route.js` → `lib/pipeline.js`):
+
+1. **Input**: photos/PDF, plus term, year and exam type.
+2. **Validate**: session, course ownership, at least 3 syllabus topics, 1–5 files, under 4 MB, the **real file signature** (magic bytes), no duplicate paper, and daily credits. All of this happens _before_ any money is spent.
+3. **Prepare**: the browser compresses photos to 1600 px JPEG. The server assigns short topic codes (T1…Tn) and loads the student's **past corrections** as examples.
+4. **AI model**: call 1 (vision) copies out the questions. Call 2 (text) tags each question to a topic code.
+5. **Verify**: Zod schema plus business rules. Not-an-exam and unreadable photos are rejected with a helpful message. Fragments and duplicates are dropped and numbering is de-duplicated. Unknown topic codes become _untagged_. One automatic stricter retry runs on malformed JSON.
+6. **Store**: questions, the AI's original tag (`ai_topic_id`), confidence, model name and prompt version.
+7. **Present**: a review screen with low-confidence flags, "Looks right" and correction buttons. Reviews measure accuracy, and corrections feed step 3 next time.
+
+Other AI features: syllabus → topics, re-tagging, practice generation (grounded in the student's real past questions, with a similarity check against copying and marks normalised server-side) and marking (scores clamped and totalled **on the server**, never trusted from the model).
+
+**AI depth: Level 3**, with Level-4 elements (own data, a multi-step vision + LLM chain, history-aware tagging, measured accuracy and a feedback loop).
+
+- Prompts: `lib/prompts.js` (versioned, `PROMPT_VERSION`)
+- Provider code: `lib/ai.js` (switch provider by editing only this file)
+- Evaluation: `npm run eval` → [docs/05-ai-evaluation.md](docs/05-ai-evaluation.md)
+
+## Run locally
+
+Requirements: Node.js 20.9+.
+
+```bash
+npm install
+cp .env.example .env.local      # add GOOGLE_GENERATIVE_AI_API_KEY (free from aistudio.google.com)
+npm run dev                     # http://localhost:3000
+```
+
+- Leave `DATABASE_URL` empty and a local Postgres (PGlite) is created in `.data/` automatically.
+- No AI key yet? Set `AI_PROVIDER=mock` to click through every screen with a deterministic stand-in.
+- `npm test` runs the 48 automated tests. `npm run lint` runs ESLint (0 problems). `npm run eval` runs the AI evaluation.
+
+## Test account
+
+After deploying, register `demo@sabaqnama.app` with password `Sabaqnama-demo-2026` on the live site, then click **Explore the sample course** on the dashboard. That gives the evaluator 5 papers, 30 questions and practice history immediately. The sample course is clearly labelled and uses no AI credits. Also add one real course with 2–3 real papers so the evaluator sees genuine AI output.
+
+## Project documents
+
+| Doc                                                      | Contents                                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------------- |
+| [01 Idea pitch](docs/01-idea-pitch.md)                   | Shortlist, scoring, pitch, MoSCoW, Idea Quality Test                |
+| [02 Proposal](docs/02-proposal.md)                       | Appendix A template, filled in                                      |
+| [03 Design](docs/03-design.md)                           | User stories, wireframes, architecture, schema, API                 |
+| [04 Test report](docs/04-test-report.md)                 | Test cases with results, API tests, device tests, user-testing plan |
+| [05 AI evaluation](docs/05-ai-evaluation.md)             | Evaluation set, method, results                                     |
+| [06 Deployment](docs/06-deployment.md)                   | Vercel + Neon + Blob + Gemini, step by step                         |
+| [07 AI-tool declaration](docs/07-ai-tool-declaration.md) | How AI tools were used                                              |
+| [08 Viva guide](docs/08-viva-guide.md)                   | Answers to the guide's viva questions, with file and line pointers  |
+
+## Credits
+
+Next.js, React, Tailwind CSS, Drizzle ORM, PGlite (ElectricSQL), postgres.js, Zod, Vercel AI SDK, jose, bcryptjs, Recharts, Vitest, Fontsource (Instrument Serif, Instrument Sans, IBM Plex Mono). Sample-course questions are hand-written for the demo. AI model: Google Gemini.
+
+**Author:** Zaid Ashfaq (SAP ID 70177826), BS Robotics & Artificial Intelligence, University of Lahore.

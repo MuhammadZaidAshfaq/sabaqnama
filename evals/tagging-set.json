@@ -1,0 +1,182 @@
+{
+  "note": "Evaluation set for topic tagging. Prepared BEFORE prompt tuning (guide §12.5). Questions and expected labels were written by the developer in the style of AI-101 papers; add real questions from your own papers to make it stronger.",
+  "course": { "code": "AI-101", "title": "Introduction to Artificial Intelligence" },
+  "topics": [
+    {
+      "key": "agents",
+      "name": "Intelligent Agents",
+      "description": "PEAS, agent types, environment properties (observable, deterministic, episodic)."
+    },
+    {
+      "key": "uninformed",
+      "name": "Uninformed Search",
+      "description": "BFS, DFS, uniform-cost and iterative deepening; completeness and complexity."
+    },
+    {
+      "key": "informed",
+      "name": "Informed Search and A*",
+      "description": "Greedy best-first, A*, heuristics, admissibility and consistency."
+    },
+    {
+      "key": "adversarial",
+      "name": "Adversarial Search",
+      "description": "Minimax, alpha-beta pruning, evaluation functions, game trees."
+    },
+    {
+      "key": "csp",
+      "name": "Constraint Satisfaction",
+      "description": "Variables, domains, constraints, backtracking, forward checking, arc consistency."
+    },
+    {
+      "key": "logic",
+      "name": "Logic and Inference",
+      "description": "Propositional and first-order logic, CNF, resolution, entailment."
+    },
+    {
+      "key": "bayes",
+      "name": "Probability and Bayes Nets",
+      "description": "Conditional probability, Bayes' rule, Bayesian networks, inference."
+    },
+    {
+      "key": "ml",
+      "name": "Machine Learning Basics",
+      "description": "Supervised learning, decision trees, entropy, overfitting, evaluation."
+    }
+  ],
+  "questions": [
+    { "text": "Give the PEAS description of a robot vacuum cleaner.", "marks": 4, "expected": "agents" },
+    {
+      "text": "Classify the environment of a self-driving car as fully/partially observable, deterministic/stochastic and static/dynamic. Justify each.",
+      "marks": 6,
+      "expected": "agents"
+    },
+    {
+      "text": "Differentiate between a simple reflex agent and a model-based reflex agent with an example.",
+      "marks": 5,
+      "expected": "agents"
+    },
+    {
+      "text": "Why is a utility-based agent preferred over a goal-based agent for a taxi driver?",
+      "marks": 4,
+      "expected": "agents"
+    },
+    {
+      "text": "Show the order in which BFS visits the nodes of the given tree starting at A. [figure: tree]",
+      "marks": 5,
+      "expected": "uninformed"
+    },
+    {
+      "text": "Prove that iterative deepening search is complete when the branching factor is finite.",
+      "marks": 6,
+      "expected": "uninformed"
+    },
+    {
+      "text": "What is the space complexity of depth-first search and why is it better than BFS in memory?",
+      "marks": 4,
+      "expected": "uninformed"
+    },
+    {
+      "text": "Run uniform-cost search on the given weighted graph from S to G and give the path cost.",
+      "marks": 8,
+      "expected": "uninformed"
+    },
+    {
+      "text": "Using the Manhattan-distance heuristic, perform A* on the given 8-puzzle state for three expansions.",
+      "marks": 10,
+      "expected": "informed"
+    },
+    {
+      "text": "Explain why greedy best-first search is not optimal, using a small example.",
+      "marks": 5,
+      "expected": "informed"
+    },
+    {
+      "text": "Define a consistent heuristic and show that h(n)=0 is consistent.",
+      "marks": 4,
+      "expected": "informed"
+    },
+    {
+      "text": "Design an admissible heuristic for route finding in Lahore using straight-line distance and justify admissibility.",
+      "marks": 6,
+      "expected": "informed"
+    },
+    {
+      "text": "Compute the minimax value at the root of the given game tree. [figure: tree]",
+      "marks": 8,
+      "expected": "adversarial"
+    },
+    {
+      "text": "Apply alpha-beta pruning left to right and list the pruned leaves.",
+      "marks": 10,
+      "expected": "adversarial"
+    },
+    {
+      "text": "What is an evaluation function in a chess program? Give two features it might use.",
+      "marks": 4,
+      "expected": "adversarial"
+    },
+    {
+      "text": "How does move ordering affect the efficiency of alpha-beta pruning?",
+      "marks": 5,
+      "expected": "adversarial"
+    },
+    {
+      "text": "Formulate the 8-queens problem as a CSP: variables, domains and constraints.",
+      "marks": 6,
+      "expected": "csp"
+    },
+    {
+      "text": "Apply AC-3 to the given constraint graph and show the domains after each revision.",
+      "marks": 8,
+      "expected": "csp"
+    },
+    {
+      "text": "Explain the minimum remaining values and least constraining value heuristics.",
+      "marks": 5,
+      "expected": "csp"
+    },
+    {
+      "text": "Schedule five exams into three slots so that no student has two exams at once; solve with backtracking and forward checking.",
+      "marks": 10,
+      "expected": "csp"
+    },
+    { "text": "Convert ¬(A ∨ B) → (C ∧ D) into conjunctive normal form.", "marks": 5, "expected": "logic" },
+    {
+      "text": "Translate into first-order logic: 'All robots that are charged can move.'",
+      "marks": 4,
+      "expected": "logic"
+    },
+    { "text": "Use resolution refutation to prove Q from {P → Q, P}.", "marks": 6, "expected": "logic" },
+    {
+      "text": "What is the difference between entailment and inference? Explain soundness and completeness.",
+      "marks": 5,
+      "expected": "logic"
+    },
+    {
+      "text": "A bag has 3 red and 2 blue balls. Two are drawn without replacement. Find P(second is red | first is red).",
+      "marks": 4,
+      "expected": "bayes"
+    },
+    {
+      "text": "Draw the Bayesian network for Cloudy, Sprinkler, Rain and WetGrass and write the joint distribution as a product of factors.",
+      "marks": 8,
+      "expected": "bayes"
+    },
+    {
+      "text": "Explain conditional independence in a Bayesian network with an example of a common cause.",
+      "marks": 5,
+      "expected": "bayes"
+    },
+    {
+      "text": "Compute the information gain of splitting the given dataset on 'Humidity'.",
+      "marks": 8,
+      "expected": "ml"
+    },
+    {
+      "text": "Distinguish between training error and test error. What does a large gap between them indicate?",
+      "marks": 4,
+      "expected": "ml"
+    },
+    { "text": "Explain k-fold cross-validation and why it is used.", "marks": 5, "expected": "ml" }
+  ]
+}
