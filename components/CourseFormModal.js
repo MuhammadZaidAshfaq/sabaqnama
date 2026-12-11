@@ -12,6 +12,7 @@ import {
   BOARD_GROUPS,
   boardsFor,
   subjectsFor,
+  subjectInfo,
   courseFor,
 } from "@/lib/catalog";
 import { STUDY_LEVELS, DEGREE_GROUPS, resolveUniversity } from "@/lib/education";
@@ -78,11 +79,17 @@ function CourseForm({ course, onClose, onSaved }) {
   );
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  // The catalog picker and the code/title fields each start open only while there's nothing
+  // chosen yet (or you're editing an existing course) — once a subject is picked, they collapse
+  // into a one-line summary so the dialog doesn't stay full of boxes you've already filled in.
+  const [editingSubject, setEditingSubject] = useState(!values.subjectId);
+  const [editingCode, setEditingCode] = useState(Boolean(course));
 
   const lvl = LEVEL_BY_ID[values.level];
   const isBoardLevel = lvl?.kind === "board";
   const isCambridgeLevel = lvl?.kind === "cambridge";
   const isUniversity = values.level === "university";
+  const hasPicker = isBoardLevel || isCambridgeLevel;
   const uol = isUniversityOfLahore(values.university);
 
   const groups = isBoardLevel ? (BOARD_GROUPS[values.level] ?? []) : [];
@@ -121,6 +128,8 @@ function CourseForm({ course, onClose, onSaved }) {
         degree: "",
       });
     }
+    setEditingSubject(true);
+    setEditingCode(false);
   }
 
   function pickSubject(subjectId) {
@@ -133,6 +142,7 @@ function CourseForm({ course, onClose, onSaved }) {
       });
       next.code = code;
       next.title = title;
+      setEditingSubject(false);
     }
     set(next);
   }
@@ -168,6 +178,8 @@ function CourseForm({ course, onClose, onSaved }) {
     }
   }
 
+  const canSubmit = !hasPicker || Boolean(values.subjectId);
+
   return (
     <form id="course-form" onSubmit={submit} className="space-y-4">
       {error && <Alert>{error}</Alert>}
@@ -178,36 +190,61 @@ function CourseForm({ course, onClose, onSaved }) {
       </div>
 
       {isUniversity && <UniversityFields values={values} set={set} uol={uol} />}
-      {isBoardLevel && (
-        <BoardFields values={values} set={set} lvl={lvl} groups={groups} subjects={subjects} pickSubject={pickSubject} />
-      )}
-      {isCambridgeLevel && (
-        <CambridgeFields values={values} subjects={subjects} pickSubject={pickSubject} />
+
+      {hasPicker &&
+        (editingSubject ? (
+          isBoardLevel ? (
+            <BoardFields values={values} set={set} lvl={lvl} groups={groups} subjects={subjects} pickSubject={pickSubject} />
+          ) : (
+            <CambridgeFields values={values} subjects={subjects} pickSubject={pickSubject} />
+          )
+        ) : (
+          <SubjectSummary values={values} lvl={lvl} onChange={() => setEditingSubject(true)} />
+        ))}
+
+      {(!hasPicker || values.subjectId) &&
+        // University (and an older, catalog-less course) have no auto-fill to rely on, so always
+        // show the real inputs there — only a board/Cambridge subject pick is worth collapsing.
+        (editingCode || !hasPicker ? (
+          <div className="grid grid-cols-[1fr_2fr] gap-3">
+            <Field label="Code" htmlFor="code">
+              <Input
+                id="code"
+                value={values.code}
+                onChange={setField("code")}
+                placeholder="AI-101"
+                required
+                maxLength={16}
+                className="uppercase"
+              />
+            </Field>
+            <Field label="Course title" htmlFor="title">
+              <Input
+                id="title"
+                value={values.title}
+                onChange={setField("title")}
+                placeholder="Introduction to AI"
+                required
+                maxLength={100}
+              />
+            </Field>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-paper-2 px-3 py-2">
+            <div className="min-w-0 truncate text-[14px]">
+              <span className="font-mono text-ink-3">{values.code}</span>{" "}
+              <span className="font-medium">{values.title}</span>
+            </div>
+            <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={() => setEditingCode(true)}>
+              Edit code & title
+            </Button>
+          </div>
+        ))}
+
+      {hasPicker && !values.subjectId && (
+        <p className="text-[13.5px] text-ink-3">Pick a subject above to continue.</p>
       )}
 
-      <div className="grid grid-cols-[1fr_2fr] gap-3">
-        <Field label="Code" htmlFor="code">
-          <Input
-            id="code"
-            value={values.code}
-            onChange={setField("code")}
-            placeholder="AI-101"
-            required
-            maxLength={16}
-            className="uppercase"
-          />
-        </Field>
-        <Field label="Course title" htmlFor="title">
-          <Input
-            id="title"
-            value={values.title}
-            onChange={setField("title")}
-            placeholder="Introduction to AI"
-            required
-            maxLength={100}
-          />
-        </Field>
-      </div>
       <Field label="Instructor" htmlFor="instructor" hint="Optional — useful if papers differ by teacher.">
         <Input id="instructor" value={values.instructor} onChange={setField("instructor")} maxLength={80} />
       </Field>
@@ -227,11 +264,32 @@ function CourseForm({ course, onClose, onSaved }) {
         <Button type="button" variant="ghost" onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" loading={busy}>
+        <Button type="submit" loading={busy} disabled={!canSubmit}>
           {course ? "Save changes" : "Create course"}
         </Button>
       </div>
     </form>
+  );
+}
+
+/** "Physics · Class 9 · BISE Lahore" / "O Level · Physics (5054)" — tap Change to reopen the picker. */
+function SubjectSummary({ values, lvl, onChange }) {
+  const subject = values.subjectId ? subjectInfo(values.level, values.subjectId) : null;
+  const parts =
+    lvl.kind === "cambridge"
+      ? [lvl.long, subject ? `${subject.name} (${subject.code})` : null]
+      : [
+          subject?.name,
+          values.classGrade ? CLASS_NAMES[values.classGrade] : null,
+          values.boardId ? BOARD_BY_ID[values.boardId]?.short : null,
+        ];
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-paper-2 px-3 py-2.5">
+      <div className="min-w-0 truncate text-[14.5px] font-medium">{parts.filter(Boolean).join(" · ")}</div>
+      <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={onChange}>
+        Change
+      </Button>
+    </div>
   );
 }
 

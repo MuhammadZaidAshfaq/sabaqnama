@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useApi, countdownText, daysUntil, examLabel, plural } from "@/lib/client";
-import { Button, Card, Badge, EmptyState, ErrorBlock, LoadingBlock, PageHeader } from "@/components/ui";
+import { Button, Card, Badge, EmptyState, ErrorBlock, LoadingBlock, PageHeader, Tabs } from "@/components/ui";
 import { PlusIcon, BooksIcon } from "@/components/icons";
 import { CourseFormModal } from "@/components/CourseFormModal";
 import { SampleButton } from "@/components/Dashboard";
 import { LEVEL_BY_ID, CLASS_NAMES, BOARD_BY_ID, subjectInfo } from "@/lib/catalog";
+import { STUDY_LEVELS } from "@/lib/education";
+
+const LEVEL_NAME = Object.fromEntries(STUDY_LEVELS.map((l) => [l.id, l.name]));
+const levelName = (id) => LEVEL_NAME[id] ?? "Other";
 
 /** "Class 9 · Physics · BISE Lahore", "O Level · Physics", or "University of Lahore · BS …". */
 function catalogLine(c) {
@@ -27,6 +31,13 @@ export function CoursesList() {
   const router = useRouter();
   const { data, error, loading, reload } = useApi("/api/courses");
   const [creating, setCreating] = useState(false);
+  const [filter, setFilter] = useState("all");
+
+  const levels = useMemo(() => {
+    if (!data) return [];
+    return [...new Set(data.courses.map((c) => c.level ?? "other"))];
+  }, [data]);
+  const courses = data ? (filter === "all" ? data.courses : data.courses.filter((c) => (c.level ?? "other") === filter)) : [];
 
   return (
     <>
@@ -66,8 +77,18 @@ export function CoursesList() {
           Create a course for a subject you have an exam in.
         </EmptyState>
       ) : (
-        <Card className="divide-y divide-line overflow-hidden">
-          {data.courses.map((c) => {
+        <>
+          {levels.length > 1 && (
+            <div className="mb-4">
+              <Tabs
+                tabs={[{ value: "all", label: "All" }, ...levels.map((l) => ({ value: l, label: levelName(l) }))]}
+                value={filter}
+                onChange={setFilter}
+              />
+            </div>
+          )}
+          <Card className="divide-y divide-line overflow-hidden">
+          {courses.map((c) => {
             const countdown = countdownText(daysUntil(c.examDate));
             return (
               <Link
@@ -100,7 +121,8 @@ export function CoursesList() {
               </Link>
             );
           })}
-        </Card>
+          </Card>
+        </>
       )}
     </>
   );
