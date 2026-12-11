@@ -4,7 +4,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
-import { HomeIcon, BooksIcon, ArchiveIcon, StackIcon, GearIcon, LogoutIcon } from "@/components/icons";
+import {
+  HomeIcon,
+  BooksIcon,
+  ArchiveIcon,
+  StackIcon,
+  GearIcon,
+  LogoutIcon,
+  FileIcon,
+} from "@/components/icons";
 import { api } from "@/lib/client";
 
 const ShellContext = createContext({ user: null, credits: null, refreshCredits: () => {} });
@@ -15,6 +23,7 @@ const NAV = [
   { href: "/courses", label: "Courses", icon: BooksIcon },
   { href: "/library", label: "Past papers", short: "Papers", icon: ArchiveIcon },
   { href: "/questions", label: "Question bank", short: "Questions", icon: StackIcon },
+  { href: "/notes", label: "Notes", icon: FileIcon },
   { href: "/settings", label: "Settings", icon: GearIcon },
 ];
 
@@ -121,7 +130,7 @@ export function AppShell({ user: initialUser, children }) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden print:hidden"
         aria-label="Main"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-6">
           {NAV.map((n) => (
             <Link
               key={n.href}

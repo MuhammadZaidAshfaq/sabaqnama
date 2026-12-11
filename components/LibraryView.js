@@ -38,6 +38,7 @@ import {
   FileIcon,
   PlusIcon,
 } from "@/components/icons";
+import { resourceLinksFor } from "@/lib/resources";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -329,6 +330,38 @@ function CambridgeNotice() {
   );
 }
 
+function OnlineLinksCard({ s, subjectName }) {
+  const links = resourceLinksFor({
+    level: s.level,
+    classGrade: s.class,
+    boardId: s.board,
+    subjectId: s.subject,
+    title: subjectName,
+  });
+  if (links.length === 0) return null;
+  return (
+    <Card className="p-4">
+      <h3 className="font-display text-[18px] leading-tight">Don&rsquo;t have this paper to scan?</h3>
+      <p className="mt-0.5 text-[13.5px] text-ink-3">
+        These go straight to the real site, not a search engine.
+      </p>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        {links.map((l) => (
+          <a
+            key={l.url}
+            href={l.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-2 bg-card px-3 text-[14px] font-medium hover:bg-paper-2"
+          >
+            {l.label} <ExternalIcon className="h-3.5 w-3.5" />
+          </a>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 function SubjectGrid({ s, onBack }) {
   const cambridge = isCambridge(s.level);
   const qs = cambridge
@@ -363,6 +396,7 @@ function SubjectGrid({ s, onBack }) {
         </div>
       </div>
       {cambridge && <CambridgeNotice />}
+      <OnlineLinksCard s={s} subjectName={subject.name} />
 
       <Card className="overflow-hidden">
         <div className="grid grid-cols-[64px_1fr_1fr] border-b border-line bg-paper-2/60 text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-3">
