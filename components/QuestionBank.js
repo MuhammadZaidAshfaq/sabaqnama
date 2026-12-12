@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useApi, api, typeLabel, paperTitle } from "@/lib/client";
 import { useToast } from "@/components/Toast";
 import { SlideOverDrawer } from "@/components/SlideOverDrawer";
+import { TutorPanel } from "@/components/TutorPanel";
 import { Badge, Input, Select, Button, ErrorBlock, LoadingBlock, EmptyState } from "@/components/ui";
 import { SearchIcon, StackIcon, CheckIcon } from "@/components/icons";
 
@@ -161,6 +162,9 @@ function QuestionDrawer({ open, questions, index, onIndex, onClose, onChanged })
               <p className="mt-2 text-[13px] text-moss">You have already reviewed this one.</p>
             )}
           </div>
+
+          {/* key={q.id} resets the panel when you move to another question with Prev / Next. */}
+          <TutorPanel key={q.id} targetType="question" targetId={q.id} compact />
 
           <Link
             href={`/papers/${q.paperId}#q-${q.id}`}

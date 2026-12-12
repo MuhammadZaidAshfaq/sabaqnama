@@ -88,6 +88,7 @@ export function LibraryView({ initial }) {
   const { user } = useShell();
   const [s, set] = useLibraryState(fromProfile(initial, user));
   const cambridge = isCambridge(s.level);
+  const [pickingBoard, setPickingBoard] = useState(false);
 
   return (
     <div className="space-y-5">
@@ -111,7 +112,17 @@ export function LibraryView({ initial }) {
             <SubjectGrid s={s} onBack={() => set({ subject: null })} />
           ) : (
             <>
-              <BoardCard board={BOARD_BY_ID[s.board]} onChange={() => set({ board: null })} />
+              <BoardCard board={BOARD_BY_ID[s.board]} onChange={() => setPickingBoard(true)} />
+              <BoardPickerModal
+                open={pickingBoard}
+                onClose={() => setPickingBoard(false)}
+                level={s.level}
+                current={s.board}
+                onPick={(board) => {
+                  setPickingBoard(false);
+                  set({ board, subject: null });
+                }}
+              />
               <BoardSubjects s={s} onPick={(subject) => set({ subject })} />
             </>
           )}
@@ -176,6 +187,51 @@ function BoardFilters({ s, set }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** "Change board": a searchable pop-up, so you don't leave the page to switch. */
+function BoardPickerModal({ open, onClose, level, current, onPick }) {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const boards = boardsFor(level).filter(
+    (b) => !q || `${b.name} ${b.short} ${b.city}`.toLowerCase().includes(q),
+  );
+  return (
+    <Modal open={open} onClose={onClose} title="Change board">
+      <Input
+        autoFocus
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search boards or cities…"
+        aria-label="Search boards"
+      />
+      <ul className="mt-3 max-h-[50vh] space-y-1.5 overflow-y-auto">
+        {boards.length === 0 && <li className="py-4 text-center text-sm text-ink-3">No board matches.</li>}
+        {boards.map((b) => (
+          <li key={b.id}>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                onPick(b.id);
+              }}
+              className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left transition-colors hover:bg-marker-soft ${
+                b.id === current ? "border-brand bg-marker-soft" : "border-ink/10 bg-white/60"
+              }`}
+            >
+              <span className="min-w-0">
+                <span className="block font-medium">{b.short}</span>
+                <span className="block truncate text-[13px] text-ink-3">
+                  {b.city} · since {b.est}
+                </span>
+              </span>
+              {b.id === current && <Badge tone="good">current</Badge>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Modal>
   );
 }
 
@@ -317,6 +373,7 @@ function SubjectGlyph({ id }) {
 }
 
 function SubjectList({ title, subjects, onPick, note }) {
+  const [empty, setEmpty] = useState(null); // the subject whose "No papers yet" pop-up is open
   if (!subjects.length) return null;
   return (
     <section>
@@ -327,7 +384,7 @@ function SubjectList({ title, subjects, onPick, note }) {
             as="button"
             max={3}
             key={x.id}
-            onClick={() => onPick(x.id)}
+            onClick={() => (x.paperCount ? onPick(x.id) : setEmpty(x))}
             className="glass group relative flex items-center justify-between gap-3 overflow-hidden rounded-xl py-3 pl-14 pr-4 text-left"
           >
             <SubjectGlyph id={x.id} />
@@ -351,6 +408,33 @@ function SubjectList({ title, subjects, onPick, note }) {
         ))}
       </div>
       {note && <p className="mt-2 text-[13.5px] text-ink-3">{note}</p>}
+      <Modal
+        open={Boolean(empty)}
+        onClose={() => setEmpty(null)}
+        title={`${empty?.name ?? ""}: no papers yet`}
+      >
+        <p className="text-[15px] text-ink-2">
+          Nobody has archived a {empty?.name} paper for this board and class yet. You can add your own, or
+          read the notes while you wait.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button
+            onClick={() => {
+              const id = empty.id;
+              setEmpty(null);
+              onPick(id);
+            }}
+          >
+            <CameraIcon className="h-4 w-4" /> Add your own paper
+          </Button>
+          <Link
+            href="/notes"
+            className="inline-flex h-10 items-center rounded-lg border border-line-2 bg-card px-4 text-sm font-medium hover:bg-paper-2"
+          >
+            Open Notes →
+          </Link>
+        </div>
+      </Modal>
     </section>
   );
 }
