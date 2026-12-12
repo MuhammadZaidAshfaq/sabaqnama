@@ -2,7 +2,7 @@
 
 Run on the live app (`GET /api/eval`, https://sabaqnama.vercel.app) at 13:51 PKT (re-run after the final prompt change; the earlier v2 run at 13:45 also scored 30/30), signed in as the developer.
 
-Model: `groq:openai/gpt-oss-120b` · Prompt version: `2026-12-v3` · Time: 3.4 s for all 30 questions in one call
+Model: `groq:openai/gpt-oss-120b` · Prompt version: `2026-12-v3` · Time: 3.3 s for all 30 questions in one call
 
 ## 1. Topic tagging
 
