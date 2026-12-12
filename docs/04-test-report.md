@@ -2,7 +2,7 @@
 
 | Evidence                                                       | Status                                                                                                                   |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Functional + API tests (automated, Vitest)                     | ✅ **97 / 97 passing** (`npm test`)                                                                                      |
+| Functional + API tests (automated, Vitest)                     | ✅ **113 / 113 passing** (`npm test`)                                                                                      |
 | End-to-end UI run (Playwright, real browser, production build) | ✅ Every main flow passes, no JavaScript errors                                                                          |
 | Device / browser                                               | ✅ Chrome at 1366 px and at 360 px (mobile emulation). ⏳ Second browser and a real phone on mobile data, _after deploy_ |
 | Lighthouse (production build)                                  | ✅ All main pages ≥ 87 performance, ≥ 96 accessibility (landing 99 / 100 / 100 / 100)                                    |

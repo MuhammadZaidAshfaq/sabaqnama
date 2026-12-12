@@ -75,7 +75,7 @@ Registration, login and logout with hashed passwords and persistent sessions; pr
 | Performance                 | Browser-side image compression; server-rendered dashboard; database indexes on every filter; paginated lists; Lighthouse ≥ 87 performance on main pages                                                                    |
 | Usability and accessibility | Mobile-first (tested at 360 px); loading, empty and error states on every data view; Lighthouse accessibility ≥ 96                                                                                                         |
 | Cost                        | Free tiers; 30 credits per user per day; `max tokens` set on every call                                                                                                                                                    |
-| Maintainability             | Provider code isolated in `lib/ai.js`; versioned prompts; ESLint (0 problems) and Prettier; 68 automated tests                                                                                                             |
+| Maintainability             | Provider code isolated in `lib/ai.js`; versioned prompts; ESLint (0 problems) and Prettier; 113 automated tests                                                                                                             |
 
 # 4. System Design
 
@@ -165,9 +165,11 @@ Prompts live in `lib/prompts.js` with a version (`2026-12-v2`) stored on every r
 
 # 6. Testing and Evaluation
 
+**Late additions (12 December 2026).** After the first test run, the interface was redesigned (emerald and ivory identity, a quick-jump search, a question drawer with a topic-correction check and the AI tutor, a board picker, empty-subject pop-ups) and the app became installable (service worker, offline page, maskable icon). Routes, authorisation and validation were not changed, and the suite grew from 97 to 113 tests, all passing. Lighthouse numbers above were measured before this redesign and must be re-run on the live URL.
+
 ## 6.1 Automated functional and API tests
 
-68 automated tests (Vitest) call the real route handlers against a real PostgreSQL engine with a deterministic AI stand-in. They cover registration and login (including brute-force lock and tampered cookies), validation, CRUD, the full scan pipeline (valid upload, fake image, oversized file, non-paper, duplicate, AI outage with retry), authorisation (another user's course, paper, file, question and practice all return 404), search and pagination, tag correction, the Radar, practice generation, marking, the daily limit, the sample course, account deletion, paper source and date checks, mock generation, the timer and autosave, mock marking (blank answers score 0), retakes, custom papers, mock authorisation and the tutor (including its lock during a test and its free second view). **All 68 pass.** The full test-case table is in `docs/04-test-report.md`.
+113 automated tests (Vitest) call the real route handlers against a real PostgreSQL engine with a deterministic AI stand-in. They cover registration and login (including brute-force lock and tampered cookies), validation, CRUD, the full scan pipeline (valid upload, fake image, oversized file, non-paper, duplicate, AI outage with retry), authorisation (another user's course, paper, file, question and practice all return 404), search and pagination, tag correction, the Radar, practice generation, marking, the daily limit, the sample course, account deletion, paper source and date checks, mock generation, the timer and autosave, mock marking (blank answers score 0), retakes, custom papers, mock authorisation and the tutor (including its lock during a test and its free second view). **All 113 pass.** The full test-case table is in `docs/04-test-report.md`.
 
 ## 6.2 End-to-end and device testing
 

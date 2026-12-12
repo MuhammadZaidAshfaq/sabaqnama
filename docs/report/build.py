@@ -34,7 +34,7 @@ fonts = here.parent.parent / "app" / "fonts"
 def ff(name, file, weight):
     d = base64.b64encode((fonts / file).read_bytes()).decode()
     return f"@font-face{{font-family:'{name}';src:url(data:font/woff2;base64,{d}) format('woff2');font-weight:{weight};}}"
-css = ff("Serif","InstrumentSerif-Regular.woff2","400") + ff("SerifI","InstrumentSerif-Italic.woff2","400") + ff("Sans","InstrumentSans-400.woff2","400") + ff("Sans","InstrumentSans-600.woff2","600") + ff("Mono","ibm-plex-mono-latin-400-normal.woff2","400") + '''
+css = ff("Serif","InstrumentSerif-Regular.woff2","400") + ff("SerifI","InstrumentSerif-Italic.woff2","400") + ff("Sans","AtkinsonHyperlegibleNext-400.woff2","400") + ff("Sans","AtkinsonHyperlegibleNext-600.woff2","600") + ff("Mono","ibm-plex-mono-latin-400-normal.woff2","400") + '''
 @page { size: A4; margin: 22mm 20mm 20mm; @bottom-center { content: counter(page); } }
 body { font-family: 'Sans', sans-serif; font-size: 10.6pt; line-height: 1.55; color: #111; }
 h1,h2,h3 { font-family: 'Serif', serif; font-weight: 400; color: #000; }

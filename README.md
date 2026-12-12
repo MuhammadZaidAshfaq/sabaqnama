@@ -5,7 +5,7 @@
 **Live app:** https://sabaqnama.vercel.app  
 **Source:** https://github.com/MuhammadZaidAshfaq/sabaqnama
 
-**Test account:** `demo@sabaqnama.app` / `Sabaqnama-demo-2026` ← _create it on the live site and open the sample course (see "Test account" below)_
+**Test account:** `demo@sabaqnama.app` / `Sabaqnama-demo-2026` (register it on the live site, then open the sample course; see "Test account" below)
 
 | Dashboard                                        | Exam Radar                                    | Phone                                                     |
 | ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------------- |
@@ -59,7 +59,7 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 | AI                 | **Google Gemini** + **NVIDIA NIM** through the **Vercel AI SDK** (`ai`, `@ai-sdk/google`, `@ai-sdk/openai-compatible`) | Gemini reads photos and PDFs; NVIDIA's Nemotron model handles the text tasks; each falls back to the other (and to Vercel AI Gateway) if it fails. Structured output validated against Zod schemas. All provider code is in `lib/ai.js`. |
 | Validation         | **Zod**                                                                                                                | Every request body and every AI response is validated.                                                                                                                                                                                   |
 | Charts             | Recharts                                                                                                               | Practice-score chart on the dashboard.                                                                                                                                                                                                   |
-| Tests              | Vitest (97 tests) + Playwright end-to-end run                                                                          | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                  |
+| Tests              | Vitest (113 tests) + Playwright end-to-end run                                                                          | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                  |
 
 ## Architecture
 

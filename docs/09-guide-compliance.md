@@ -1,6 +1,6 @@
 # Guide compliance check
 
-Every requirement in the _AI Full-Stack Project Guide_, checked against this repository on 11 December 2026.
+Every requirement in the _AI Full-Stack Project Guide_, checked against this repository on 12 December 2026.
 
 - ✅ means done, with the evidence named.
 - ⏳ means it needs you or real people; it can't honestly be done in code.
@@ -15,7 +15,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | 4   | Persistent database          | ✅      | PostgreSQL (Neon) with Drizzle ORM, schema in `db/schema.js`, migrations in `db/migrations`.                                                                                                                                                                            |
 | 5   | Authentication               | ✅      | bcrypt (cost 12), signed httpOnly cookie, 7-day sessions, protected pages, login rate limit (`lib/auth.js`). Tests TC-01…TC-10.                                                                                                                                         |
 | 6   | Live on Vercel               | ✅      | Live at https://sabaqnama.vercel.app. Neon Postgres (Singapore), private Blob storage, auth secret and Gemini key set in Vercel; functions run in Singapore; `/api/health` reports database up and AI configured. Every push to `main` deploys automatically. |
-| 7   | All features working live    | ⏳      | All 97 automated tests and 3 browser end-to-end runs pass locally. ⏳ After deploy, run Appendix B on the live URL from a phone on mobile data.                                                                                                                         |
+| 7   | All features working live    | ⏳      | All 113 automated tests and 3 browser end-to-end runs pass locally. ⏳ After deploy, run Appendix B on the live URL from a phone on mobile data.                                                                                                                         |
 | 8   | Source on GitHub, no secrets | ✅ / ⏳ | No keys in the code, `.env.example` lists names only, `.gitignore` excludes `.env*`. ⏳ The guide expects commits spread across the semester. This repo is new, so its history starts now. Don't fake dates; commit each change from now on and explain it in the viva. |
 | 9   | Documentation and demo       | ✅ / ⏳ | README, design, test report, AI evaluation harness, deployment guide, AI-tool declaration and viva guide are in `docs/`. ⏳ Final report, slides and demo video come last, recorded on the live URL.                                                                    |
 
@@ -85,7 +85,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 
 | Type                   | Status  | Evidence                                                                                         |
 | ---------------------- | ------- | ------------------------------------------------------------------------------------------------ |
-| Functional + API       | ✅      | 97 automated tests (Vitest), all passing; table in `docs/04-test-report.md`.                     |
+| Functional + API       | ✅      | 113 automated tests (Vitest), all passing; table in `docs/04-test-report.md`.                     |
 | AI evaluation          | ⏳      | Harness ready; real numbers need the live keys.                                                  |
 | User testing (5 users) | ⏳      | Template in `docs/04-test-report.md`. Must be real students on the live URL.                     |
 | Device / browser       | ✅ / ⏳ | Chrome at 1366 px and 360 px. ⏳ A real phone on mobile data and a second browser, after deploy. |
