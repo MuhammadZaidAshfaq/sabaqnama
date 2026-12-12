@@ -1,62 +1,54 @@
 import Link from "next/link";
-import { WORDMARK_PATH, S_GLYPH_PATH, WORDMARK } from "@/components/brand-paths";
+import { WORDMARK_PATH, WORDMARK, MARK } from "@/components/brand-paths";
 
-const FOREST = "#123B2C";
-const PAPER = "#F3EEE3";
+const DEEP = "#0A221A";
+const EMERALD = "#0D5C46";
+const PAPER = "#F6F5F0";
+const MINT = "#A7F3D0";
 const CORAL = "#FF5A36";
-const MINT = "#BFE5CC";
 
-/** The mark: three papers stepping back like echoes; the front one carries an italic capital "S"
- *  (for Sabaqnama), circled in red pen — the question that keeps coming back. */
+// Both wings hinge on the spine and turn toward the reader on hover (a little CSS 3D), then the
+// beacon sends out one ring. It all hangs off the parent <Link>'s "group" class: pure CSS, GPU
+// transforms only, and switched off by motion-reduce.
+const WING =
+  "[transform-box:fill-box] transition-transform duration-500 ease-out motion-reduce:transition-none motion-reduce:group-hover:transform-none";
+
+/** The mark: an open folio whose spine ribbon bends into an "S", with a coral radar beacon
+ *  above it — the topic that keeps coming back. */
 export function LogoMark({ className = "h-8 w-8", inverted = false }) {
-  const page = inverted ? PAPER : FOREST;
-  const letter = inverted ? FOREST : PAPER;
-  const echo = inverted ? PAPER : FOREST;
+  const left = inverted ? PAPER : EMERALD;
+  const right = inverted ? "#BFEBD8" : DEEP;
+  const ribbon = inverted ? DEEP : MINT;
+  const { cx, cy, r } = MARK.beacon;
   return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
-      {/* Three stacked pages that fan out a little on hover (group-hover, from the parent
-          <Link>'s "group" class) — pure CSS, no JS, so there's nothing to measure or shift. */}
-      <rect
-        x="35"
-        y="8"
-        width="62"
-        height="80"
-        rx="7"
-        fill="none"
-        stroke={echo}
-        strokeWidth="2.4"
-        opacity=".24"
-        className="origin-center transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:-translate-x-1.5 group-hover:-translate-y-1 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <path
+        d={MARK.leftPage}
+        fill={left}
+        className={`origin-right group-hover:[transform:perspective(60px)_rotateY(16deg)] ${WING}`}
       />
-      <rect
-        x="29"
-        y="18"
-        width="62"
-        height="80"
-        rx="7"
-        fill="none"
-        stroke={echo}
-        strokeWidth="2.4"
-        opacity=".5"
-        className="origin-center transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:-rotate-1 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
+      <path
+        d={MARK.rightPage}
+        fill={right}
+        className={`origin-left group-hover:[transform:perspective(60px)_rotateY(-16deg)] ${WING}`}
       />
-      <g className="origin-center transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:translate-x-0.5 group-hover:rotate-1 motion-reduce:transition-none motion-reduce:group-hover:transform-none">
-        <rect x="23" y="28" width="62" height="80" rx="7" fill={page} />
-        <path d={S_GLYPH_PATH} transform="translate(39.5 101) scale(0.068)" fill={letter} />
-        <path
-          d="M77 58 C88 71 79 99 52 99 C29 99 21 85 27 71 C32 59 49 53 66 55"
-          stroke={CORAL}
-          strokeWidth="4"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </g>
+      <path d={MARK.ribbon} fill="none" stroke={ribbon} strokeWidth="3.2" strokeLinecap="round" />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={r}
+        fill="none"
+        stroke={CORAL}
+        strokeWidth="1.2"
+        className="origin-center opacity-0 [transform-box:fill-box] group-hover:animate-[beacon_0.9s_ease-out_1] motion-reduce:group-hover:animate-none"
+      />
+      <circle cx={cx} cy={cy} r={r} fill={CORAL} />
     </svg>
   );
 }
 
 /** The plain wordmark, for headers and small sizes. */
-export function Wordmark({ className = "h-6 w-auto", color = FOREST }) {
+export function Wordmark({ className = "h-6 w-auto", color = DEEP }) {
   return (
     <svg
       viewBox={`-20 -760 ${WORDMARK.advance + 10} 990`}
@@ -72,8 +64,8 @@ export function Wordmark({ className = "h-6 w-auto", color = FOREST }) {
 /** The full wordmark: the name echoed twice behind itself like stacked papers
  *  (a mint echo and a red-pen outline), with a red-pen swash underneath. */
 export function EchoWordmark({ id = "echo", className = "w-full h-auto", inverted = false, swash = true }) {
-  const front = inverted ? PAPER : FOREST;
-  const tint = inverted ? "#2C5A47" : MINT;
+  const front = inverted ? PAPER : DEEP;
+  const tint = inverted ? "#1F5B46" : MINT;
   const step = WORDMARK.echoStep;
   const dx = step * WORDMARK.slant;
   // tall enough for the two echoes above and the q's descender (and the swash) below

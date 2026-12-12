@@ -105,14 +105,14 @@ function RedPenOval() {
   );
 }
 
-function RadarBar({ name, pct, color, fraction, play }) {
+function RadarBar({ name, pct, color, fraction, index }) {
   return (
     <div className="flex items-center gap-2 text-[13.5px]">
       <span className="w-40 shrink-0 truncate sm:w-44">{name}</span>
-      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-2">
+      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10">
         <span
-          className={`radar-bar block h-full rounded-full ${color}`}
-          style={{ width: play ? `${pct}%` : "0%" }}
+          className={`bar-grow block h-full rounded-full ${color}`}
+          style={{ width: `${pct}%`, animationDelay: `${index * 90}ms` }}
         />
       </span>
       <span className="w-8 text-right font-mono text-[12px] text-ink-3">{fraction}</span>
@@ -120,17 +120,10 @@ function RadarBar({ name, pct, color, fraction, play }) {
   );
 }
 
-/** Everything below the switcher tabs. Mounted fresh (via `key={active}` in the parent)
- *  each time the deck changes, so `play` always starts false and flips true once on its
- *  own next frame — no synchronous reset needed, just the one mount-time effect. */
+/** Everything below the exam header. Mounted fresh (via `key={active}` in the parent) on every
+ *  tab switch, so the highlighter sweep, the red-pen oval and the radar bars all replay from
+ *  zero. The animations are plain CSS keyframes, so there is no state to reset. */
 function DeckContent({ deck }) {
-  const [play, setPlay] = useState(false);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setPlay(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-
   return (
     <>
       <ol className="mt-3 space-y-3">
@@ -145,13 +138,13 @@ function DeckContent({ deck }) {
           </li>
         ))}
       </ol>
-      <div className="mt-5 space-y-2 rounded-xl bg-paper p-3.5">
+      <div className="mt-5 space-y-2 rounded-xl bg-paper/80 p-3.5">
         <div className="flex items-center justify-between text-[13px] font-medium text-ink-2">
           <span>Exam Radar</span>
           <span className="font-mono text-ink-3">{deck.radarCount}</span>
         </div>
-        {deck.radar.map(([name, pct, color, fraction]) => (
-          <RadarBar key={name} name={name} pct={pct} color={color} fraction={fraction} play={play} />
+        {deck.radar.map(([name, pct, color, fraction], i) => (
+          <RadarBar key={name} name={name} pct={pct} color={color} fraction={fraction} index={i} />
         ))}
       </div>
     </>
@@ -166,41 +159,49 @@ export default function PaperVisual() {
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
-    // Pointer-tracked tilt, desktop-only: a touch device or a screen reader never fires
-    // mousemove here, and prefers-reduced-motion readers get the CSS override in globals.css.
+    // Pointer tilt for a mouse only: touch screens and reduced-motion readers keep the resting angle.
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     function onMove(e) {
+      if (e.pointerType !== "mouse") return;
       const r = scene.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5; // -0.5..0.5 across the card
+      const px = (e.clientX - r.left) / r.width - 0.5; // -0.5..0.5 across the deck
       const py = (e.clientY - r.top) / r.height - 0.5;
-      scene.style.setProperty("--tilt-x", `${px * 10}deg`);
-      scene.style.setProperty("--tilt-y", `${-py * 8}deg`);
+      scene.style.setProperty("--tilt-x", `${px * 15}deg`); // ±7.5deg
+      scene.style.setProperty("--tilt-y", `${-py * 15}deg`);
+      scene.style.setProperty("--mx", `${(px + 0.5) * 100}%`);
+      scene.style.setProperty("--my", `${(py + 0.5) * 100}%`);
     }
     function onLeave() {
       scene.style.setProperty("--tilt-x", "0deg");
       scene.style.setProperty("--tilt-y", "0deg");
     }
-    scene.addEventListener("mousemove", onMove);
-    scene.addEventListener("mouseleave", onLeave);
+    scene.addEventListener("pointermove", onMove);
+    scene.addEventListener("pointerleave", onLeave);
     return () => {
-      scene.removeEventListener("mousemove", onMove);
-      scene.removeEventListener("mouseleave", onLeave);
+      scene.removeEventListener("pointermove", onMove);
+      scene.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
   return (
     <div className="mx-auto w-full max-w-[460px]">
-      <div className="mb-3 flex gap-1 text-[12.5px]">
+      {/* Frosted segmented control. It scrolls sideways inside itself rather than overflowing the
+          page when the three pills are wider than a 360px screen. */}
+      <div
+        role="group"
+        aria-label="Example course"
+        className="mb-6 flex w-fit max-w-full overflow-x-auto rounded-full border border-ink/10 bg-white/60 p-1 text-[12.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {Object.entries(DECKS).map(([key, d]) => (
           <button
             key={key}
             type="button"
             onClick={() => setActive(key)}
             aria-pressed={active === key}
-            className={`rounded-full px-2.5 py-1 font-medium transition-colors ${
-              active === key ? "bg-ink text-paper" : "text-ink-3 hover:bg-card hover:text-ink"
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 font-medium transition-colors ${
+              active === key ? "bg-brand text-white shadow-card" : "text-ink-2 hover:text-ink"
             }`}
           >
             {d.tab}
@@ -208,14 +209,14 @@ export default function PaperVisual() {
         ))}
       </div>
 
-      <div ref={sceneRef} className="tilt-scene relative">
-        <div className="tilt-card relative">
-          {/* Two faint echo sheets, stepped back in 3D space, same idea as the logo mark.
-              Both the tilt and the step-back live in one arbitrary `transform` value —
-              a separate rotate-[] utility here would just overwrite it, not combine. */}
-          <div className="absolute inset-0 rounded-2xl border border-line bg-card/50 [transform:rotate(4deg)_translateZ(-24px)]" />
-          <div className="absolute inset-0 rounded-2xl border border-line bg-card/70 [transform:rotate(2deg)_translateZ(-12px)]" />
-          <div className="paper-grain relative rounded-2xl border border-line bg-card p-5 shadow-lift sm:p-6">
+      <div ref={sceneRef} className="deck-scene relative">
+        <div className="deck-card relative">
+          {/* Two echo sheets stepped back in depth, each with its own soft shadow. The tilt and the
+              step-back share one `transform` value; a separate rotate-[] class would overwrite it. */}
+          <div className="absolute inset-0 rounded-2xl border border-ink/10 bg-card/60 shadow-[0_26px_44px_-18px_rgba(10,34,26,0.35)] [transform:translateZ(-40px)_rotate(3deg)]" />
+          <div className="absolute inset-0 rounded-2xl border border-ink/10 bg-card/80 shadow-[0_20px_36px_-16px_rgba(10,34,26,0.3)] [transform:translateZ(-20px)_rotate(1.5deg)]" />
+          <div className="paper-grain relative overflow-hidden rounded-2xl border border-ink/10 bg-card p-5 shadow-lift sm:p-6">
+            <div className="deck-sheen pointer-events-none absolute inset-0 z-[2] rounded-2xl" />
             <div className="flex items-center justify-between border-b border-dashed border-line-2 pb-3">
               <div>
                 <div className="font-mono text-[12px] uppercase tracking-wider text-ink-3">
@@ -225,11 +226,9 @@ export default function PaperVisual() {
               </div>
               <div className="font-mono text-[12px] text-ink-3">{deck.marks}</div>
             </div>
-            {/* key={active} remounts DeckContent on every switch, so the stroke-draw oval, the
-                highlighter sweep and the radar bars all restart cleanly from scratch. */}
             <DeckContent key={active} deck={deck} />
           </div>
-          <div className="absolute -left-2 -top-3 rotate-[-4deg] rounded-md bg-pen-dark px-2 py-1 font-mono text-[12px] font-medium text-white shadow-card sm:-left-6">
+          <div className="absolute -left-2 -top-3 rounded-md bg-pen-dark px-2 py-1 font-mono text-[12px] font-medium text-white shadow-card [transform:translateZ(26px)_rotate(-4deg)] sm:-left-6">
             {deck.tag}
           </div>
         </div>

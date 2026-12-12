@@ -45,18 +45,18 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#f3eee3",
+  themeColor: "#f6f5f0",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${serif.variable} ${sans.variable} ${mono.variable} ${nastaliq.variable}`}
-    >
-      <body className="min-h-dvh antialiased">{children}</body>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable} ${nastaliq.variable}`}>
+      <body className="min-h-dvh antialiased">
+        <div className="ambient" aria-hidden="true" />
+        {children}
+      </body>
     </html>
   );
 }

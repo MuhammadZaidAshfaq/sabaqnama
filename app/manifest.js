@@ -7,8 +7,8 @@ export default function manifest() {
       "Turns your past papers into a study plan: topics that repeat, practice questions and marking.",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#f3eee3",
-    theme_color: "#f3eee3",
+    background_color: "#f6f5f0",
+    theme_color: "#f6f5f0",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

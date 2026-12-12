@@ -9,7 +9,7 @@ export function Button({ variant = "primary", size = "md", loading = false, clas
     "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55 select-none";
   const sizes = { sm: "h-8 px-3 text-[14px]", md: "h-10 px-4 text-sm", lg: "h-12 px-6 text-[16px]" };
   const variants = {
-    primary: "bg-ink text-paper hover:bg-[#1c4d3a] active:bg-[#0b2a1f]",
+    primary: "bg-brand text-white hover:bg-brand-dark active:bg-[#06352a]",
     pen: "bg-pen-dark text-white hover:bg-[#9c2b14]",
     secondary: "border border-line-2 bg-card text-ink hover:bg-paper-2",
     ghost: "text-ink-2 hover:bg-paper-2 hover:text-ink",
@@ -94,7 +94,7 @@ export function Textarea({ className, ...props }) {
 
 export function Card({ className, children, ...props }) {
   return (
-    <div className={cx("rounded-xl border border-line bg-card shadow-card", className)} {...props}>
+    <div className={cx("glass rounded-xl", className)} {...props}>
       {children}
     </div>
   );

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getSessionUser } from "@/lib/auth";
 import { Logo, EchoWordmark } from "@/components/Logo";
 import PaperVisual from "@/components/PaperVisual";
+import { Reveal } from "@/components/Reveal";
+import { TiltTile } from "@/components/TiltTile";
 
 const STEPS = [
   {
@@ -21,6 +23,79 @@ const STEPS = [
   },
 ];
 
+/* Tiny decorative previews for the three steps. They are aria-hidden: the copy beside them says it all. */
+function ScanPreview() {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative mt-5 h-24 overflow-hidden rounded-lg border border-ink/10 bg-white/70 p-3"
+    >
+      <div className="space-y-2">
+        <span className="block h-1.5 w-4/5 rounded bg-ink/15" />
+        <span className="block h-1.5 w-3/5 rounded bg-ink/15" />
+        <span className="block h-1.5 w-2/3 rounded bg-ink/15" />
+      </div>
+      <span className="scan-line absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-emerald-400/0 via-emerald-400/35 to-emerald-400/0" />
+      <span className="absolute bottom-2 right-2 rounded bg-brand px-1.5 py-0.5 font-mono text-[11px] text-white">
+        Q1 · Q2 · Q3 found
+      </span>
+    </div>
+  );
+}
+
+function RadarPreview() {
+  const bars = [
+    ["A* search", 100, "bg-pen", "5/5"],
+    ["Alpha-beta", 100, "bg-pen", "5/5"],
+    ["CSP", 80, "bg-warm", "4/5"],
+  ];
+  return (
+    <div aria-hidden="true" className="mt-5 space-y-2 rounded-lg border border-ink/10 bg-white/70 p-3">
+      {bars.map(([name, w, c, f], i) => (
+        <div key={name} className="flex items-center gap-2 text-[12.5px]">
+          <span className="w-20 shrink-0 truncate">{name}</span>
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10">
+            <span
+              className={`bar-in block h-full rounded-full ${c}`}
+              style={{ width: `${w}%`, "--d": `${300 + i * 120}ms` }}
+            />
+          </span>
+          <span className="w-7 text-right font-mono text-[11px] text-ink-3">{f}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MarkingPreview() {
+  return (
+    <div aria-hidden="true" className="mt-5 rounded-lg border border-ink/10 bg-white/70 p-3 text-[12.5px]">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-ink-3">Q2 · A* trace</span>
+        <span className="font-mono font-medium">7/10</span>
+      </div>
+      <ul className="mt-2 space-y-1 text-ink-2">
+        <li className="flex gap-1.5">
+          <span className="text-moss">✓</span> Expands S first
+        </li>
+        <li className="flex gap-1.5">
+          <span className="text-moss">✓</span> Correct f(n) values
+        </li>
+        <li className="flex gap-1.5">
+          <span className="text-pen-dark">✗</span> Missed the tie-break rule
+        </li>
+      </ul>
+      <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-moss-soft px-2 py-0.5 text-[11.5px] font-medium text-moss">
+        <span className="h-1.5 w-1.5 rounded-full bg-brand" /> Confidence: high
+      </span>
+    </div>
+  );
+}
+
+const PREVIEWS = [ScanPreview, RadarPreview, MarkingPreview];
+
+const COVERAGE = ["Matric", "Intermediate", "O Level", "A Level", "University"];
+
 export default async function Landing() {
   const user = await getSessionUser();
   const primary = user
@@ -28,87 +103,147 @@ export default async function Landing() {
     : { href: "/register", label: "Start free" };
 
   return (
-    <div className="min-h-dvh">
-      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Logo />
-        <nav className="flex items-center gap-1 text-sm">
-          {!user && (
+    <div className="min-h-dvh overflow-x-clip">
+      <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/75 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+          <Logo />
+          <nav className="flex items-center gap-1 text-sm">
+            {!user && (
+              <Link
+                href="/login"
+                className="inline-flex h-10 items-center rounded-lg px-3 font-medium text-ink-2 hover:text-ink"
+              >
+                Log in
+              </Link>
+            )}
             <Link
-              href="/login"
-              className="inline-flex h-10 items-center rounded-lg px-3 font-medium text-ink-2 hover:text-ink"
+              href={primary.href}
+              className="ml-1 inline-flex h-10 items-center rounded-lg bg-brand px-4 font-medium text-white transition-colors hover:bg-brand-dark"
             >
-              Log in
+              {user ? "Dashboard" : "Start free"}
             </Link>
-          )}
-          <Link
-            href={primary.href}
-            className="ml-1 inline-flex h-10 items-center rounded-lg bg-ink px-4 font-medium text-paper hover:bg-[#1c4d3a]"
-          >
-            {user ? "Dashboard" : "Start free"}
-          </Link>
-        </nav>
+          </nav>
+        </div>
       </header>
 
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-8 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line-2 bg-card px-3 py-1 text-[13.5px] text-ink-2">
-              <span lang="ur" dir="rtl" className="font-nastaliq translate-y-[1px] text-[16px] leading-none text-ink">
+            <p
+              style={{ "--d": "0ms" }}
+              className="rise mb-4 inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-3 py-1 text-[13.5px] text-ink-2 backdrop-blur-md"
+            >
+              <span
+                lang="ur"
+                dir="rtl"
+                className="font-nastaliq translate-y-[1px] text-[16px] leading-none text-ink"
+              >
                 سبق نامہ
               </span>
               <span className="text-ink-3">·</span> “a book of lessons” — the ones your past papers keep
               teaching
             </p>
-            <h1 className="font-display text-[46px] leading-[1.02] tracking-[-0.01em] sm:text-[66px]">
-              Your past papers already know <em className="marked italic">what’s coming</em>.
+            <h1
+              style={{ "--d": "80ms" }}
+              className="rise font-display text-[46px] leading-[1.02] tracking-[-0.01em] sm:text-[66px]"
+            >
+              Your past papers already know <em className="marked marked-sweep italic">what’s coming</em>.
             </h1>
-            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-2">
+            <p
+              style={{ "--d": "160ms" }}
+              className="rise mt-5 max-w-xl text-[17px] leading-relaxed text-ink-2"
+            >
               Sabaqnama reads the past papers you already have, finds the topics your exams keep repeating,
               and turns them into a study plan — with fresh practice questions and honest marking.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div style={{ "--d": "240ms" }} className="rise mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href={primary.href}
-                className="inline-flex h-12 items-center rounded-lg bg-ink px-6 text-[16px] font-medium text-paper hover:bg-[#1c4d3a]"
+                className="inline-flex h-12 items-center rounded-lg bg-brand px-6 text-[16px] font-medium text-white shadow-[0_10px_24px_-12px_rgba(13,92,70,0.8)] transition-colors hover:bg-brand-dark"
               >
                 {primary.label}
               </Link>
               {!user && (
                 <Link
                   href="/login"
-                  className="inline-flex h-12 items-center rounded-lg border border-line-2 bg-card px-6 text-[16px] font-medium hover:bg-paper-2"
+                  className="glass inline-flex h-12 items-center rounded-lg px-6 text-[16px] font-medium transition-colors hover:bg-white"
                 >
                   I have an account
                 </Link>
               )}
             </div>
-            <p className="mt-4 text-[14px] text-ink-3">
-              For students in Pakistan — university, Matric, Intermediate, O and A Level{" "}
-              <span className="whitespace-nowrap">· works on your phone</span>
+            {/* text-balance splits this into two even lines; the no-break spaces keep "Level · works"
+                together so the bullet can never be left alone at a line end. */}
+            <p style={{ "--d": "320ms" }} className="rise mt-4 text-balance text-[14px] text-ink-3">
+              For students in Pakistan — university, Matric, Intermediate, O and A Level&nbsp;·&nbsp;works on
+              your phone
             </p>
           </div>
           <PaperVisual />
         </section>
 
-        <section className="border-y border-line bg-card/60">
+        <section className="border-y border-ink/10 bg-white/40 backdrop-blur-sm">
           <div className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
-            <h2 className="max-w-2xl font-display text-[30px] leading-tight tracking-[-0.005em] sm:text-[36px]">
-              From a stack of photos to a plan, in three steps.
-            </h2>
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {STEPS.map((s) => (
-                <div key={s.k} className="rounded-xl border border-line bg-card p-6 shadow-card">
-                  <div className="font-mono text-[14px] font-medium text-pen-dark">{s.k}</div>
-                  <h3 className="mt-3 font-display text-xl">{s.title}</h3>
-                  <p className="mt-2 text-[15.5px] leading-relaxed text-ink-2">{s.body}</p>
-                </div>
-              ))}
+            <Reveal>
+              <h2 className="max-w-2xl font-display text-[30px] leading-tight tracking-[-0.005em] sm:text-[36px]">
+                From a stack of photos to a plan, in three steps.
+              </h2>
+            </Reveal>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {STEPS.map((s, i) => {
+                const Preview = PREVIEWS[i];
+                return (
+                  <Reveal key={s.k} delay={i * 90} className="h-full">
+                    <TiltTile className="glass h-full rounded-2xl p-5 sm:p-6">
+                      <div className="font-mono text-[14px] font-medium text-pen-dark">{s.k}</div>
+                      <h3 className="mt-3 font-display text-xl">{s.title}</h3>
+                      <p className="mt-2 text-[15.5px] leading-relaxed text-ink-2">{s.body}</p>
+                      <Preview />
+                    </TiltTile>
+                  </Reveal>
+                );
+              })}
+              <Reveal delay={270} className="md:col-span-3">
+                <TiltTile className="surface-emerald relative overflow-hidden rounded-2xl p-5 sm:p-6">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(110,231,183,0.28),transparent_65%)]"
+                  />
+                  <div className="relative grid gap-5 md:grid-cols-[1.2fr_1fr] md:items-center">
+                    <div>
+                      <h3 className="font-display text-[26px] leading-tight">
+                        Built for Pakistani boards and universities
+                      </h3>
+                      <p className="mt-2 max-w-lg text-[15.5px] leading-relaxed text-white/75">
+                        Matric and Intermediate papers from all 29 boards, O and A Level, and your own
+                        university course — practised in English or Roman Urdu.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2 md:justify-end">
+                      {COVERAGE.map((c) => (
+                        <span
+                          key={c}
+                          className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[13.5px] text-white"
+                        >
+                          {c}
+                        </span>
+                      ))}
+                      <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[13.5px] text-white">
+                        English · Roman Urdu ·{" "}
+                        <span lang="ur" dir="rtl" className="font-nastaliq">
+                          اردو
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                </TiltTile>
+              </Reveal>
             </div>
           </div>
         </section>
 
         <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2 lg:py-20">
-          <div>
+          <Reveal>
             <h2 className="font-display text-[30px] leading-tight tracking-[-0.005em]">
               Why not just ask a chatbot?
             </h2>
@@ -116,7 +251,7 @@ export default async function Landing() {
               A chatbot sees one message. Sabaqnama keeps every paper you add, so the picture gets sharper
               each semester.
             </p>
-          </div>
+          </Reveal>
           <ul className="space-y-4">
             {[
               [
@@ -135,8 +270,8 @@ export default async function Landing() {
                 "It tracks you, not just the exam",
                 "Practice scores lower a topic's priority as you master it, so “Study next” keeps changing.",
               ],
-            ].map(([t, b]) => (
-              <li key={t} className="flex gap-3">
+            ].map(([t, b], i) => (
+              <Reveal as="li" key={t} delay={i * 80} className="flex gap-3">
                 <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-moss-soft text-moss">
                   <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor">
                     <path d="M8.3 13.3 4.9 9.9a1 1 0 1 0-1.4 1.4l4.1 4.1a1 1 0 0 0 1.4 0l7.5-7.5a1 1 0 1 0-1.4-1.4z" />
@@ -146,31 +281,43 @@ export default async function Landing() {
                   <div className="font-medium">{t}</div>
                   <div className="text-[15.5px] text-ink-2">{b}</div>
                 </div>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-20">
-          <div className="ruled relative overflow-hidden rounded-2xl border border-line bg-paper-2 px-6 py-12 text-center sm:px-12">
-            <EchoWordmark id="cta-echo" className="mx-auto h-auto w-72 sm:w-96" />
-            <h2 className="mt-4 font-display text-[28px] tracking-[-0.005em] sm:text-[34px]">
-              Next exam season, study what actually comes.
-            </h2>
-            <p className="mx-auto mt-2 max-w-lg text-ink-2">
-              Try it with the built-in sample course first — no papers needed.
-            </p>
-            <Link
-              href={primary.href}
-              className="mt-6 inline-flex h-12 items-center rounded-lg bg-pen-dark px-6 text-[16px] font-medium text-white hover:bg-[#9c2b14]"
-            >
-              {primary.label}
-            </Link>
-          </div>
+          <Reveal>
+            <div className="surface-emerald relative overflow-hidden rounded-3xl px-6 py-12 text-center shadow-lift sm:px-12">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(110,231,183,0.25),transparent_65%)]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,90,54,0.22),transparent_65%)]"
+              />
+              <div className="relative">
+                <EchoWordmark id="cta-echo" inverted className="mx-auto h-auto w-72 sm:w-96" />
+                <h2 className="mt-4 font-display text-[28px] tracking-[-0.005em] sm:text-[34px]">
+                  Next exam season, study what actually comes.
+                </h2>
+                <p className="mx-auto mt-2 max-w-lg text-white/75">
+                  Try it with the built-in sample course first — no papers needed.
+                </p>
+                <Link
+                  href={primary.href}
+                  className="mt-6 inline-flex h-12 items-center rounded-lg bg-marker px-6 text-[16px] font-medium text-deep transition-colors hover:bg-[#6ee7b7]"
+                >
+                  {primary.label}
+                </Link>
+              </div>
+            </div>
+          </Reveal>
         </section>
       </main>
 
-      <footer className="border-t border-line">
+      <footer className="border-t border-ink/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-[14px] text-ink-3 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} Sabaqnama · A semester project, University of Lahore</span>
           <span className="flex gap-4">

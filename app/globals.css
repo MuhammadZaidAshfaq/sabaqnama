@@ -1,33 +1,41 @@
 @import "tailwindcss";
 
-/* Sabaqnama "Echo" identity: forest ink on warm paper, a red-pen coral and a mint highlighter.
+/* Sabaqnama identity: deep emerald ink on warm alabaster, a red-pen coral and a mint highlighter.
    Display type is Instrument Serif (italic for the brand), body is Atkinson Hyperlegible Next. */
 @theme {
-  --color-paper: #f3eee3;
-  --color-paper-2: #e9e2d2;
-  --color-card: #fbf8f1;
-  --color-ink: #123b2c;
-  --color-ink-2: #3f5a4e;
-  --color-ink-3: #4b5e55;
-  --color-line: #e2dacb;
-  --color-line-2: #d3c9b5;
+  --color-paper: #f6f5f0;
+  --color-paper-2: #ebeade;
+  --color-card: #fefefb;
+  --color-ink: #0f2e23;
+  --color-ink-2: #385248;
+  --color-ink-3: #4a5f55;
+  --color-line: #dfe0d5;
+  --color-line-2: #cdd0c2;
+  --color-brand: #0d5c46;
+  --color-brand-dark: #094434;
+  --color-deep: #0a221a;
+  --color-deep-2: #12382b;
   --color-pen: #ff5a36;
   --color-pen-dark: #b8341a;
-  --color-pen-soft: #ffe3da;
+  --color-pen-soft: #ffe5dd;
   --color-warm: #ffb49e;
-  --color-warm-soft: #ffede6;
-  --color-marker: #bfe5cc;
-  --color-marker-soft: #e3f3e8;
-  --color-moss: #2e6e4f;
-  --color-moss-soft: #dcefe4;
+  --color-warm-soft: #fff0ea;
+  --color-marker: #a7f3d0;
+  --color-marker-soft: #dcf8ec;
+  --color-moss: #0d5c46;
+  --color-moss-soft: #d3f1e3;
+  --color-amber: #d97706;
 
   --font-display: var(--font-serif), "Georgia", serif;
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
   --font-nastaliq: var(--font-nastaliq), "Noto Nastaliq Urdu", serif;
 
-  --shadow-card: 0 1px 0 rgb(18 59 44 / 0.04), 0 1px 3px rgb(18 59 44 / 0.07);
-  --shadow-lift: 0 1px 0 rgb(18 59 44 / 0.04), 0 10px 28px -10px rgb(18 59 44 / 0.22);
+  /* A 1px specular edge on top, then a soft drop shadow: glass lit from above. */
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(10 34 26 / 0.06),
+    0 8px 24px -14px rgb(10 34 26 / 0.14);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 18px 40px -16px rgb(10 34 26 / 0.28);
 }
 
 html {
@@ -41,10 +49,11 @@ body {
   font-size: 16px;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
-  background: var(--color-marker-soft);
+  background: var(--color-marker);
 }
 
 /* Grid children may shrink below their content width, so a long word or a button row
@@ -57,6 +66,19 @@ body {
   outline: 2px solid var(--color-pen);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+/* Ambient light behind everything: two soft emerald/coral pools. Radial gradients instead of
+   blur filters, so the glow costs one cheap paint and frosted cards still have colour to blur. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 38rem at 6% -8%, rgb(16 185 129 / 0.13), transparent 60%),
+    radial-gradient(46rem 34rem at 98% 4%, rgb(255 90 54 / 0.1), transparent 60%),
+    radial-gradient(52rem 40rem at 68% 108%, rgb(16 185 129 / 0.09), transparent 60%);
 }
 
 /* Highlighter stroke behind a word, like marking a past paper. */
@@ -76,21 +98,9 @@ body {
     to bottom,
     transparent 0,
     transparent 31px,
-    rgb(18 59 44 / 0.06) 31px,
-    rgb(18 59 44 / 0.06) 32px
+    rgb(15 46 35 / 0.06) 31px,
+    rgb(15 46 35 / 0.06) 32px
   );
-}
-
-@keyframes sweep {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
-  }
-}
-.progress-sweep {
-  animation: sweep 1.4s ease-in-out infinite;
 }
 
 /* Faint paper-fibre texture (SVG turbulence noise), for a card that should feel tactile. */
@@ -109,22 +119,161 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* 3D paper-stack tilt: a perspective scene plus a layer that tracks the pointer.
-   --tilt-x/--tilt-y are set from JS on pointer move; they default to 0 so the
-   card sits flat until a fine pointer is actually hovering it. */
-.tilt-scene {
-  perspective: 1400px;
+/* ───────── Reusable surfaces and effects ─────────
+   Kept in the components layer so a Tailwind utility on the same element still wins. */
+@layer components {
+  /* Frosted glass card. */
+  .glass {
+    background: rgb(255 255 255 / 0.75);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgb(15 46 35 / 0.1);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Dark emerald anchor surface (CTA cards, featured highlights). */
+  .surface-emerald {
+    background: linear-gradient(145deg, var(--color-deep), var(--color-deep-2));
+    border: 1px solid rgb(255 255 255 / 0.15);
+    color: var(--color-paper);
+  }
+
+  /* Interactive tile: gentle 3D tilt, lift, cursor spotlight on the fill and on the border.
+     TiltTile.js only sets four custom properties; everything visual is here, in CSS.
+       --tile-rx / --tile-ry : tilt in degrees       --mx / --my : pointer position in % */
+  .interactive-tile {
+    position: relative;
+    transform: perspective(900px) rotateX(var(--tile-ry, 0deg)) rotateY(var(--tile-rx, 0deg))
+      translateY(var(--tile-lift, 0px));
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s,
+      border-color 0.35s;
+  }
+  .interactive-tile::before,
+  .interactive-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  /* soft sheen across the card face */
+  .interactive-tile::after {
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(16 185 129 / 0.13),
+      transparent 65%
+    );
+  }
+  /* 1px spotlight on the border only (the mask cuts out the middle) */
+  .interactive-tile::before {
+    padding: 1px;
+    background: radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(13 92 70 / 0.75),
+      transparent 60%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .interactive-tile:hover {
+      --tile-lift: -3px;
+      box-shadow: var(--shadow-lift);
+    }
+    .interactive-tile:hover::before,
+    .interactive-tile:hover::after {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .interactive-tile {
+      transition: none;
+    }
+  }
 }
-.tilt-card {
-  transform-style: preserve-3d;
-  transform: rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+
+/* ───────── Motion ─────────
+   Everything below animates transform/opacity (or a one-off background paint) and is
+   switched off by prefers-reduced-motion. */
+
+/* Scroll reveal: <Reveal> adds .is-visible once. Only hidden when JS can run, so the page
+   never depends on a script to be readable. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
 }
-@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
-  .tilt-card {
-    transform: none !important;
-    transition: none;
+
+/* Hero entrance: a short fade-and-rise, staggered with --d. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+  }
+}
+
+/* Bars grow from the left. .bar-grow plays on mount (remount to replay, e.g. on a tab switch);
+   .bar-in waits until its <Reveal> ancestor becomes .is-visible. */
+@keyframes bar-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.bar-grow,
+.bar-in {
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar-grow {
+    animation: bar-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .bar-in {
+    transform: scaleX(0);
+  }
+  .is-visible .bar-in {
+    animation: bar-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+  }
+}
+
+/* Highlighter sweep. The strip grows 0% → 100% of the span's width; because inline text that
+   wraps is one continuous strip (box-decoration-break: slice), line 1 fills and then line 2,
+   instead of clipping the second line the way clip-path did. */
+@keyframes marked-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+}
+.marked-sweep {
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marked-sweep {
+    animation: marked-sweep 0.8s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
@@ -140,46 +289,95 @@ body {
 }
 .stroke-draw {
   stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: stroke-draw 0.7s 0.15s ease-out forwards;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stroke-draw {
+    stroke-dashoffset: 1;
+    animation: stroke-draw 0.7s 0.3s ease-out forwards;
+  }
 }
 
-/* Highlighter sweep: the mint/coral band grows in from the left, like a pen stroke. */
-@keyframes marked-sweep {
+/* Logo beacon: one ring that expands and fades. */
+@keyframes beacon {
   from {
-    clip-path: inset(0 100% 0 0);
+    opacity: 0.75;
+    transform: scale(1);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    opacity: 0;
+    transform: scale(2.8);
   }
 }
-.marked-sweep {
-  animation: marked-sweep 0.6s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+/* Scan line drifting over the mini paper on the landing page. */
+@keyframes scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(420%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-line {
+    animation: scan 2.6s ease-in-out infinite alternate;
+  }
 }
 
-/* Exam Radar bars: width transitions from 0 to the real value once mounted (see PaperVisual.js). */
-.radar-bar {
-  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
 }
-
+.progress-sweep {
+  animation: sweep 1.4s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   .progress-sweep,
-  .animate-spin,
-  .stroke-draw,
-  .marked-sweep,
-  .radar-bar {
+  .animate-spin {
     animation: none;
+  }
+}
+
+/* ───────── Exam deck (landing hero) ─────────
+   A resting 3D angle, plus a pointer-driven tilt on top of it. PaperVisual.js sets
+   --tilt-x / --tilt-y (degrees) and --mx / --my (%) while a mouse hovers. */
+.deck-scene {
+  perspective: 950px;
+}
+.deck-card {
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--tilt-y, 0deg) + 4deg)) rotateY(calc(var(--tilt-x, 0deg) - 7deg));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.deck-sheen {
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 0%),
+    rgb(255 255 255 / 0.6),
+    transparent 60%
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  .deck-scene:hover .deck-sheen {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-card {
     transition: none;
-  }
-  .stroke-draw {
-    stroke-dashoffset: 0;
-  }
-  .marked-sweep {
-    clip-path: inset(0 0 0 0);
   }
 }
 
 @media print {
+  .ambient {
+    display: none;
+  }
   html,
   body {
     background: #fff;
