@@ -1,5 +1,6 @@
 "use client";
 
+import { Tick } from "@/components/Glyphs";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useApi, api, typeLabel, paperTitle } from "@/lib/client";
@@ -127,7 +128,7 @@ function QuestionDrawer({ open, questions, index, onIndex, onClose, onChanged })
               <div className="mt-3 space-y-2">
                 <Select
                   defaultValue={q.topicId ?? ""}
-                  onChange={(e) => e.target.value && saveTopic(e.target.value, "Topic fixed ✓")}
+                  onChange={(e) => e.target.value && saveTopic(e.target.value, "Topic fixed")}
                   disabled={busy || !topics.data}
                   aria-label="Correct topic"
                 >
@@ -148,13 +149,13 @@ function QuestionDrawer({ open, questions, index, onIndex, onClose, onChanged })
                   <Button
                     size="sm"
                     loading={busy}
-                    onClick={() => saveTopic(q.topicId, "Thanks — marked accurate ✓")}
+                    onClick={() => saveTopic(q.topicId, "Thanks, marked accurate")}
                   >
-                    ✓ Accurate
+                    <Tick className="mr-1 h-3.5 w-3.5" /> Accurate
                   </Button>
                 )}
                 <Button size="sm" variant="secondary" onClick={() => setFixing(true)}>
-                  ✎ Fix topic
+                  Fix topic
                 </Button>
               </div>
             )}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tick, Cross } from "@/components/Glyphs";
 import { Logo, LogoMark, Wordmark, EchoWordmark } from "@/components/Logo";
 import { Reveal } from "@/components/Reveal";
 import { ScanIllo, RadarIllo, PracticeIllo, MockIllo, EmptyIllo } from "@/components/Illustrations";
@@ -41,7 +42,7 @@ const SAY = [
   ["Say", "Your exam keeps asking about A* search. Practise it next."],
   ["Not", "Leverage AI-powered insights to optimise your study journey."],
   ["Say", "Check this topic. The AI was not sure."],
-  ["Not", "Oops! Something went wrong. 😅"],
+  ["Not", "Oops! Something went wrong."],
 ];
 
 const DOS = [
@@ -90,7 +91,10 @@ export default function BrandPage() {
             <br />
             <span className="text-outline [--stroke:#0d5c46]">looks and sounds.</span>
           </h1>
-          <p style={{ "--d": "160ms" }} className="rise mt-8 max-w-2xl text-[18px] leading-relaxed text-ink-2">
+          <p
+            style={{ "--d": "160ms" }}
+            className="rise mt-8 max-w-2xl text-[18px] leading-relaxed text-ink-2"
+          >
             One page that keeps the logo, colour, type, illustration and voice consistent, so every screen
             feels like the same exercise book.
           </p>
@@ -149,15 +153,14 @@ export default function BrandPage() {
             <div className="grid gap-4 md:grid-cols-2">
               {SAY.map(([k, t], i) => (
                 <Reveal key={t} delay={i * 60}>
-                  <div
-                    className={`h-full rounded-2xl p-6 ${k === "Say" ? "bg-moss-soft" : "bg-pen-soft"}`}
-                  >
+                  <div className={`h-full rounded-2xl p-6 ${k === "Say" ? "bg-moss-soft" : "bg-pen-soft"}`}>
                     <span
-                      className={`font-mono text-[13px] font-medium uppercase ${
+                      className={`inline-flex items-center gap-1.5 font-mono text-[13px] font-medium uppercase ${
                         k === "Say" ? "text-moss" : "text-pen-dark"
                       }`}
                     >
-                      {k === "Say" ? "✓ We say" : "✗ We don’t say"}
+                      {k === "Say" ? <Tick className="h-3.5 w-3.5" /> : <Cross className="h-3.5 w-3.5" />}
+                      {k === "Say" ? "We say" : "We don’t say"}
                     </span>
                     <p className="mt-3 font-display text-[26px] leading-tight">{t}</p>
                   </div>
@@ -198,7 +201,9 @@ export default function BrandPage() {
               <ul className="space-y-3 rounded-2xl bg-moss-soft p-6">
                 {DOS.map(([t, b]) => (
                   <li key={t}>
-                    <div className="font-medium text-moss">✓ {t}</div>
+                    <div className="flex items-center gap-2 font-medium text-moss">
+                      <Tick /> {t}
+                    </div>
                     <div className="text-[15px] text-ink-2">{b}</div>
                   </li>
                 ))}
@@ -208,7 +213,9 @@ export default function BrandPage() {
               <ul className="space-y-3 rounded-2xl bg-pen-soft p-6">
                 {DONTS.map(([t, b]) => (
                   <li key={t}>
-                    <div className="font-medium text-pen-dark">✗ {t}</div>
+                    <div className="flex items-center gap-2 font-medium text-pen-dark">
+                      <Cross /> {t}
+                    </div>
                     <div className="text-[15px] text-ink-2">{b}</div>
                   </li>
                 ))}
@@ -232,7 +239,9 @@ export default function BrandPage() {
                 <div className="glass h-full rounded-2xl p-6">
                   <p className="font-mono text-[13px] text-ink-3">Display · Instrument Serif</p>
                   <p className="display-lg mt-3">Aa Past papers</p>
-                  <p className="mt-3 font-display text-[22px] italic text-ink-2">Italic for the brand voice.</p>
+                  <p className="mt-3 font-display text-[22px] italic text-ink-2">
+                    Italic for the brand voice.
+                  </p>
                 </div>
               </Reveal>
               <Reveal delay={70}>
@@ -294,7 +303,9 @@ export default function BrandPage() {
               <span className="w-[5%] bg-pen" />
               <span className="w-[3%] bg-ink" />
             </div>
-            <p className="mt-2 text-[14px] text-ink-3">Proportion on a typical screen: mostly paper, a little pen.</p>
+            <p className="mt-2 text-[14px] text-ink-3">
+              Proportion on a typical screen: mostly paper, a little pen.
+            </p>
           </Reveal>
         </section>
 

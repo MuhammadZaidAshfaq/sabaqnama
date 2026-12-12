@@ -44,7 +44,7 @@ function ProfileForm({ user, onSaved }) {
     try {
       await api("/api/profile", { method: "PATCH", body: { ...profile, ...studyBody(study) } });
       setProfileState({ ok: "Saved." });
-      toast("Saved ✓");
+      toast("Saved");
       onSaved();
     } catch (err) {
       setProfileState({ error: err.message });

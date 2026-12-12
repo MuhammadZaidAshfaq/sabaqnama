@@ -1,5 +1,6 @@
 "use client";
 
+import { Diamond } from "@/components/Glyphs";
 import { TiltTile } from "@/components/TiltTile";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -282,7 +283,7 @@ function BoardCard({ board, onChange }) {
     <div className="surface-anchor relative flex flex-col gap-3 overflow-hidden rounded-xl p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 font-mono text-[12px] text-marker">
-          <span aria-hidden="true">✦</span> since {board.est}
+          <Diamond className="h-2 w-2" /> since {board.est}
         </span>
         <div className="font-display text-[24px] leading-tight">{board.name}</div>
         <div className="mt-0.5 text-[14px] text-white/70">

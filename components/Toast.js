@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 
 const ToastContext = createContext(() => {});
 
-/** Wrap the app once; any child can then call `const toast = useToast(); toast("Saved ✓")`. */
+/** Wrap the app once; any child can then call `const toast = useToast(); toast("Saved")`. */
 export function ToastProvider({ children }) {
   const [message, setMessage] = useState(null);
   const timer = useRef(null);

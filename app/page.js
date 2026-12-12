@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Tick, Cross } from "@/components/Glyphs";
+import { ScrollProgress, Parallax, ScrollWords, ScrollBand, ScrollStory } from "@/components/ScrollFX";
 import { getSessionUser } from "@/lib/auth";
 import { Logo, EchoWordmark } from "@/components/Logo";
 import PaperVisual from "@/components/PaperVisual";
@@ -78,13 +80,13 @@ function MarkingPreview() {
       </div>
       <ul className="mt-2 space-y-1 text-ink-2">
         <li className="flex gap-1.5">
-          <span className="text-moss">✓</span> Expands S first
+          <Tick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" /> Expands S first
         </li>
         <li className="flex gap-1.5">
-          <span className="text-moss">✓</span> Correct f(n) values
+          <Tick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" /> Correct f(n) values
         </li>
         <li className="flex gap-1.5">
-          <span className="text-pen-dark">✗</span> Missed the tie-break rule
+          <Cross className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pen-dark" /> Missed the tie-break rule
         </li>
       </ul>
       <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-moss-soft px-2 py-0.5 text-[11.5px] font-medium text-moss">
@@ -112,7 +114,10 @@ function Marquee() {
   const run = (
     <div className="marquee-run" aria-hidden="true">
       {TICKER.map((t) => (
-        <span key={t} className="flex items-center gap-10 whitespace-nowrap font-display text-[26px] italic sm:text-[34px]">
+        <span
+          key={t}
+          className="flex items-center gap-10 whitespace-nowrap font-display text-[26px] italic sm:text-[34px]"
+        >
           {t}
           <span className="h-2.5 w-2.5 rotate-45 bg-pen" />
         </span>
@@ -142,10 +147,10 @@ function Statement() {
           <span className="scroll-slide-l block">What came back,</span>
           <span className="scroll-slide-r block text-outline [--stroke:#a7f3d0]">comes back.</span>
         </h2>
-        <p className="mt-8 max-w-xl text-[18px] leading-relaxed text-white/75">
-          Examiners reuse topics. Sabaqnama counts them across every paper you add, so you spend your
-          nights on the chapters that carry the marks.
-        </p>
+        <ScrollWords
+          className="mt-8 max-w-3xl font-display text-[clamp(26px,3.6vw,46px)] leading-[1.12] tracking-[-0.01em] text-paper"
+          text="Examiners reuse topics. Sabaqnama counts them across every paper you add, so you spend your nights on the chapters that carry the marks."
+        />
         <dl className="mt-14 grid gap-10 sm:grid-cols-3">
           {[
             ["29", "boards in Pakistan"],
@@ -173,6 +178,7 @@ export default async function Landing() {
 
   return (
     <div className="min-h-dvh overflow-x-clip">
+      <ScrollProgress />
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/75 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Logo />
@@ -248,7 +254,9 @@ export default async function Landing() {
               your phone
             </p>
           </div>
-          <PaperVisual />
+          <Parallax speed={0.09}>
+            <PaperVisual />
+          </Parallax>
         </section>
 
         <Marquee />
@@ -264,28 +272,26 @@ export default async function Landing() {
                 From a stack of photos to a plan, in three steps.
               </h2>
             </Reveal>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {STEPS.map((s, i) => {
-                const Preview = PREVIEWS[i];
-                const Illo = ILLOS[i];
-                return (
-                  <Reveal key={s.k} delay={i * 90} className="h-full">
-                    <TiltTile className="glass h-full rounded-2xl p-5 sm:p-6">
-                      <div className="font-mono text-[14px] font-medium text-pen-dark">{s.k}</div>
-                      <h3 className="mt-3 font-display text-xl">{s.title}</h3>
-                      <p className="mt-2 text-[15.5px] leading-relaxed text-ink-2">{s.body}</p>
-                      <div className="swap mt-5 rounded-xl border border-ink/10 bg-marker-soft/60">
-                        <div className="swap-a p-3">
-                          <Illo className="mx-auto h-40 w-auto" />
-                        </div>
-                        <div className="swap-b flex items-center justify-center bg-card p-3 [&>*]:!mt-0 [&>*]:w-full">
+            <div className="mt-6">
+              <ScrollStory
+                steps={STEPS.map((st, i) => {
+                  const Illo = ILLOS[i];
+                  const Preview = PREVIEWS[i];
+                  return {
+                    ...st,
+                    art: (
+                      <div className="w-full max-w-md">
+                        <Illo className="mx-auto h-44 w-auto sm:h-56" />
+                        <div className="mx-auto max-w-sm [&>*]:!mt-3">
                           <Preview />
                         </div>
                       </div>
-                    </TiltTile>
-                  </Reveal>
-                );
-              })}
+                    ),
+                  };
+                })}
+              />
+            </div>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
               <Reveal delay={270} className="md:col-span-3">
                 <TiltTile className="surface-emerald relative overflow-hidden rounded-2xl p-5 sm:p-6">
                   <div
@@ -324,6 +330,8 @@ export default async function Landing() {
             </div>
           </div>
         </section>
+
+        <ScrollBand rows={["Scan. Spot. Practise.", "Mark. Repeat. Pass."]} />
 
         <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2 lg:py-20">
           <Reveal>
