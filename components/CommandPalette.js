@@ -1,0 +1,151 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { api } from "@/lib/client";
+import { SearchIcon } from "@/components/icons";
+
+const ACTIONS = [
+  { label: "Dashboard", hint: "Go to", href: "/dashboard" },
+  { label: "Courses", hint: "Go to", href: "/courses" },
+  { label: "Find past papers", hint: "Library", href: "/library" },
+  { label: "Question bank", hint: "Go to", href: "/questions" },
+  { label: "Notes", hint: "Go to", href: "/notes" },
+  { label: "Settings", hint: "Go to", href: "/settings" },
+];
+
+/**
+ * Quick Jump: Ctrl+K (or ⌘K) opens a search over actions, your courses and your questions.
+ * Built on a native <dialog>, so Escape and focus handling come from the browser.
+ */
+export function CommandPalette({ open, onClose }) {
+  const router = useRouter();
+  const dialog = useRef(null);
+  const [query, setQuery] = useState("");
+  const [courses, setCourses] = useState([]);
+  const [questions, setQuestions] = useState([]);
+  const [cursor, setCursor] = useState(0);
+
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+
+  // Load the person's courses once, the first time the palette opens.
+  useEffect(() => {
+    if (open && courses.length === 0) {
+      api("/api/courses")
+        .then((r) => setCourses(r.courses))
+        .catch(() => {});
+    }
+  }, [open, courses.length]);
+
+  // Search questions after a short pause in typing.
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || q.length < 3) return;
+    const t = setTimeout(() => {
+      api(`/api/questions?q=${encodeURIComponent(q)}`)
+        .then((r) => setQuestions(r.questions.slice(0, 5)))
+        .catch(() => setQuestions([]));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [query, open]);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const match = (text) => !q || text.toLowerCase().includes(q);
+    return [
+      ...ACTIONS.filter((a) => match(a.label)).map((a) => ({ ...a, key: a.href })),
+      ...courses
+        .filter((c) => match(`${c.code} ${c.title}`))
+        .map((c) => ({
+          key: c.id,
+          label: `${c.code} — ${c.title}`,
+          hint: "Course",
+          href: `/courses/${c.id}`,
+        })),
+      ...(q.length >= 3 ? questions : []).map((x) => ({
+        key: x.id,
+        label: x.text.slice(0, 80),
+        hint: `Question ${x.number}`,
+        href: `/papers/${x.paperId}#q-${x.id}`,
+      })),
+    ];
+  }, [query, courses, questions]);
+
+  function close() {
+    setQuery("");
+    setCursor(0);
+    setQuestions([]);
+    onClose();
+  }
+
+  function go(item) {
+    close();
+    router.push(item.href);
+  }
+
+  function onKeyDown(e) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setCursor((c) => Math.min(c + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setCursor((c) => Math.max(c - 1, 0));
+    } else if (e.key === "Enter" && results[cursor]) {
+      go(results[cursor]);
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      onClose={close}
+      onClick={(e) => e.target === dialog.current && close()}
+      className="modal-pop m-auto mt-[12vh] w-[calc(100%-24px)] max-w-lg rounded-2xl border border-ink/10 bg-card/95 p-0 text-ink shadow-lift backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
+    >
+      {open && (
+        <div onKeyDown={onKeyDown}>
+          <div className="flex items-center gap-2 border-b border-line px-4">
+            <SearchIcon className="h-4 w-4 text-ink-3" />
+            <input
+              autoFocus
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setCursor(0);
+              }}
+              placeholder="Search courses, questions, pages…"
+              aria-label="Quick jump"
+              className="h-12 w-full bg-transparent text-[16px] outline-none placeholder:text-ink-3"
+            />
+            <kbd className="rounded border border-line-2 px-1.5 font-mono text-[11px] text-ink-3">esc</kbd>
+          </div>
+          <ul className="max-h-[50vh] overflow-y-auto p-2" role="listbox">
+            {results.length === 0 && (
+              <li className="px-3 py-6 text-center text-sm text-ink-3">Nothing found.</li>
+            )}
+            {results.map((r, i) => (
+              <li key={r.key} role="option" aria-selected={i === cursor}>
+                <button
+                  type="button"
+                  onClick={() => go(r)}
+                  onMouseEnter={() => setCursor(i)}
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm ${
+                    i === cursor ? "bg-marker-soft" : ""
+                  }`}
+                >
+                  <span className="min-w-0 truncate">{r.label}</span>
+                  <span className="shrink-0 font-mono text-[12px] text-ink-3">{r.hint}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </dialog>
+  );
+}

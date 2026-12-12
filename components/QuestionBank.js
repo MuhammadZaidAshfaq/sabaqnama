@@ -28,7 +28,7 @@ function QuestionCard({ q, showCourse, onOpen }) {
     <button
       type="button"
       onClick={onOpen}
-      className={`glass block w-full rounded-xl border-l-4 px-4 py-3.5 text-left transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:px-5 ${accentFor(q.questionType)}`}
+      className={`glass bg-dots block w-full rounded-xl border-l-4 px-4 py-3.5 text-left transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:px-5 ${accentFor(q.questionType)}`}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">
         <span className="rounded bg-ink/10 px-1.5 py-0.5 font-mono font-medium text-ink-2">{q.number}</span>

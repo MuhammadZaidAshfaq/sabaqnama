@@ -40,6 +40,7 @@ import {
   PlusIcon,
 } from "@/components/icons";
 import { resourceLinksFor } from "@/lib/resources";
+import { spineColor } from "@/lib/spine";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -281,22 +282,24 @@ function BoardSubjects({ s, onPick }) {
 
 // A small outline glyph and an accent colour per subject, so the tiles are not 6 identical boxes.
 const SUBJECT_ART = {
-  chemistry: { path: "M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8", color: "#0d5c46" },
-  physics: { path: "M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0M4 12c0-5 16-5 16 0s-16 5-16 0", color: "#4f5d95" },
-  mathematics: { path: "M5 7h14M9 7v12M15 7c0 6 1 9 4 10", color: "#c2603f" },
-  english: { path: "M20 4L8 16l-1 4 4-1L23 7M14 8l3 3", color: "#8a6d3b" },
-  urdu: { path: "M20 4L8 16l-1 4 4-1L23 7M14 8l3 3", color: "#6f8f72" },
-  islamiat: { path: "M20 14A8 8 0 019 3a8 8 0 1011 11z", color: "#2f7d8a" },
+  chemistry: { path: "M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8" },
+  physics: { path: "M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0M4 12c0-5 16-5 16 0s-16 5-16 0" },
+  mathematics: { path: "M5 7h14M9 7v12M15 7c0 6 1 9 4 10" },
+  biology: { path: "M12 21c-5-3-7-7-5-12 5 0 9 3 10 8M12 21c0-5 1-9 5-12" },
+  english: { path: "M20 4L8 16l-1 4 4-1L23 7M14 8l3 3" },
+  urdu: { path: "M20 4L8 16l-1 4 4-1L23 7M14 8l3 3" },
+  islamiat: { path: "M20 14A8 8 0 019 3a8 8 0 1011 11z" },
 };
-const DEFAULT_ART = { path: "M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM8 8h6", color: "#0d5c46" };
+const DEFAULT_ART = { path: "M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM8 8h6" };
 
 function SubjectGlyph({ id }) {
   const art = SUBJECT_ART[id] ?? DEFAULT_ART;
+  const color = spineColor("", id);
   return (
     <span
       aria-hidden="true"
       className="absolute inset-y-0 left-0 grid w-11 place-items-center transition-transform duration-300 group-hover:scale-105"
-      style={{ background: `${art.color}1f`, color: art.color }}
+      style={{ background: `${color}22`, color }}
     >
       <svg
         viewBox="0 0 24 24"

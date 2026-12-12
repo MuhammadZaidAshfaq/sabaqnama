@@ -139,7 +139,7 @@ export function CoursesList() {
                       <span
                         aria-hidden="true"
                         className="absolute inset-y-0 left-0 w-2"
-                        style={{ background: spineColor(c.code) }}
+                        style={{ background: spineColor(c.code, c.subjectId) }}
                       />
                     )}
                     <div className="flex items-center gap-2">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
-import { useApi, api, countdownText, examLabel, plural } from "@/lib/client";
+import { useApi, api, countdownText, examLabel, plural, typeLabel } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
 import {
   Button,
@@ -95,7 +95,7 @@ function CodePills({ courses }) {
         <span
           key={c.id}
           className="rounded-full px-1.5 py-0.5 font-mono text-[10px] text-white"
-          style={{ background: spineColor(c.code) }}
+          style={{ background: spineColor(c.code, c.subjectId) }}
         >
           {c.code.split("-")[0]}
         </span>
@@ -191,7 +191,7 @@ export function SampleButton({ variant = "secondary" }) {
 /** The sample course is stored as "… (Sample)"; the badge already says so, so don't repeat it. */
 const cleanTitle = (t) => t.replace(/\s*\(sample\)\s*$/i, "");
 
-function CourseCard({ c, anchor = false }) {
+function CourseCard({ c, anchor = false, onTopic }) {
   const countdown = countdownText(c.daysLeft);
   const hasPapers = c.paperCount > 0;
   // A course with no papers has one obvious next step, so the whole card goes straight there.
@@ -214,8 +214,6 @@ function CourseCard({ c, anchor = false }) {
         </>
       )}
       <TiltTile
-        as={Link}
-        href={href}
         max={3}
         className={`${anchor ? "surface-anchor" : "glass"} relative flex w-full flex-col overflow-hidden rounded-xl p-5 ${anchor ? "" : "pl-6"}`}
       >
@@ -223,7 +221,7 @@ function CourseCard({ c, anchor = false }) {
           <span
             aria-hidden="true"
             className="absolute inset-y-0 left-0 w-2"
-            style={{ background: spineColor(c.code) }}
+            style={{ background: spineColor(c.code, c.subjectId) }}
           />
         )}
         <div className="flex items-start justify-between gap-3">
@@ -259,12 +257,19 @@ function CourseCard({ c, anchor = false }) {
           {c.studyNext.length ? (
             <ol className="space-y-1.5">
               {c.studyNext.map((t, i) => (
-                <li key={t.name} className="flex items-center gap-2 text-sm">
-                  <span className={`w-4 font-mono text-[13px] ${muted}`}>{i + 1}</span>
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${t.heat === "hot" ? "bg-pen shadow-[0_0_8px_#ff5a36] motion-safe:animate-pulse" : t.heat === "warm" ? "bg-warm" : "bg-line-2"}`}
-                  />
-                  <span className="truncate">{t.name}</span>
+                <li key={t.name}>
+                  {/* A button above the card's stretched link: it opens a preview instead of the course. */}
+                  <button
+                    type="button"
+                    onClick={() => onTopic({ course: c, topic: t })}
+                    className="relative z-10 flex w-full items-center gap-2 rounded text-left text-sm hover:underline"
+                  >
+                    <span className={`w-4 font-mono text-[13px] ${muted}`}>{i + 1}</span>
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${t.heat === "hot" ? "bg-pen shadow-[0_0_8px_#ff5a36] motion-safe:animate-pulse" : t.heat === "warm" ? "bg-warm" : "bg-line-2"}`}
+                    />
+                    <span className="truncate">{t.name}</span>
+                  </button>
                 </li>
               ))}
             </ol>
@@ -276,11 +281,12 @@ function CourseCard({ c, anchor = false }) {
             </p>
           )}
         </div>
-        <div
-          className={`mt-4 inline-flex items-center gap-1 text-sm font-medium ${anchor ? "text-marker" : "text-brand group-hover:text-pen-dark"}`}
+        <Link
+          href={href}
+          className={`mt-4 inline-flex w-fit items-center gap-1 text-sm font-medium after:absolute after:inset-0 after:content-[''] ${anchor ? "text-marker" : "text-brand group-hover:text-pen-dark"}`}
         >
           {hasPapers ? "Open course" : "Scan first paper"} <ArrowRightIcon className="h-4 w-4" />
-        </div>
+        </Link>
       </TiltTile>
     </div>
   );
@@ -304,6 +310,95 @@ function AddCourseTile({ onClick }) {
   );
 }
 
+/** Greeting-bar extras: a ring counting down to the nearest exam, and the last 7 days of study. */
+function MomentumStrip({ nextExam, days }) {
+  const R = 14;
+  const C = 2 * Math.PI * R;
+  // The ring empties as the exam gets closer; 60 days or more shows a full ring.
+  const left = nextExam ? Math.min(1, nextExam.daysLeft / 60) : 0;
+  return (
+    <div className="-mt-3 mb-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+      {nextExam && (
+        <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/60 py-1 pl-1.5 pr-3 text-[13.5px] font-medium backdrop-blur-md">
+          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+            <circle cx="17" cy="17" r={R} fill="none" stroke="rgb(15 46 35 / .12)" strokeWidth="4" />
+            <circle
+              cx="17"
+              cy="17"
+              r={R}
+              fill="none"
+              stroke="#ff5a36"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeDasharray={`${left * C} ${C}`}
+              transform="rotate(-90 17 17)"
+            />
+          </svg>
+          {nextExam.daysLeft} day{nextExam.daysLeft === 1 ? "" : "s"} · {nextExam.code}
+        </span>
+      )}
+      <div
+        className="flex items-center gap-1.5"
+        role="img"
+        aria-label={`Studied on ${days.filter((d) => d.active).length} of the last 7 days`}
+      >
+        {days.map((d) => (
+          <span key={d.day} className="flex flex-col items-center gap-0.5">
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${d.active ? "bg-brand" : "bg-ink/15"}`}
+              title={d.day}
+            />
+            <span className="font-mono text-[10px] text-ink-3">
+              {new Date(`${d.day}T12:00:00Z`).toLocaleDateString("en-GB", {
+                weekday: "narrow",
+                timeZone: "UTC",
+              })}
+            </span>
+          </span>
+        ))}
+        <span className="ml-1 text-[13px] text-ink-3">last 7 days</span>
+      </div>
+    </div>
+  );
+}
+
+/** Pop-up for a "Study next" topic: a few real questions on it, and a way into practice. */
+function TopicPreview({ preview, onClose }) {
+  const { data, error, loading } = useApi(
+    preview ? `/api/questions?courseId=${preview.course.id}&topicId=${preview.topic.topicId}` : null,
+  );
+  return (
+    <Modal open={Boolean(preview)} onClose={onClose} title={preview?.topic.name ?? ""}>
+      {loading && !data && <Skeleton className="h-24" />}
+      {error && <p className="text-sm text-pen-dark">Couldn’t load the questions.</p>}
+      {data && (
+        <>
+          <p className="mb-3 text-[14px] text-ink-3">
+            {data.total} question{data.total === 1 ? "" : "s"} on this topic in {preview.course.code}.
+          </p>
+          <ul className="space-y-2">
+            {data.questions.slice(0, 3).map((q) => (
+              <li key={q.id} className="rounded-lg border border-ink/10 bg-white/60 px-3 py-2 text-[14.5px]">
+                <span className="mr-2 font-mono text-[12px] text-ink-3">
+                  {q.number} · {typeLabel[q.questionType]}
+                  {q.marks != null ? ` · [${q.marks}]` : ""}
+                </span>
+                <span className="line-clamp-3">{q.text}</span>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href={`/courses/${preview.course.id}?tab=practice`}
+            className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-pen-dark"
+          >
+            Practice now <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        </>
+      )}
+    </Modal>
+  );
+}
+
 /** The course the quick actions point at: the one with the most papers (so "Take a mock exam"
  *  never lands on an empty course while another one has data). Ties keep the list's order. */
 function pickActiveCourse(courses) {
@@ -314,6 +409,7 @@ export function Dashboard({ initialData }) {
   const { user } = useShell();
   const { data, error, loading, reload } = useApi("/api/stats", initialData);
   const [creating, setCreating] = useState(false);
+  const [preview, setPreview] = useState(null);
   const router = useRouter();
   const first = user?.name?.split(" ")[0];
 
@@ -411,15 +507,9 @@ export function Dashboard({ initialData }) {
   return (
     <>
       {header}
-      {nextExam && (
-        <p className="-mt-3 mb-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 py-1 text-[13.5px] font-medium backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-pen motion-safe:animate-pulse" aria-hidden="true" />
-            {examLabel(nextExam.examType)} {countdownText(nextExam.daysLeft)} · {nextExam.code}
-          </span>
-        </p>
-      )}
+      <MomentumStrip nextExam={nextExam} days={data.studyDays} />
       {modal}
+      <TopicPreview preview={preview} onClose={() => setPreview(null)} />
       <QuickActions course={active} courses={courses} />
       <h2 className="mb-3 font-display text-xl">Your numbers</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -448,7 +538,7 @@ export function Dashboard({ initialData }) {
       <h2 className="mb-3 mt-9 font-display text-xl">Your courses</h2>
       <div className="grid gap-x-4 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
         {courses.map((c) => (
-          <CourseCard key={c.id} c={c} anchor={c.id === active.id} />
+          <CourseCard key={c.id} c={c} anchor={c.id === active.id} onTopic={setPreview} />
         ))}
         <AddCourseTile onClick={() => setCreating(true)} />
       </div>
@@ -611,7 +701,10 @@ function QuickActions({ course, courses }) {
                 href={`/courses/${c.id}?tab=mocks`}
                 className="flex items-center gap-3 rounded-lg border border-ink/10 bg-white/60 px-3 py-2.5 transition-colors hover:bg-white"
               >
-                <span className="h-8 w-1.5 rounded-full" style={{ background: spineColor(c.code) }} />
+                <span
+                  className="h-8 w-1.5 rounded-full"
+                  style={{ background: spineColor(c.code, c.subjectId) }}
+                />
                 <span className="min-w-0 flex-1">
                   <span className="block font-mono text-[12px] text-ink-3">{c.code}</span>
                   <span className="block truncate font-medium">{cleanTitle(c.title)}</span>

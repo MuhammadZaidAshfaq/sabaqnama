@@ -6,7 +6,7 @@ const cx = (...c) => c.filter(Boolean).join(" ");
 
 export function Button({ variant = "primary", size = "md", loading = false, className, children, ...props }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55 select-none";
+    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[color,background-color,transform] active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-55 select-none";
   const sizes = { sm: "h-8 px-3 text-[14px]", md: "h-10 px-4 text-sm", lg: "h-12 px-6 text-[16px]" };
   const variants = {
     primary: "bg-brand text-white hover:bg-brand-dark active:bg-[#06352a]",
@@ -152,7 +152,7 @@ export function EmptyState({ icon, title, children, action }) {
 }
 
 export function Skeleton({ className }) {
-  return <div className={cx("animate-pulse rounded-lg bg-paper-2", className)} />;
+  return <div className={cx("animate-pulse rounded-lg bg-[#eae4d7]", className)} />;
 }
 
 export function LoadingBlock({ label = "Loading…" }) {

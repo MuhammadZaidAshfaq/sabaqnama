@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/auth";
 import { Logo, EchoWordmark } from "@/components/Logo";
 import PaperVisual from "@/components/PaperVisual";
 import { Reveal } from "@/components/Reveal";
+import { HowFlow } from "@/components/HowFlow";
 import { TiltTile } from "@/components/TiltTile";
 
 const STEPS = [
@@ -181,6 +182,8 @@ export default async function Landing() {
           </div>
           <PaperVisual />
         </section>
+
+        <HowFlow />
 
         <section className="border-y border-ink/10 bg-white/40 backdrop-blur-sm">
           <div className="mx-auto max-w-6xl px-4 py-16 lg:py-20">

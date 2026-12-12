@@ -1,6 +1,8 @@
 "use client";
 
 import { ToastProvider } from "@/components/Toast";
+import { RouteProgress } from "@/components/RouteProgress";
+import { CommandPalette } from "@/components/CommandPalette";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -13,6 +15,7 @@ import {
   GearIcon,
   LogoutIcon,
   FileIcon,
+  SearchIcon,
 } from "@/components/icons";
 import { api } from "@/lib/client";
 
@@ -121,6 +124,7 @@ export function AppShell({ user: initialUser, children }) {
   const router = useRouter();
   const [user, setUser] = useState(initialUser);
   const [credits, setCredits] = useState(null);
+  const [searching, setSearching] = useState(false);
 
   const refreshCredits = useCallback(async () => {
     try {
@@ -149,6 +153,18 @@ export function AppShell({ user: initialUser, children }) {
     };
   }, [router]);
 
+  // Ctrl+K (or ⌘K) opens Quick Jump from anywhere in the app.
+  useEffect(() => {
+    function onKey(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearching(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   async function logout() {
     await api("/api/auth/logout", { method: "POST" }).catch(() => {});
     router.replace("/login");
@@ -166,6 +182,8 @@ export function AppShell({ user: initialUser, children }) {
 
   return (
     <ShellContext value={{ user, credits, refreshCredits }}>
+      <RouteProgress />
+      <CommandPalette open={searching} onClose={() => setSearching(false)} />
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/75 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 lg:gap-6">
           <Logo href="/dashboard" />
@@ -185,6 +203,18 @@ export function AppShell({ user: initialUser, children }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => setSearching(true)}
+              aria-label="Search (Ctrl+K)"
+              className="press inline-flex h-9 items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 text-sm text-ink-3 backdrop-blur-md transition-colors hover:bg-white"
+            >
+              <SearchIcon className="h-4 w-4" />
+              <span className="hidden xl:inline">Search</span>
+              <kbd className="hidden rounded border border-line-2 px-1 font-mono text-[11px] xl:inline">
+                Ctrl K
+              </kbd>
+            </button>
             <Credits credits={credits} />
             <span className="hidden whitespace-nowrap text-sm text-ink-2 xl:inline">{user?.name}</span>
             <AccountMenu user={user} onLogout={logout} />
@@ -198,7 +228,13 @@ export function AppShell({ user: initialUser, children }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:pt-8 lg:pb-16"><ToastProvider>{children}</ToastProvider></main>
+      <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:pt-8 lg:pb-16">
+        <ToastProvider>
+          <div key={pathname} className="page-enter">
+            {children}
+          </div>
+        </ToastProvider>
+      </main>
 
       <nav
         className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden print:hidden"

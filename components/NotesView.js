@@ -73,14 +73,14 @@ function BoardLevelPanel({ level }) {
             title="Notes"
             body="Chapter-wise notes for every subject."
             Art={ScanArt}
-            surface="surface-mint"
+            surface="surface-mint bg-dots"
           />
           <ActionTile
             href={boardPastPapersUrl(classGrade)}
             title="Past papers"
             body="Board papers, year by year."
             Art={PaperFanArt}
-            surface="surface-ivory"
+            surface="surface-ivory bg-dots"
           />
         </div>
       </div>
