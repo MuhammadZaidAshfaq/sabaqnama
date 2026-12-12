@@ -29,13 +29,44 @@ screens = img("s03-radar.png","Figure 3. Exam Radar: Study next and the topic ×
   img("s12-settings.png","Figure 14. Settings: profile, where you study, feedback language.") + \
   '<div class="two">' + img("m11-dashboard.png","Figure 15. Dashboard on a 360-390 px phone.") + img("m12-radar.png","Figure 16. Exam Radar on a phone.") + img("m13-question-bank.png","Figure 17. Question bank on a phone.") + '</div>'
 
-apx = [("D", "02-proposal.md", "Project proposal"), ("E", "03-design.md", "Design: user stories, schema and API"), ("F", "04-test-report.md", "Test cases and results"), ("G", "05-ai-evaluation.md", "AI evaluation set"), ("H", "06-deployment.md", "Deployment guide"), ("I", "07-ai-tool-declaration.md", "AI-tool usage declaration"), ("J", "09-guide-compliance.md", "Guide compliance checklist")]
-for letter, f, title in apx:
+apx = [("D", "01-idea-pitch.md", "Idea discovery and scoring", ["Problem evidence (Step 3)"]),
+       ("E", "02-proposal.md", "Project proposal", []),
+       ("F", "03-design.md", "Design: user stories, schema and API", []),
+       ("G", "04-test-report.md", "Test cases and results", ["5. User testing (to do with 5 real students on the live URL)"]),
+       ("H", "05-ai-evaluation.md", "AI evaluation set", ["Results", "Failure analysis template", "Things worth trying if accuracy is low"]),
+       ("I", "06-deployment.md", "Deployment guide", []),
+       ("J", "07-ai-tool-declaration.md", "AI-tool usage declaration", [])]
+
+def drop_sections(t, names):
+    out, skip, level = [], False, 0
+    for line in t.splitlines():
+        m = re.match(r"^(#{1,6}) (.+)$", line)
+        if m:
+            lv = len(m.group(1))
+            if skip and lv <= level:
+                skip = False
+            if m.group(2).strip() in names:
+                skip, level = True, lv
+                continue
+        if not skip:
+            out.append(line)
+    return "\n".join(out)
+
+def tidy(t):
+    t = re.sub(r"^\|[^\n]*\|\s*\n(\|[-| :]+\|\s*\n)(\|[^\n]*(✅|⏳)[^\n]*\n)+", "", t, count=1, flags=re.M) if t.lstrip().startswith("|") else t
+    lines = [l for l in t.splitlines() if "⏳" not in l and "⚠️" not in l and "[FILL" not in l]
+    t = "\n".join(lines).replace("✅ ", "").replace("✅", "")
+    return t
+
+for letter, f, title, drops in apx:
     t = (here.parent / f).read_text()
     t = re.sub(r"^# .*\n", "", t, count=1)
+    t = drop_sections(t, drops)
+    t = tidy(t)
     t = re.sub(r"^(#{1,5}) ", lambda m: "#" + m.group(1) + " ", t, flags=re.M)
     t = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", t)
-    md += f"\n\n# Appendix {letter}. {title}\n\n_From `docs/{f}` in the repository._\n\n" + t
+    t = re.sub(r"\[([^\]]+)\]\((0\d-[^)]+\.md)\)", r"\1", t)
+    md += f"\n\n# Appendix {letter}. {title}\n\n" + t
 html_body = markdown.markdown(md, extensions=["tables", "fenced_code"])
 html_body = html_body.replace("<p>{{ARCH}}</p>", arch).replace("<p>{{PIPE}}</p>", pipe).replace("<p>{{SCREENS}}</p>", screens)
 html_body = re.sub(r"<h1>", '<h1 class="chapter">', html_body)
@@ -49,13 +80,13 @@ def ff(name, file, weight):
     return f"@font-face{{font-family:'{name}';src:url(data:font/woff2;base64,{d}) format('woff2');font-weight:{weight};}}"
 css = ff("Serif","InstrumentSerif-Regular.woff2","400") + ff("SerifI","InstrumentSerif-Italic.woff2","400") + ff("Sans","AtkinsonHyperlegibleNext-400.woff2","400") + ff("Sans","AtkinsonHyperlegibleNext-600.woff2","600") + ff("Mono","ibm-plex-mono-latin-400-normal.woff2","400") + '''
 @page { size: A4; margin: 22mm 20mm 20mm; @bottom-center { content: counter(page); } }
-body { font-family: 'Sans', sans-serif; font-size: 10.6pt; line-height: 1.55; color: #111; }
+body { font-family: 'Sans', sans-serif; font-size: 11pt; line-height: 1.6; color: #111; }
 h1,h2,h3 { font-family: 'Serif', serif; font-weight: 400; color: #000; }
 h1.chapter { page-break-before: always; font-size: 21pt; border-bottom: 1.2px solid #000; padding-bottom: 6px; margin-top: 0; }
 h2 { font-size: 13.5pt; margin: 18px 0 6px; break-after: avoid; page-break-after: avoid; }
 h2 + p, h2 + table, h2 + blockquote, h2 + ul, h2 + ol { break-before: avoid; page-break-before: avoid; }
 p { margin: 6px 0; text-align: justify; }
-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.2pt; page-break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.8pt; page-break-inside: avoid; }
 th, td { border: 0.6px solid #999; padding: 4px 6px; vertical-align: top; text-align: left; }
 th { background: #eee; }
 code { font-family: 'Mono', monospace; font-size: 8.8pt; background: #f2f2f2; padding: 0 3px; }

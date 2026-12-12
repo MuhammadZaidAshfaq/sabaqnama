@@ -12,7 +12,7 @@ Three problems from the problem diary, each scored with the Idea Quality Test (�
 
 | #     | Problem                                                                    | Who                                         | AI technique                                                               | Weakness                                                                                                                               | Score /16 |
 | ----- | -------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| **A** | **Can't tell which topics repeat in past papers; practice isn't targeted** | BS students before quizzes, mids and finals | Vision OCR + structured extraction + classification + generation + grading | Interviews still to do                                                                                                                 | **14**    |
+| **A** | **Can't tell which topics repeat in past papers; practice isn't targeted** | BS students before quizzes, mids and finals | Vision OCR + structured extraction + classification + generation + grading | Formal interviews not completed                                                                                                        | **14**    |
 | B     | Households cross the 200-unit electricity slab and lose "protected" status | Families with LESCO bills                   | OCR + calculation + LLM advice                                             | Tariff slabs change often (NEPRA), so wrong advice is a high risk. Also in the guide's idea bank, so likely to collide with classmates | 12        |
 | C     | Home sellers' orders arrive as messy Roman-Urdu chats                      | Instagram/WhatsApp sellers                  | Structured extraction                                                      | Fails the remove-the-AI test partly: an order book still works without AI                                                              | 11        |
 
@@ -69,17 +69,17 @@ Pull 2–3 direct quotes into the proposal (with permission).
 
 ## Idea Quality Test (§4)
 
-| #   | Criterion             | Score                      | Evidence                                                                                               |
-| --- | --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 1   | Real user             | **1** → 2 after interviews | Named group (UoL BS students); 5 interviews scheduled. **No zero.**                                    |
-| 2   | Real, frequent pain   | **1**                      | Hours lost before every quiz, mid and final. Recurring each semester, but not literally daily.         |
-| 3   | AI is essential       | **2**                      | Remove the AI and nothing reads papers, tags topics, writes practice or marks answers. **No zero.**    |
-| 4   | More than one AI call | **2**                      | Extract → verify → tag → verify chain, plus syllabus, practice and marking calls                       |
-| 5   | Data and memory       | **2**                      | Question bank across papers and semesters; attempts drive mastery; corrections drive tagging           |
-| 6   | Actionable output     | **2**                      | "Study next" list → one tap to practise that topic → marked attempt                                    |
-| 7   | Feasible              | **2**                      | Built on free tiers (Gemini, Neon, Vercel Blob, Vercel Hobby); running on Vercel. **No zero.**         |
-| 8   | Differentiated        | **2**                      | Passes the ChatGPT test: stored history, syllabus grounding, statistics, feedback loop, local language |
-|     | **Total**             | **14 / 16**                | Meets the ≥12 rule with no zero in 1, 3 or 7                                                           |
+| #   | Criterion             | Score       | Evidence                                                                                               |
+| --- | --------------------- | ----------- | ------------------------------------------------------------------------------------------------------ |
+| 1   | Real user             | **1**       | Named group (UoL BS students); the author is a member. Formal interviews not completed. **No zero.**   |
+| 2   | Real, frequent pain   | **1**       | Hours lost before every quiz, mid and final. Recurring each semester, but not literally daily.         |
+| 3   | AI is essential       | **2**       | Remove the AI and nothing reads papers, tags topics, writes practice or marks answers. **No zero.**    |
+| 4   | More than one AI call | **2**       | Extract → verify → tag → verify chain, plus syllabus, practice and marking calls                       |
+| 5   | Data and memory       | **2**       | Question bank across papers and semesters; attempts drive mastery; corrections drive tagging           |
+| 6   | Actionable output     | **2**       | "Study next" list → one tap to practise that topic → marked attempt                                    |
+| 7   | Feasible              | **2**       | Built on free tiers (Gemini, Neon, Vercel Blob, Vercel Hobby); running on Vercel. **No zero.**         |
+| 8   | Differentiated        | **2**       | Passes the ChatGPT test: stored history, syllabus grounding, statistics, feedback loop, local language |
+|     | **Total**             | **14 / 16** | Meets the ≥12 rule with no zero in 1, 3 or 7                                                           |
 
 ## Backup ideas
 

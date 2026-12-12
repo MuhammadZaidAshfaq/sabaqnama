@@ -249,6 +249,6 @@ Sharing a course's question bank with classmates (so one scan helps a whole sect
 
 **B. User-testing notes.** Observed testing with five students was not completed; the author's review and the changes it produced are in Section 6.4. The script for the next round is in `docs/10-interview-kit.md`.
 
-**C. AI-tool usage declaration.** See Appendix I.
+**C. AI-tool usage declaration.** See Appendix J.
 
 Appendices D to J reproduce the project documents kept in the repository's `docs/` folder.
