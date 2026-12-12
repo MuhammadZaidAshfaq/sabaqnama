@@ -144,7 +144,7 @@ After deploying, register `demo@sabaqnama.app` with password `Sabaqnama-demo-202
 | [09 Guide compliance](docs/09-guide-compliance.md)            | Every requirement in the project guide, with evidence and what's left |
 | [10 Interview kit](docs/10-interview-kit.md)                  | Interview and observed-testing script for the next round              |
 | [Final report](docs/report/Sabaqnama-Final-Report.pdf)        | The submitted report (PDF, built from `docs/report/report.md`)        |
-| [Presentation](docs/presentation/Sabaqnama-Presentation.pptx) | 14-slide deck (PowerPoint and PDF)                                    |
+| [Presentation](docs/presentation/Sabaqnama-Presentation.pptx) | 13-slide deck (PowerPoint and PDF)                                    |
 
 ## Credits
 
