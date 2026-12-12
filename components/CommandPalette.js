@@ -120,7 +120,7 @@ export function CommandPalette({ open, onClose }) {
               }}
               placeholder="Search courses, questions, pages…"
               aria-label="Quick jump"
-              className="h-12 w-full bg-transparent text-[16px] outline-none placeholder:text-ink-3"
+              className="h-12 w-full bg-transparent text-[16px] outline-none! placeholder:text-ink-3"
             />
             <kbd className="rounded border border-line-2 px-1.5 font-mono text-[11px] text-ink-3">esc</kbd>
           </div>
