@@ -61,32 +61,25 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 
 ## Tech stack
 
-| Layer              | Choice                                                                                                                 | Why                                                                                                                                                                                                                                      |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend + backend | **Next.js 16 (App Router)**, React 19, JavaScript                                                                      | Path A from the guide: one project and one Vercel deployment. Route handlers are the Node.js backend.                                                                                                                                    |
-| Styling            | Tailwind CSS v4, custom "Echo" design system                                                                           | Forest ink on warm paper, a red-pen coral and a mint highlighter. Fonts are self-hosted: Instrument Serif (display and logo), Instrument Sans (text), IBM Plex Mono (numbers).                                                           |
-| Database           | **PostgreSQL on Neon** via **Drizzle ORM**                                                                             | Relational data (courses → papers → questions → topics). Joins and aggregates are needed for the Radar. Locally it uses **PGlite** (Postgres in WebAssembly), so no account is needed to develop or test.                                |
-| Auth               | Own sessions: **bcrypt** (cost 12) + signed **JWT** in an httpOnly cookie (`jose`)                                     | Small enough to explain line by line in the viva.                                                                                                                                                                                        |
-| File storage       | **Vercel Blob** (private store)                                                                                        | Serverless functions have no permanent disk. Pages are streamed back only to their owner.                                                                                                                                                |
+![Sabaqnama tech stack](docs/architecture/tech-stack.png)
+
+| Layer              | Choice                                                                                                                                                       | Why                                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend + backend | **Next.js 16 (App Router)**, React 19, JavaScript                                                                                                            | Path A from the guide: one project and one Vercel deployment. Route handlers are the Node.js backend.                                                                                                                                           |
+| Styling            | Tailwind CSS v4, custom "Echo" design system                                                                                                                 | Forest ink on warm paper, a red-pen coral and a mint highlighter. Fonts are self-hosted: Instrument Serif (display and logo), Atkinson Hyperlegible Next (text), IBM Plex Mono (numbers), Noto Nastaliq Urdu.                                   |
+| Database           | **PostgreSQL on Neon** via **Drizzle ORM**                                                                                                                   | Relational data (courses → papers → questions → topics). Joins and aggregates are needed for the Radar. Locally it uses **PGlite** (Postgres in WebAssembly), so no account is needed to develop or test.                                       |
+| Auth               | Own sessions: **bcrypt** (cost 12) + signed **JWT** in an httpOnly cookie (`jose`)                                                                           | Small enough to explain line by line in the viva.                                                                                                                                                                                               |
+| File storage       | **Vercel Blob** (private store)                                                                                                                              | Serverless functions have no permanent disk. Pages are streamed back only to their owner.                                                                                                                                                       |
 | AI                 | **Google Gemini** + **Groq** or **NVIDIA NIM** (optional text providers) through the **Vercel AI SDK** (`ai`, `@ai-sdk/google`, `@ai-sdk/openai-compatible`) | Gemini reads photos and PDFs; text tasks try Groq (GPT-OSS 120B) first, then NVIDIA, Gemini and Vercel AI Gateway, within a 52-second budget per request. Structured output validated against Zod schemas. All provider code is in `lib/ai.js`. |
-| Validation         | **Zod**                                                                                                                | Every request body and every AI response is validated.                                                                                                                                                                                   |
-| Charts             | Recharts                                                                                                               | Practice-score chart on the dashboard.                                                                                                                                                                                                   |
-| Tests              | Vitest (113 tests) + Playwright end-to-end run                                                                         | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                  |
+| Validation         | **Zod**                                                                                                                                                      | Every request body and every AI response is validated.                                                                                                                                                                                          |
+| Charts             | Recharts                                                                                                                                                     | Practice-score chart on the dashboard.                                                                                                                                                                                                          |
+| Tests              | Vitest (115 tests) + Playwright end-to-end run                                                                                                               | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                         |
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  B["Browser (phone / laptop)<br/>React pages"] -- "HTTPS /api/*" --> API
-  subgraph Vercel
-    API["Node.js route handlers<br/>auth · validation · AI pipeline · data access"]
-    ENV[("Environment variables<br/>keys, DB URL")]
-  end
-  API --> DB[("Neon Postgres")]
-  API --> BLOB[("Vercel Blob<br/>paper photos")]
-  API --> AI["Google Gemini API"]
-  ENV -.-> API
-```
+![Sabaqnama system architecture](docs/architecture/architecture.png)
+
+High-level diagram drawn in TikZ: [PDF](docs/architecture/Sabaqnama-Architecture.pdf) (page 1 architecture, page 2 tech stack) · [source](docs/architecture/architecture.tex). Rebuild with `pdflatex architecture.tex`.
 
 The browser never talks to the database, Blob or Gemini directly. Every request goes through the backend, where the keys live and where each query is filtered by the logged-in user.
 

@@ -96,13 +96,26 @@ Registration, login and logout with hashed passwords and persistent sessions; pr
 
 The browser never talks to the database, file storage or AI provider directly. Everything goes through Node.js route handlers deployed on Vercel, where the secrets live. Pages that need a session check it on the server and redirect to the login page if there is none.
 
-## 4.2 AI pipeline design
+## 4.2 Technology stack
+
+{{STACK}}
+
+| Layer | Technology | Why it was chosen |
+|---|---|---|
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS v4, Three.js with React Three Fiber, Recharts | One project for pages and API (the guide's Path A); fast server rendering; installable on a phone |
+| Backend | Node.js route handlers on Vercel Functions, Zod | Business logic, AI calls and database access stay on the server; every request body is validated |
+| AI | Vercel AI SDK; Google Gemini (vision + text); Groq GPT-OSS 120B/20B; NVIDIA NIM; Vercel AI Gateway | Gemini reads photos; Groq answers text tasks in seconds on a free tier; automatic fallback if one provider fails or runs out of quota |
+| Data and storage | Neon PostgreSQL, Drizzle ORM, Vercel Blob (private); PGlite locally | Relational data with joins for the Radar; serverless-friendly; private file storage |
+| Auth and security | bcrypt (cost 12), signed JWT in an httpOnly cookie (jose), per-user access checks, login rate limit, daily AI credits | Simple enough to explain line by line; every lookup is filtered by the logged-in user |
+| Quality and operations | Vitest (115 tests), Playwright, ESLint and Prettier, labelled AI evaluation set, GitHub to Vercel auto-deploy | Evidence that features work and that AI accuracy is measured |
+
+## 4.3 AI pipeline design
 
 {{PIPE}}
 
 Steps 2, 3, 5, 6 and 7 are the engineering around the model. Validation happens before any money is spent. The model's output is never trusted directly: extraction is cleaned (non-papers and unreadable photos rejected, fragments and duplicates removed, numbering de-duplicated), topic codes are mapped back server-side (unknown codes become _untagged_), marking-guide totals are normalised, awarded marks are clamped and summed on the server, and generated questions are checked for similarity against the source questions.
 
-## 4.3 Database schema
+## 4.4 Database schema
 
 | Table          | Key fields                                                                                                                               | Relationships                                                   |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -119,11 +132,11 @@ Steps 2, 3, 5, 6 and 7 are the engineering around the model. Validation happens 
 | solutions      | user_id, target_type, target_id, content, language                                                                                       | caches the tutor's answer                                       |
 | ai_usage       | user_id, kind, ok, created_at                                                                                                            | daily credit limit                                              |
 
-## 4.4 API design
+## 4.5 API design
 
 Thirty-two route handlers. Representative endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `GET|POST /api/courses`, `POST /api/courses/:id/syllabus` (AI), `POST /api/papers` (AI pipeline), `POST /api/papers/:id/retry`, `GET /api/questions?courseId&topicId&type&q&page`, `PATCH /api/questions/:id` (correct a tag → reviewed), `GET /api/courses/:id/radar`, `POST /api/practice` (AI), `POST /api/practice/:id/attempts` (AI), `POST /api/mocks` (AI: generate or build), `POST /api/mocks/:id/start`, `PATCH /api/mocks/:id/answers`, `POST /api/mocks/:id/submit` (AI marking), `POST /api/solve` (AI tutor), `GET /api/stats`. The full table with authorisation rules is in `docs/03-design.md`. Status codes: 400, 401, 403 (tutor during a running test), 404 (not found _or not yours_), 409, 413, 415, 422, 429, 502, 500.
 
-## 4.5 Interface design
+## 4.6 Interface design
 
 {{SCREENS}}
 

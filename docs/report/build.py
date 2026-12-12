@@ -9,27 +9,24 @@ def img(name, caption, width="100%"):
     data = base64.b64encode((shots / name).read_bytes()).decode()
     return f'<figure><img src="data:image/png;base64,{data}" style="width:{width}"><figcaption>{caption}</figcaption></figure>'
 
-arch = '''<div class="diag">
-<div class="row"><div class="box">User's browser<br><small>React pages · phone / laptop<br>compresses photos</small></div><div class="arrow">HTTPS →</div>
-<div class="group"><div class="glabel">Vercel</div><div class="box">Next.js pages<br><small>session checked on server</small></div><div class="box strong">Node.js route handlers<br><small>auth · validation · AI pipeline · data access</small></div><div class="box">Environment variables<br><small>keys, DB URL</small></div></div>
-<div class="arrow">→</div><div class="col"><div class="box">Neon PostgreSQL</div><div class="box">Vercel Blob (private)</div><div class="box">Google Gemini API</div></div></div>
-<p class="figcap">Figure 1. Architecture. The browser never talks to the database, storage or AI directly.</p></div>'''
-steps = [("1 Input","photos + term/year/exam"),("2 Validate","auth · ownership · ≥3 topics · size · magic bytes · duplicate · credits"),("3 Prepare","store in Blob · topic codes · past corrections"),("4a Model","Gemini vision: transcribe"),("5a Verify","schema · not-a-paper · blur · dedupe"),("4b Model","Gemini text: tag to codes"),("5b Verify","schema · unknown code → untagged"),("6 Store","questions + AI tag + model + prompt version"),("7 Present","review screen · Radar · feedback")]
-pipe = '<div class="diag"><div class="pipe">' + '<span class="parrow">→</span>'.join(f'<div class="pbox {"m" if "Model" in a else ""}"><b>{a}</b><small>{b}</small></div>' for a,b in steps) + '</div><p class="figcap">Figure 2. The seven-step pipeline for a paper scan (two model calls, each verified).</p></div>'
-screens = img("s03-radar.png","Figure 3. Exam Radar: Study next and the topic × paper heatmap (sample course).") + \
-  img("s02-dashboard.png","Figure 4. Dashboard: exam countdown, study days, quick actions and numbers.") + \
-  img("s04-paper-review.png","Figure 5. Reviewing a scanned paper: every question with its type, marks and AI topic tag.") + \
-  '<div class="two">' + img("s05-question-drawer.png","Figure 6. Question drawer: “Was this topic tag right?” and step-by-step help.") + img("s09-quick-search.png","Figure 7. Quick search across courses and questions.") + '</div>' + \
-  img("s06-question-bank.png","Figure 8. Question bank: search and filter every scanned question.") + \
-  img("s07-mocks.png","Figure 9. Mock exams: generate a paper or build one from real past questions.") + \
-  img("n03-tutor-on-paper.png","Figure 10. Step-by-step help: hints first, then the worked steps (earlier interface).") + \
-  img("s08-library.png","Figure 11. Past-paper library: every board in Pakistan by level, class and group.") + \
-  img("s13-syllabus.png","Figure 12. Syllabus topics for a course.") + \
-  img("s12-settings.png","Figure 13. Settings: profile, where you study, feedback language.") + \
-  '<div class="two">' + img("m11-dashboard.png","Figure 14. Dashboard on a 360-390 px phone.") + img("m12-radar.png","Figure 15. Exam Radar on a phone.") + img("m13-question-bank.png","Figure 16. Question bank on a phone.") + '</div>'
+arch = img("architecture.png", "Figure 1. System architecture. Solid arrows are the main data flow, dashed arrows are internal or API calls, red dashed arrows are the feedback and retry loops. Green boxes are AI model calls. Source: docs/architecture/architecture.tex (TikZ).")
+stack = img("tech-stack.png", "Figure 2. Technology stack by layer. Green chips are AI components.")
+steps = [("1 Input","photos + term/year/exam"),("2 Validate","auth · ownership · ≥3 topics · size · magic bytes · duplicate · credits"),("3 Prepare","store in Blob · topic codes · past corrections"),("4a Model","Gemini vision: transcribe"),("5a Verify","schema · not-a-paper · blur · dedupe"),("4b Model","LLM text (Groq GPT-OSS): tag to codes"),("5b Verify","schema · unknown code → untagged"),("6 Store","questions + AI tag + model + prompt version"),("7 Present","review screen · Radar · feedback")]
+pipe = '<div class="diag"><div class="pipe">' + '<span class="parrow">→</span>'.join(f'<div class="pbox {"m" if "Model" in a else ""}"><b>{a}</b><small>{b}</small></div>' for a,b in steps) + '</div><p class="figcap">Figure 3. The seven-step pipeline for a paper scan (two model calls, each verified).</p></div>'
+screens = img("s03-radar.png","Figure 4. Exam Radar: Study next and the topic × paper heatmap (sample course).") + \
+  img("s02-dashboard.png","Figure 5. Dashboard: exam countdown, study days, quick actions and numbers.") + \
+  img("s04-paper-review.png","Figure 6. Reviewing a scanned paper: every question with its type, marks and AI topic tag.") + \
+  '<div class="two">' + img("s05-question-drawer.png","Figure 7. Question drawer: “Was this topic tag right?” and step-by-step help.") + img("s09-quick-search.png","Figure 8. Quick search across courses and questions.") + '</div>' + \
+  img("s06-question-bank.png","Figure 9. Question bank: search and filter every scanned question.") + \
+  img("s07-mocks.png","Figure 10. Mock exams: generate a paper or build one from real past questions.") + \
+  img("n03-tutor-on-paper.png","Figure 11. Step-by-step help: hints first, then the worked steps (earlier interface).") + \
+  img("s08-library.png","Figure 12. Past-paper library: every board in Pakistan by level, class and group.") + \
+  img("s13-syllabus.png","Figure 13. Syllabus topics for a course.") + \
+  img("s12-settings.png","Figure 14. Settings: profile, where you study, feedback language.") + \
+  '<div class="two">' + img("m11-dashboard.png","Figure 15. Dashboard on a 360-390 px phone.") + img("m12-radar.png","Figure 16. Exam Radar on a phone.") + img("m13-question-bank.png","Figure 17. Question bank on a phone.") + '</div>'
 
 html_body = markdown.markdown(md, extensions=["tables", "fenced_code"])
-html_body = html_body.replace("<p>{{ARCH}}</p>", arch).replace("<p>{{PIPE}}</p>", pipe).replace("<p>{{SCREENS}}</p>", screens)
+html_body = html_body.replace("<p>{{ARCH}}</p>", arch).replace("<p>{{STACK}}</p>", stack).replace("<p>{{PIPE}}</p>", pipe).replace("<p>{{SCREENS}}</p>", screens)
 html_body = re.sub(r"<h1>", '<h1 class="chapter">', html_body)
 
 icon = base64.b64encode((here.parent.parent / "public" / "icon-512.png").read_bytes()).decode()

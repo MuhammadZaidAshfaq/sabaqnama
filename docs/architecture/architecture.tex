@@ -1,0 +1,165 @@
+% Sabaqnama: high-level system architecture and tech stack.
+% Build: pdflatex architecture.tex  (two landscape pages)
+\documentclass{article}
+\usepackage[a4paper,landscape,margin=10mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit,calc,arrows.meta,backgrounds}
+\pagestyle{empty}
+
+\definecolor{ink}{HTML}{0F2E23}
+\definecolor{brand}{HTML}{0D5C46}
+\definecolor{sub}{HTML}{DCE5DF}
+\definecolor{pen}{HTML}{E2492A}
+\definecolor{mint}{HTML}{E6F4EC}
+
+\tikzset{
+  main/.style={draw=ink, line width=0.9pt, fill=white, rounded corners=3pt,
+    minimum width=3.7cm, minimum height=1.25cm, align=center, font=\bfseries\large, text=ink},
+  sub/.style={draw=ink!80, line width=0.6pt, fill=sub, rounded corners=2pt,
+    minimum width=3.7cm, minimum height=0.92cm, align=center, font=\small, text=ink},
+  ai/.style={sub, fill=brand, text=white, draw=brand},
+  group/.style={draw=ink!70, dashed, line width=0.7pt, rounded corners=4pt, inner sep=7pt},
+  gtitle/.style={fill=white, inner xsep=4pt, font=\scshape\small, text=ink},
+  flow/.style={-{Stealth[length=3.2mm]}, line width=1.6pt, draw=ink},
+  api/.style={-{Stealth[length=2.4mm]}, dashed, line width=0.7pt, draw=ink!75},
+  loop/.style={-{Stealth[length=2.6mm]}, dashed, line width=0.9pt, draw=pen},
+}
+
+\begin{document}
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[node distance=2.5mm]
+
+\node[font=\Huge, text=ink] at (11.2,4.1) {Sabaqnama \textemdash{} System Architecture};
+\node[font=\normalsize\itshape, text=ink!75] at (11.2,3.25) {AI past-paper study app \textperiodcentered{} Next.js on Vercel \textperiodcentered{} https://sabaqnama.vercel.app};
+
+% ---------- 1. User & input
+\node[main] (in) at (0,1) {Student Input\\[-1pt]{\normalfont\small(paper photos / PDF,}\\[-3pt]{\normalfont\small syllabus outline)}};
+\node[main, below=9mm of in, font=\normalfont\large] (pre) {Pre-processing\\[-1pt]{\small(compress, validate)}};
+\node[sub, below=of pre] (v1) {Zod validation};
+\node[sub, below=of v1] (v2) {File signature \& 4 MB limit};
+\node[sub, below=of v2] (v3) {Ownership \& daily credits};
+\draw[flow] (in) -- (pre);
+
+% ---------- 2. Extraction
+\node[main, right=1.5cm of in] (ex) {Question\\[-2pt]Extraction};
+\node[ai, below=of ex] (e1) {Gemini Vision\\[-2pt](multimodal LLM)};
+\node[sub, below=of e1] (e2) {Transcribe text,\\[-2pt]marks \& type};
+\node[sub, below=of e2] (e3) {Legibility \&\\[-2pt]not-a-paper check};
+\node[sub, below=of e3] (e4) {Clean \& de-duplicate};
+
+% ---------- 3. Tagging
+\node[main, right=1.5cm of ex] (tg) {Syllabus Topic\\[-2pt]Tagging};
+\node[ai, below=of tg] (t1) {LLM classifier\\[-2pt](Groq GPT-OSS 120B)};
+\node[sub, below=of t1] (t2) {Topic codes T1\ldots Tn};
+\node[sub, below=of t2] (t3) {Past corrections\\[-2pt]as examples};
+\node[sub, below=of t3] (t4) {Confidence;\\[-2pt]unknown $\rightarrow$ untagged};
+
+% ---------- 4. Radar
+\node[main, right=1.5cm of tg] (rd) {Exam Radar\\[-2pt]Analytics};
+\node[sub, below=of rd] (r1) {Topic $\times$ paper heatmap};
+\node[sub, below=of r1] (r2) {Recency-weighted\\[-2pt]chance};
+\node[sub, below=of r2] (r3) {Study-next ranking};
+\node[sub, below=of r3] (r4) {3D topic constellation};
+
+% ---------- 5. Output
+\node[main, right=1.5cm of rd] (out) {Study\\[-2pt]Outputs};
+\node[ai, below=of out] (o1) {Practice questions\\[-2pt]+ marking guide};
+\node[ai, below=of o1] (o2) {Point-by-point\\[-2pt]AI marking};
+\node[ai, below=of o2] (o3) {Timed mock exams};
+\node[ai, below=of o3] (o4) {Step-by-step tutor};
+
+% groups
+\begin{scope}[on background layer]
+  \node[group, fit=(in)(v3)] (G1) {};
+  \node[group, fit=(ex)(e4)] (G2) {};
+  \node[group, fit=(tg)(t4)] (G3) {};
+  \node[group, fit=(rd)(r4)] (G4) {};
+  \node[group, fit=(out)(o4)] (G5) {};
+\end{scope}
+\node[gtitle] at (G1.north) {User \& Input};
+\node[gtitle] at (G2.north) {AI Extraction};
+\node[gtitle] at (G3.north) {AI Topic Tagging};
+\node[gtitle] at (G4.north) {Exam Radar};
+\node[gtitle] at (G5.north) {AI Study Tools};
+
+% primary flow
+\draw[flow] (pre.east) -- ++(0.55,0) |- (ex.west);
+\draw[flow] (e4.east) -- ++(0.55,0) |- (tg.west);
+\draw[flow] (t4.east) -- ++(0.55,0) |- (rd.west);
+\draw[flow] (r4.east) -- ++(0.55,0) |- (out.west);
+
+% feedback loop
+\coordinate (lb) at ($(G3.south)+(0,-0.75)$);
+\draw[loop] (G5.south) -- ++(0,-0.75) -- (lb) -- (G3.south);
+\node[font=\small\itshape, text=pen, fill=white, inner sep=2pt] at ($(G4.south)+(0,-0.75)$)
+  {student review: ``Looks right'' / ``Fix topic'' $\rightarrow$ next tagging prompt};
+\draw[loop] ($(G2.south)+(0.9,0)$) -- ++(0,-0.75) node[anchor=north west, xshift=-3pt, font=\small\itshape, text=pen, align=left] {invalid JSON: retry once,\\[-2pt]then next provider} ;
+
+% ---------- Infrastructure
+\node[main, minimum width=4.6cm, minimum height=1.9cm, font=\normalfont\large] (fe) at (0.5,-10.6)
+  {\textbf{Frontend}\\[-1pt]{\small(Next.js 16 \textperiodcentered{} React 19}\\[-3pt]{\small Tailwind CSS v4 \textperiodcentered{} Three.js)}};
+\node[main, minimum width=4.6cm, minimum height=1.9cm, font=\normalfont\large, right=2.3cm of fe] (be)
+  {\textbf{Backend}\\[-1pt]{\small(Node.js route handlers}\\[-3pt]{\small on Vercel Functions)}};
+\node[sub, minimum width=7.4cm, right=1.4cm of be, yshift=1.05cm] (b1) {AI router: Vercel AI SDK, Zod schemas, fallback\\[-2pt]Groq $\rightarrow$ NVIDIA $\rightarrow$ Gemini $\rightarrow$ AI Gateway, 52 s budget};
+\node[sub, minimum width=7.4cm, below=of b1] (b2) {Data: Neon PostgreSQL + Drizzle ORM,\\[-2pt]Vercel Blob (private paper photos)};
+\node[sub, minimum width=7.4cm, below=of b2] (b3) {Security: bcrypt, signed httpOnly cookie,\\[-2pt]env-var secrets, per-user data, 30 credits / day};
+\draw[flow] (fe) -- node[above, font=\small] {HTTPS /api} (be);
+\foreach \b in {b1,b2,b3} \draw[api] (be.east) -- (\b.west);
+
+\begin{scope}[on background layer]
+  \node[group, fit=(fe)(be)(b1)(b3), inner sep=9pt] (G6) {};
+\end{scope}
+\node[font=\scshape\small, text=ink, anchor=south] at ($(G6.south)+(0,0.12)$) {Backend Infrastructure \textperiodcentered{} Vercel};
+
+% calls from infrastructure up to the pipeline
+\draw[api] (fe.north) -- (fe.north |- G1.south);
+\draw[api] (be.north) -- ++(0,0.9) -| ($(G2.south)+(-0.6,0)$);
+\draw[api] ($(be.north)+(0.6,0)$) -- ++(0,0.6) -| ($(G3.south)+(-0.6,0)$);
+
+% legend
+\node[draw=ink!70, rounded corners=3pt, inner sep=6pt, anchor=north west, align=left, font=\small, fill=white] (lg) at ($(G6.north east)+(0.45,0)$) {%
+  \tikz[baseline=-0.6ex]\draw[flow] (0,0) -- (0.9,0); Primary data flow\\[3pt]
+  \tikz[baseline=-0.6ex]\draw[api] (0,0) -- (0.9,0); Internal / API call\\[3pt]
+  \tikz[baseline=-0.6ex]\draw[loop] (0,0) -- (0.9,0); Feedback / retry loop\\[3pt]
+  \tikz[baseline=-0.6ex]\node[draw=ink, fill=white, minimum width=0.9cm, minimum height=0.32cm, inner sep=0]{}; Main component\\[3pt]
+  \tikz[baseline=-0.6ex]\node[draw=ink!80, fill=sub, minimum width=0.9cm, minimum height=0.32cm, inner sep=0]{}; Sub-component\\[3pt]
+  \tikz[baseline=-0.6ex]\node[draw=brand, fill=brand, minimum width=0.9cm, minimum height=0.32cm, inner sep=0]{}; AI model call};
+\end{tikzpicture}}
+
+\newpage
+% ===================== Page 2: tech stack =====================
+\tikzset{
+  layer/.style={draw=ink, line width=0.8pt, fill=white, rounded corners=3pt, minimum width=4.2cm,
+    minimum height=2.1cm, align=center, font=\bfseries\large, text=ink},
+  chip/.style={draw=ink!70, line width=0.5pt, fill=sub, rounded corners=2pt, minimum height=0.8cm,
+    inner xsep=6pt, align=center, font=\small, text=ink},
+  aichip/.style={chip, fill=brand, draw=brand, text=white},
+}
+\centering
+\resizebox{!}{0.95\textheight}{%
+\begin{tikzpicture}
+\node[font=\Huge, text=ink] at (12,2.2) {Sabaqnama \textemdash{} Tech Stack};
+\node[font=\normalsize\itshape, text=ink!75] at (12,1.35) {Path A from the project guide: one Next.js project, Node.js backend, deployed on Vercel};
+
+\def\row#1#2#3{%
+  \node[layer, anchor=north west] (L#1) at (0,{-(#1-1)*2.45}) {#2};
+  \node[anchor=west, inner sep=0] at ($(L#1.east)+(0.45,0)$) {#3};
+}
+\newcommand{\cc}[1]{\tikz[baseline=-0.6ex]\node[chip]{#1};\hspace{4pt}}
+\newcommand{\ai}[1]{\tikz[baseline=-0.6ex]\node[aichip]{#1};\hspace{4pt}}
+
+\row{1}{Frontend}{\cc{Next.js 16 App Router}\cc{React 19}\cc{Tailwind CSS v4}\cc{Three.js + React Three Fiber}\cc{Recharts}\cc{Installable PWA}}
+\row{2}{Backend}{\cc{Node.js route handlers (app/api)}\cc{Vercel Functions}\cc{Zod validation}\cc{Daily AI credits}\cc{Safe error handling}}
+\row{3}{AI}{\ai{Vercel AI SDK}\ai{Gemini (vision + text)}\ai{Groq GPT-OSS 120B / 20B}\ai{NVIDIA NIM}\ai{Vercel AI Gateway}}
+\row{4}{Data \& Storage}{\cc{Neon PostgreSQL}\cc{Drizzle ORM + migrations}\cc{Vercel Blob (private)}\cc{PGlite for local dev \& tests}}
+\row{5}{Auth \& Security}{\cc{bcrypt (cost 12)}\cc{Signed JWT in httpOnly cookie (jose)}\cc{Per-user access checks}\cc{Login rate limit}}
+\row{6}{Quality \& Ops}{\cc{Vitest (115 tests)}\cc{Playwright end-to-end}\cc{ESLint + Prettier}\cc{AI evaluation set (30/30)}\cc{GitHub $\rightarrow$ Vercel auto-deploy}}
+
+\node[anchor=north west, font=\small\itshape, text=ink!75, align=left] at (0,-15.0)
+  {Green chips are AI components. All provider code lives in \textup{\texttt{lib/ai.js}} and all prompts in \textup{\texttt{lib/prompts.js}} (versioned).};
+\end{tikzpicture}}
+\end{document}
