@@ -333,3 +333,22 @@ export function PageHeader({ eyebrow, title, children, actions }) {
     </div>
   );
 }
+
+/** Reassures the user when an AI call is slow: appears after a few seconds of waiting. */
+export function SlowHint({ active, after = 8000, children }) {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (!active) return undefined;
+    const t = setTimeout(() => setLate(true), after);
+    return () => {
+      clearTimeout(t);
+      setLate(false);
+    };
+  }, [active, after]);
+  if (!active || !late) return null;
+  return (
+    <p role="status" className="text-[13px] text-ink-3">
+      {children ?? "Still working. The AI is a little slow right now; this can take up to a minute."}
+    </p>
+  );
+}

@@ -12,6 +12,7 @@ import {
   Field,
   Select,
   Alert,
+  SlowHint,
   ErrorBlock,
   LoadingBlock,
   EmptyState,
@@ -74,6 +75,7 @@ export function PracticeTab({ course, topics, initialTopic, onGoTo }) {
               ))}
             </Select>
           </Field>
+          <SlowHint active={busy} />
           {genError && <Alert>{genError}</Alert>}
           <Button onClick={generate} loading={busy} className="w-full">
             {busy ? "Writing your question…" : "Generate question"}

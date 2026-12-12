@@ -11,6 +11,7 @@ import {
   Card,
   Textarea,
   Alert,
+  SlowHint,
   ErrorBlock,
   LoadingBlock,
   ConfirmButton,
@@ -188,6 +189,7 @@ export function PracticeView({ id }) {
                   {busy ? "Marking…" : "Submit for marking"}
                 </Button>
               </div>
+              <SlowHint active={busy} />
               {submitError && <Alert>{submitError}</Alert>}
               <p className="text-[13px] text-ink-3">
                 Uses 1 AI credit. Feedback language can be changed in Settings.
