@@ -21,9 +21,6 @@
 
 **Submission files:** [Final report (PDF)](docs/report/Sabaqnama-Final-Report.pdf) · [Presentation (PowerPoint)](docs/presentation/Sabaqnama-Presentation.pptx) · [Presentation (PDF)](docs/presentation/Sabaqnama-Presentation.pdf)
 
------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------- |
-| ![Dashboard](docs/screenshots/d18-dashboard.png) | ![Exam Radar](docs/screenshots/d04-radar.png) | ![Radar on a 360px phone](docs/screenshots/m02-radar.png) |
-
 | Mock exams                                        | Marked mock                                           | Step-by-step help                                 |
 | ------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
 | ![Mock exams](docs/screenshots/n04-mocks-tab.png) | ![Marked mock](docs/screenshots/n08-mock-results.png) | ![Tutor](docs/screenshots/n03-tutor-on-paper.png) |

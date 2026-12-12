@@ -15,7 +15,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | 4   | Persistent database          | ✅      | PostgreSQL (Neon) with Drizzle ORM, schema in `db/schema.js`, migrations in `db/migrations`.                                                                                                                                                                            |
 | 5   | Authentication               | ✅      | bcrypt (cost 12), signed httpOnly cookie, 7-day sessions, protected pages, login rate limit (`lib/auth.js`). Tests TC-01…TC-10.                                                                                                                                         |
 | 6   | Live on Vercel               | ✅      | Live at https://sabaqnama.vercel.app. Neon Postgres (Singapore), private Blob storage, auth secret and Gemini key set in Vercel; functions run in Singapore; `/api/health` reports database up and AI configured. Every push to `main` deploys automatically.           |
-| 7   | All features working live    | ⏳      | All 113 automated tests and 3 browser end-to-end runs pass locally. ⏳ After deploy, run Appendix B on the live URL from a phone on mobile data.                                                                                                                        |
+| 7   | All features working live    | ⏳      | All 114 automated tests and 3 browser end-to-end runs pass locally. ⏳ After deploy, run Appendix B on the live URL from a phone on mobile data.                                                                                                                        |
 | 8   | Source on GitHub, no secrets | ✅ / ⏳ | No keys in the code, `.env.example` lists names only, `.gitignore` excludes `.env*`. ⏳ The guide expects commits spread across the semester. This repo is new, so its history starts now. Don't fake dates; commit each change from now on and explain it in the viva. |
 | 9   | Documentation and demo       | ✅ / ⏳ | README, design, test report, AI evaluation harness, deployment guide, AI-tool declaration and viva guide are in `docs/`. ⏳ Final report, slides and demo video come last, recorded on the live URL.                                                                    |
 
@@ -62,7 +62,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | 7-step pipeline                                  | ✅      | Input → validate (before spending) → prepare (compression, topic codes, past corrections) → model → verify (Zod plus rules) → store → present.                         |
 | Level 2 minimum / Level 3 target                 | ✅      | Level 3: own data, multi-step vision + LLM chain, history-aware tagging, two providers combined. Level 4 elements: measured accuracy from reviews and a feedback loop. |
 | Prompts in a separate, versioned file            | ✅      | `lib/prompts.js`, `PROMPT_VERSION` saved with every result.                                                                                                            |
-| Provider code in one file                        | ✅      | `lib/ai.js`. Gemini (vision + text) and NVIDIA NIM (text) with automatic fallback, and Vercel AI Gateway as a further fallback.                                        |
+| Provider code in one file                        | ✅      | `lib/ai.js`. Gemini (vision + text), Groq and NVIDIA NIM (text) with automatic fallback, and Vercel AI Gateway as a further fallback; 52 s budget per request.                                        |
 | Invalid output → retry once, then friendly error | ✅      | `runOn()` in `lib/ai.js`; TC-29 and the provider tests.                                                                                                                |
 | Prompt injection                                 | ✅      | Every prompt treats `<data>` content as material, never instructions; model output never runs code or queries.                                                         |
 | Disclaimer, confidence, "was this correct?"      | ✅      | Low-confidence flags, Looks right / correct buttons, "AI can be wrong" notes on tutor and marking.                                                                     |
@@ -85,7 +85,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 
 | Type                   | Status  | Evidence                                                                                         |
 | ---------------------- | ------- | ------------------------------------------------------------------------------------------------ |
-| Functional + API       | ✅      | 113 automated tests (Vitest), all passing; table in `docs/04-test-report.md`.                    |
+| Functional + API       | ✅      | 114 automated tests (Vitest), all passing; table in `docs/04-test-report.md`.                    |
 | AI evaluation          | ⏳      | Harness ready; real numbers need the live keys.                                                  |
 | User testing (5 users) | ⏳      | Template in `docs/04-test-report.md`. Must be real students on the live URL.                     |
 | Device / browser       | ✅ / ⏳ | Chrome at 1366 px and 360 px. ⏳ A real phone on mobile data and a second browser, after deploy. |
@@ -96,10 +96,10 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | -------------------------- | ------------------------------------------------------------------------------ |
 | Live URL                   | ✅ https://sabaqnama.vercel.app                                                |
 | GitHub repository          | ✅ https://github.com/MuhammadZaidAshfaq/sabaqnama                             |
-| Test account + sample data | ✅ The sample course loads with one tap; ⏳ put the live account in the README |
-| Final report (PDF)         | ⏳ Made last, when you ask                                                     |
+| Test account + sample data | ✅ Credentials are in the README; the sample course loads with one tap          |
+| Final report (PDF)         | ✅ `docs/report/Sabaqnama-Final-Report.pdf` (22 pages)                          |
 | Demo video (3–5 min)       | ⏳ You record it on the live URL                                               |
-| Presentation slides        | ⏳ Made as a PowerPoint when you ask                                           |
+| Presentation slides        | ✅ `docs/presentation/` (PowerPoint and PDF, 13 slides)                         |
 | AI-tool declaration        | ✅ `docs/07-ai-tool-declaration.md`                                            |
 
 ## What only you can do
@@ -110,3 +110,12 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 4. Record the demo video on the live URL.
 
 Nothing in these documents is filled in with invented interviews, test users or accuracy numbers. The guide calls fabricated evidence academic misconduct, so those places are marked for you to fill.
+
+
+## Status on 12 December 2026 (final day)
+
+Done: everything above marked ✅. The repository is public, so no instructor collaborator is needed.
+
+Left out on purpose (the student chose not to include them, and nothing was invented): demo video, interviews with 5 students, user testing with 5 users. The report states these as limitations.
+
+Still open: the AI evaluation numbers (`npm run eval` with a provider key, then paste the real accuracy into `docs/05-ai-evaluation.md`), and a final check of Appendix B from a phone on mobile data.
