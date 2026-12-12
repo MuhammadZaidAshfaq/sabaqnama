@@ -4,8 +4,8 @@
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Functional + API tests (automated, Vitest)                     | ✅ **113 / 113 passing** (`npm test`)                                                                                    |
 | End-to-end UI run (Playwright, real browser, production build) | ✅ Every main flow passes, no JavaScript errors                                                                          |
-| Device / browser                                               | ✅ Chrome at 1366 px and at 360 px (mobile emulation). ⏳ Second browser and a real phone on mobile data, _after deploy_ |
-| Lighthouse (production build)                                  | ✅ All main pages ≥ 87 performance, ≥ 96 accessibility (landing 99 / 100 / 100 / 100)                                    |
+| Device / browser                                               | ✅ Chrome at 1366 px and at 360 px (mobile emulation). ✅ Installed and run on a real phone (author-confirmed, 12 Dec 2026). ⏳ Second desktop browser not tested |
+| Lighthouse (production build)                                  | ✅ Live URL: mobile 97 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100 (performance / accessibility / best practices / SEO) |
 | AI evaluation                                                  | ⏳ Harness ready (`npm run eval`). Run once the Gemini key is set → [05-ai-evaluation.md](05-ai-evaluation.md)           |
 | User testing with 5 students                                   | ⏳ Plan and template below. Must be done with real users on the live URL                                                 |
 
@@ -116,11 +116,18 @@ Result: **every step passed in all three scripts.** The only console messages we
 | ------------------------------------ | ----------------------------------- | ---------------------------------------------- |
 | Laptop 1366×860                      | Chrome (headless, production build) | ✅ all screens                                 |
 | Phone 360×780 (emulated, touch)      | Chrome                              | ✅ all screens, bottom navigation, no overflow |
-| ⏳ Real Android phone on mobile data | Chrome                              | _Test after deploy and add a screenshot_       |
+| ✅ Real phone (installed as an app)  | Chrome                              | Installs and runs well (author-confirmed)      |
 | ⏳ Laptop                            | Firefox or Edge                     | _Test after deploy and add a screenshot_       |
 | ⏳ Slow network                      | Chrome DevTools "Slow 4G"           | _Test the paper upload after deploy_           |
 
-**Lighthouse (production build, mobile preset):**
+**Lighthouse on the live URL (PageSpeed Insights, 12 Dec 2026, Lighthouse 13.7):**
+
+| Run     | Performance | Accessibility | Best practices | SEO | Notes                                                       |
+| ------- | ----------- | ------------- | -------------- | --- | ----------------------------------------------------------- |
+| Mobile  | 97          | 100           | 100            | 100 | FCP 1.1 s, LCP 2.6 s, TBT 0 ms, CLS 0.017, Speed Index 2.0 s |
+| Desktop | 100         | 100           | 100            | 100 | Landing page `https://sabaqnama.vercel.app`                  |
+
+**Lighthouse (local production build, mobile preset):**
 
 | Page                   | Performance | Accessibility | Best practices | SEO |
 | ---------------------- | ----------- | ------------- | -------------- | --- |

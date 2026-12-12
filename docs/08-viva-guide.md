@@ -88,4 +88,4 @@ No. The plan is built **in code first**, then the AI fills it in.
 - Chance (likelihood) = Σ weight of papers containing the topic ÷ Σ all weights; weights go from **0.5 (oldest) to 1.0 (newest)**.
 - Priority = 100 × chance × (topic's avg marks ÷ max avg marks) × (1 − mastery). Mastery = average of the last 3 attempt percentages.
 - Login lock: **5 failures / 15 min**. Session: **7 days**. bcrypt cost **12**.
-- Tests: **113 automated**. Lighthouse ≥ 87 performance, ≥ 96 accessibility.
+- Tests: **113 automated**. Lighthouse on the live URL: mobile 97/100/100/100, desktop 100/100/100/100.

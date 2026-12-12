@@ -78,7 +78,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | Safe errors              | ✅     | Friendly messages; details only in server logs.                                                      |
 | Rate limiting            | ✅     | Login lock after 5 failures; daily AI credits.                                                       |
 | `npm audit`              | ✅     | 0 vulnerabilities.                                                                                   |
-| Lighthouse ≥ 80          | ✅     | Landing 99/100/100/100, dashboard 87/96/100 (local production build). ⏳ Re-check on the live URL.   |
+| Lighthouse ≥ 80          | ✅     | Live URL (PageSpeed Insights): mobile 97/100/100/100, desktop 100/100/100/100.                      |
 | Prettier + ESLint        | ✅     | 0 lint problems.                                                                                     |
 
 ## 7. Testing (§14)
