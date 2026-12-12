@@ -13,8 +13,8 @@ const lines = [];
 const log = (s = "") => lines.push(s);
 
 it("evaluates topic tagging and paper extraction", async () => {
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    throw new Error("Set GOOGLE_GENERATIVE_AI_API_KEY in .env.local before running the evaluation.");
+  if (!process.env.GROQ_API_KEY && !process.env.NVIDIA_API_KEY && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    throw new Error("Set GROQ_API_KEY (or NVIDIA_API_KEY / GOOGLE_GENERATIVE_AI_API_KEY) in .env.local first.");
   }
   const set = JSON.parse(fs.readFileSync(path.join(root, "evals/tagging-set.json"), "utf8"));
   const codeOf = new Map(set.topics.map((t, i) => [t.key, `T${i + 1}`]));
