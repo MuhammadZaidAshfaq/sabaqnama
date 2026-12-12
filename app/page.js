@@ -5,6 +5,7 @@ import PaperVisual from "@/components/PaperVisual";
 import { Reveal } from "@/components/Reveal";
 import { HowFlow } from "@/components/HowFlow";
 import { TiltTile } from "@/components/TiltTile";
+import { ScanIllo, RadarIllo, PracticeIllo, MockIllo } from "@/components/Illustrations";
 
 const STEPS = [
   {
@@ -94,6 +95,73 @@ function MarkingPreview() {
 }
 
 const PREVIEWS = [ScanPreview, RadarPreview, MarkingPreview];
+const ILLOS = [ScanIllo, RadarIllo, PracticeIllo];
+
+const TICKER = [
+  "Past papers",
+  "Exam Radar",
+  "Study next",
+  "Practice with marking",
+  "Timed mock exams",
+  "AI tutor",
+  "29 boards",
+  "English · Roman Urdu · اردو",
+];
+
+function Marquee() {
+  const run = (
+    <div className="marquee-run" aria-hidden="true">
+      {TICKER.map((t) => (
+        <span key={t} className="flex items-center gap-10 whitespace-nowrap font-display text-[26px] italic sm:text-[34px]">
+          {t}
+          <span className="h-2.5 w-2.5 rotate-45 bg-pen" />
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <section aria-label="What Sabaqnama does" className="border-y border-ink/10 bg-marker py-5 text-deep">
+      <div className="marquee">
+        {run}
+        {run}
+      </div>
+    </section>
+  );
+}
+
+function Statement() {
+  return (
+    <section className="surface-emerald relative overflow-hidden border-y border-white/10 py-20 sm:py-28">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(255,90,54,0.25),transparent_65%)]"
+      />
+      <div className="relative mx-auto max-w-6xl px-4">
+        <p className="mb-6 text-[14px] font-medium uppercase tracking-[0.18em] text-marker">The idea</p>
+        <h2 className="display-xl text-paper">
+          <span className="scroll-slide-l block">What came back,</span>
+          <span className="scroll-slide-r block text-outline [--stroke:#a7f3d0]">comes back.</span>
+        </h2>
+        <p className="mt-8 max-w-xl text-[18px] leading-relaxed text-white/75">
+          Examiners reuse topics. Sabaqnama counts them across every paper you add, so you spend your
+          nights on the chapters that carry the marks.
+        </p>
+        <dl className="mt-14 grid gap-10 sm:grid-cols-3">
+          {[
+            ["29", "boards in Pakistan"],
+            ["5", "levels, Matric to university"],
+            ["3", "ways to answer: English, Roman Urdu, اردو"],
+          ].map(([n, l]) => (
+            <Reveal key={l}>
+              <dt className="stat-num text-marker">{n}</dt>
+              <dd className="mt-3 max-w-[16rem] text-[16px] text-white/70">{l}</dd>
+            </Reveal>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
 
 const COVERAGE = ["Matric", "Intermediate", "O Level", "A Level", "University"];
 
@@ -146,7 +214,7 @@ export default async function Landing() {
             </p>
             <h1
               style={{ "--d": "80ms" }}
-              className="rise font-display text-[46px] leading-[1.02] tracking-[-0.01em] sm:text-[66px]"
+              className="rise font-display text-[52px] leading-[0.96] tracking-[-0.03em] sm:text-[78px] lg:text-[86px]"
             >
               Your past papers already know <em className="marked marked-sweep italic">what’s coming</em>.
             </h1>
@@ -183,7 +251,11 @@ export default async function Landing() {
           <PaperVisual />
         </section>
 
+        <Marquee />
+
         <HowFlow />
+
+        <Statement />
 
         <section className="border-y border-ink/10 bg-white/40 backdrop-blur-sm">
           <div className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
@@ -195,13 +267,21 @@ export default async function Landing() {
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {STEPS.map((s, i) => {
                 const Preview = PREVIEWS[i];
+                const Illo = ILLOS[i];
                 return (
                   <Reveal key={s.k} delay={i * 90} className="h-full">
                     <TiltTile className="glass h-full rounded-2xl p-5 sm:p-6">
                       <div className="font-mono text-[14px] font-medium text-pen-dark">{s.k}</div>
                       <h3 className="mt-3 font-display text-xl">{s.title}</h3>
                       <p className="mt-2 text-[15.5px] leading-relaxed text-ink-2">{s.body}</p>
-                      <Preview />
+                      <div className="swap mt-5 rounded-xl border border-ink/10 bg-marker-soft/60">
+                        <div className="swap-a p-3">
+                          <Illo className="mx-auto h-40 w-auto" />
+                        </div>
+                        <div className="swap-b flex items-center justify-center bg-card p-3 [&>*]:!mt-0 [&>*]:w-full">
+                          <Preview />
+                        </div>
+                      </div>
                     </TiltTile>
                   </Reveal>
                 );
@@ -320,10 +400,16 @@ export default async function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-ink/10">
+      <footer className="overflow-hidden border-t border-ink/10">
+        <div aria-hidden="true" className="footer-giant mx-auto max-w-6xl whitespace-nowrap px-4 pt-10">
+          Sabaqnama
+        </div>
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-[14px] text-ink-3 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} Sabaqnama · A semester project, University of Lahore</span>
           <span className="flex gap-4">
+            <Link href="/brand" className="hover:text-ink">
+              Brand
+            </Link>
             <Link href="/privacy" className="hover:text-ink">
               Privacy
             </Link>

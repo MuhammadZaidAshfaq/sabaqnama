@@ -452,7 +452,7 @@ export function Dashboard({ initialData }) {
     return (
       <>
         {header}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-24" />
           ))}
@@ -512,7 +512,7 @@ export function Dashboard({ initialData }) {
       <TopicPreview preview={preview} onClose={() => setPreview(null)} />
       <QuickActions course={active} courses={courses} />
       <h2 className="mb-3 font-display text-xl">Your numbers</h2>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="Courses"
           value={totals.courses}
@@ -536,7 +536,7 @@ export function Dashboard({ initialData }) {
       </div>
 
       <h2 className="mb-3 mt-9 font-display text-xl">Your courses</h2>
-      <div className="grid gap-x-4 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
+      <div className="stagger grid gap-x-4 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
         {courses.map((c) => (
           <CourseCard key={c.id} c={c} anchor={c.id === active.id} onTopic={setPreview} />
         ))}
@@ -669,7 +669,7 @@ function QuickActions({ course, courses }) {
       <h2 id="quick-title" className="mb-3 font-display text-xl">
         What do you want to do?
       </h2>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         {actions.map((a, i) => (
           <TiltTile
             key={a.title}

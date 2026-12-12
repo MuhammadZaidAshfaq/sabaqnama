@@ -185,7 +185,7 @@ export function AppShell({ user: initialUser, children }) {
       <RouteProgress />
       <CommandPalette open={searching} onClose={() => setSearching(false)} />
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/75 backdrop-blur-xl print:hidden">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 lg:gap-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-4 lg:gap-6">
           <Logo href="/dashboard" />
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
             {NAV.map((n) => (
@@ -202,7 +202,7 @@ export function AppShell({ user: initialUser, children }) {
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-3 sm:gap-4">
+          <div className="ml-auto flex items-center gap-2 sm:gap-4">
             <button
               type="button"
               onClick={() => setSearching(true)}

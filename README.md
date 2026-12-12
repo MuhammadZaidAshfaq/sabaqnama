@@ -34,6 +34,8 @@
 
 ---
 
+> **Brand guidelines:** the logo, colour, type, illustration, voice and motion rules live on the public page [`/brand`](https://sabaqnama.vercel.app/brand).
+
 ## The problem
 
 Before every quiz, mid and final, students collect past papers from class WhatsApp groups and flip through them by hand. They try to guess which topics repeat and how many marks each one usually carries. That takes hours per subject, and the guess still misses things. Practice is generic, so weak topics stay weak. (Interview evidence: [docs/02-proposal.md](docs/02-proposal.md).)

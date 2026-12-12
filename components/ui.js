@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { EmptyIllo } from "@/components/Illustrations";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 
@@ -143,7 +144,8 @@ export function Alert({ tone = "error", children, className }) {
 export function EmptyState({ icon, title, children, action }) {
   return (
     <div className="flex flex-col items-center rounded-xl border border-dashed border-line-2 bg-card/60 px-6 py-12 text-center">
-      {icon && <div className="mb-3 text-ink-3">{icon}</div>}
+      <EmptyIllo className="mb-2 w-40" />
+      {icon && <div className="sr-only">{icon}</div>}
       <h3 className="font-display text-xl">{title}</h3>
       {children && <div className="mt-1.5 max-w-md text-sm text-ink-2">{children}</div>}
       {action && <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div>}
@@ -324,7 +326,7 @@ export function PageHeader({ eyebrow, title, children, actions }) {
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-[14px] font-medium text-ink-3">{eyebrow}</div>}
-        <h1 className="font-display text-[28px] leading-tight tracking-[-0.015em] sm:text-[32px]">{title}</h1>
+        <h1 className="page-title font-display">{title}</h1>
         {children && <div className="mt-1.5 text-[16px] text-ink-2">{children}</div>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}

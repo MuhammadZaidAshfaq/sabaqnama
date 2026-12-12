@@ -524,3 +524,169 @@ body {
     from { transform: scaleY(0); }
   }
 }
+
+/* ───────── Design upgrade: editorial type, marquee, scroll motion, illustrations ─────────
+   Inspired by big-type sport sites and clean brand-guideline sites. Pure CSS, transform and
+   opacity only, and every animation is off under prefers-reduced-motion. */
+
+/* Oversized display type for hero lines and statement sections. */
+.display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(54px, 11vw, 148px);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+.display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7.2vw, 92px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+/* Outlined type: the word is drawn as a stroke, for a second voice next to solid words. */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--stroke, #0f2e23);
+}
+
+/* Marquee strip: two identical runs slide left forever, so the loop has no seam. */
+.marquee {
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-run {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2.5rem;
+  padding-right: 2.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-run {
+    animation: marquee 38s linear infinite;
+  }
+  .marquee:hover .marquee-run {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+/* Staggered entrance for the direct children of a page (dashboard bento, lists). */
+@media (prefers-reduced-motion: no-preference) {
+  .stagger > * {
+    animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .stagger > *:nth-child(2) { animation-delay: 70ms; }
+  .stagger > *:nth-child(3) { animation-delay: 140ms; }
+  .stagger > *:nth-child(4) { animation-delay: 210ms; }
+  .stagger > *:nth-child(5) { animation-delay: 280ms; }
+  .stagger > *:nth-child(n + 6) { animation-delay: 340ms; }
+}
+
+/* Scroll-driven motion: where the browser supports view timelines, big statement words slide
+   in sideways as they cross the screen. Other browsers simply show the text. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-slide-l,
+    .scroll-slide-r {
+      animation: slide-x linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+    .scroll-slide-l { --from: -9vw; }
+    .scroll-slide-r { --from: 9vw; }
+    @keyframes slide-x {
+      from { opacity: 0.15; transform: translateX(var(--from)); }
+      to { opacity: 1; transform: none; }
+    }
+    .scroll-grow {
+      animation: grow-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    @keyframes grow-in {
+      from { transform: scale(0.94); opacity: 0.4; }
+      to { transform: none; opacity: 1; }
+    }
+  }
+}
+
+/* Hover art swap: a card shows its calm art, and on hover the second, brighter art takes over
+   (the two stacked layers cross-fade; no layout change). */
+.swap {
+  position: relative;
+  overflow: hidden;
+}
+.swap > .swap-a,
+.swap > .swap-b {
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.swap > .swap-b {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.04);
+}
+@media (hover: hover) and (pointer: fine) {
+  .swap:hover > .swap-a,
+  .swap:focus-within > .swap-a {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  .swap:hover > .swap-b,
+  .swap:focus-within > .swap-b {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Count-up style big number with a marker underline. */
+.stat-num {
+  font-family: var(--font-display);
+  font-size: clamp(64px, 12vw, 150px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+/* Floating illustration parts (Dropbox-like flat shapes that gently bob). */
+@media (prefers-reduced-motion: no-preference) {
+  .float-a { animation: float-a 6s ease-in-out infinite; }
+  .float-b { animation: float-a 7.5s ease-in-out -2s infinite; }
+  .float-c { animation: float-a 9s ease-in-out -4s infinite; }
+  @keyframes float-a {
+    50% { transform: translateY(-8px) rotate(1.2deg); }
+  }
+}
+
+/* Brand page swatches and rule cards. */
+.swatch {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .swatch:hover { transform: translateY(-4px); }
+}
+
+/* Page titles inside the app get a bolder, larger voice. */
+.page-title {
+  font-size: clamp(32px, 5.2vw, 52px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+/* Footer: one huge wordmark line that sits behind the legal text. */
+.footer-giant {
+  font-family: var(--font-display);
+  font-size: clamp(64px, 17vw, 240px);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(15 46 35 / 0.22);
+  user-select: none;
+}
