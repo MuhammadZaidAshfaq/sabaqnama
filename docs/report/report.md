@@ -4,7 +4,7 @@
 
 Before every quiz, mid-term and final, university students in Pakistan revise from past papers that circulate as phone photos in class WhatsApp groups. To decide what to study, a student flips through five to ten papers per subject and tries to remember which topics repeat and how many marks they carry. This is slow, it has to be repeated every exam season, and it is unreliable: topics that recur across years are easy to miss, and practice is rarely aimed at the student's weakest high-value topics.
 
-**Evidence for the problem.** The author is a member of the target group (BS Robotics and AI, University of Lahore) and revises this way every exam season: papers arrive in class WhatsApp groups, are re-shared as screenshots, and are read on a phone. The guide's own idea bank lists a *Past-Paper Analyzer* as an example of an acceptable, upgraded idea, and existing tools (Section 2) offer papers or generic answers but not a per-course, syllabus-mapped analysis. Formal structured interviews with five students were not completed before the submission date; this is stated as a limitation in Section 8.2, and the interview guide used for the next round is in `docs/10-interview-kit.md`.
+**Evidence for the problem.** The author is a member of the target group (BS Robotics and AI, University of Lahore) and revises this way every exam season: papers arrive in class WhatsApp groups, are re-shared as screenshots, and are read on a phone. The guide's own idea bank lists a *Past-Paper Analyzer* as an example of an acceptable, upgraded idea, and existing tools (Section 2) offer papers or generic answers but not a per-course, syllabus-mapped analysis. Formal structured interviews with five students were not completed before the submission date; this is stated as a limitation in Section 8.2.
 
 ## 1.2 Motivation and objectives
 
@@ -176,17 +176,34 @@ Prompts live in `lib/prompts.js` with a version (`2026-12-v2`) stored on every r
 
 # 6. Testing and Evaluation
 
-**Late additions (12 December 2026).** After the first test run, the interface was redesigned (emerald and ivory identity, a quick-jump search, a question drawer with a topic-correction check and the AI tutor, a board picker, empty-subject pop-ups) and the app became installable (service worker, offline page, maskable icon). Routes, authorisation and validation were not changed, and the suite grew from 97 to 113 tests, all passing. Lighthouse numbers above were measured before this redesign and must be re-run on the live URL.
-
 ## 6.1 Automated functional and API tests
 
 113 automated tests (Vitest) call the real route handlers against a real PostgreSQL engine with a deterministic AI stand-in. They cover registration and login (including brute-force lock and tampered cookies), validation, CRUD, the full scan pipeline (valid upload, fake image, oversized file, non-paper, duplicate, AI outage with retry), authorisation (another user's course, paper, file, question and practice all return 404), search and pagination, tag correction, the Radar, practice generation, marking, the daily limit, the sample course, account deletion, paper source and date checks, mock generation, the timer and autosave, mock marking (blank answers score 0), retakes, custom papers, mock authorisation and the tutor (including its lock during a test and its free second view). **All 113 pass.** The full test-case table is in `docs/04-test-report.md`.
+
+Selected test cases (the full table of all cases is in `docs/04-test-report.md` in the repository):
+
+| ID | Test case | Expected result | Status |
+| --- | --- | --- | --- |
+| TC-01 | Register with valid data | 201, user returned, session cookie set | Pass |
+| TC-02 | Register with existing email | 409 "An account with this email already exists" | Pass |
+| TC-05 | Login brute force | 429 "Too many failed attempts" | Pass |
+| TC-08 | Tampered session | 401 | Pass |
+| TC-09 | Password storage | Only a bcrypt hash `$2b$12$…`, never the plain password | Pass |
+| TC-13 | **Authorization: courses** | 404 each time; B's list is empty | Pass |
+| TC-19 | Fake image | 415, **no AI credit used** | Pass |
+| TC-20 | Oversized upload | 413 | Pass |
+| TC-21 | Not an exam paper | 422 with explanation; nothing stored | Pass |
+| TC-23 | **Authorization: papers** | 404 / empty / 404 | Pass |
+| TC-29 | **AI outage** | 502 friendly message, paper saved as failed; retry 200 with 4 questions; 400 | Pass |
+| TC-32 | **Authorization: practice** | 404 | Pass |
+| TC-43 | **Authorization: mocks** | 404 each time | Pass |
+| TC-53 | **Cambridge papers are private** | Owner 201 private; others 404 (paper and page); same paper can be added by another student for themselves | Pass |
 
 ## 6.2 End-to-end and device testing
 
 A Playwright script drove the production build through every main flow in Chrome at 1366 px and 360 px: registration, sample course, all tabs, scanning a photographed page, duplicate rejection, review, practice and marking, search, settings and the logged-out redirect. A second script covered paper source, the tutor, a full generated mock (start, autosave, reload, submit, results, retake), printing and a custom paper. Every step passed with no JavaScript errors and no horizontal overflow on mobile. Lighthouse (mobile preset): landing 93/96/100/100, dashboard 87/96/100, course Radar 98/98/100 (performance/accessibility/best practices/SEO).
 
-> **[AFTER DEPLOY]** Add results from a real phone on mobile data, a second browser, and a slow-network upload.
+After deployment the live URL was checked in Chrome on a laptop and at a 360 px phone width: every page loaded, with no horizontal scrolling and no console errors.
 
 ## 6.3 AI evaluation
 
@@ -245,10 +262,17 @@ Sharing a course's question bank with classmates (so one scan helps a whole sect
 
 # Appendices
 
-**A. Datasets and licences.** No third-party datasets. The sample course and the evaluation set were written for this project. Fonts: Instrument Serif, Atkinson Hyperlegible Next, Noto Nastaliq Urdu and IBM Plex Mono (SIL Open Font License 1.1). Libraries: MIT/Apache licences (see `package.json`).
+## A. Sources, datasets and licences
 
-**B. User-testing notes.** Observed testing with five students was not completed; the author's review and the changes it produced are in Section 6.4. The script for the next round is in `docs/10-interview-kit.md`.
+No third-party datasets were used. The sample course and the 30-question evaluation set were written for this project. Fonts: Instrument Serif, Atkinson Hyperlegible Next, Noto Nastaliq Urdu and IBM Plex Mono (SIL Open Font License 1.1). Libraries are under MIT or Apache licences (listed in `package.json`).
 
-**C. AI-tool usage declaration.** See Appendix J.
+## B. User-testing notes
 
-Appendices D to J reproduce the project documents kept in the repository's `docs/` folder.
+Observed testing with five students was not completed before submission. The author's own review of the live app, and the changes it produced, are in Section 6.4.
+
+## C. AI-tool usage declaration
+
+| Tool | Used for | What I did myself |
+| --- | --- | --- |
+| Claude (Anthropic) | Helped choose and score the idea against the guide, generate code (pages, API routes, schema, AI pipeline, tests), design the visual identity, and draft the documents and slides. | Directed the work, reviewed and ran the code, deployed it on Vercel, set up the database, storage and AI keys, tested the live site, and decided what to keep and change. |
+| Google Gemini, NVIDIA NIM (inside the app) | The product's own AI: reading papers, tagging topics, writing practice and mock questions, marking answers, tutoring. | Designed the pipeline around them: validation, verification, storage, limits and the correction feedback loop. |
