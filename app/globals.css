@@ -255,6 +255,7 @@ body {
     transform: scaleX(0);
   }
   .is-visible .bar-in {
+    transform: none; /* the keyframe only names its start; this is where it ends */
     animation: bar-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
   }
 }
