@@ -275,12 +275,28 @@ export function ConfirmButton({
 }
 
 export function Tabs({ tabs, value, onChange }) {
+  const barRef = useRef(null);
+  const buttons = useRef({});
+
+  // One underline slides to whichever tab is selected. It is moved by writing straight to the
+  // element's style, so a tab change costs no React re-render.
+  useEffect(() => {
+    const bar = barRef.current;
+    const btn = buttons.current[value];
+    if (!bar || !btn) return;
+    bar.style.width = `${btn.offsetWidth - 16}px`;
+    bar.style.transform = `translateX(${btn.offsetLeft + 8}px)`;
+  }, [value, tabs]);
+
   return (
     <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
-      <div className="flex min-w-max gap-1 border-b border-line">
+      <div className="relative flex min-w-max gap-1 border-b border-ink/10">
         {tabs.map((t) => (
           <button
             key={t.value}
+            ref={(el) => {
+              buttons.current[t.value] = el;
+            }}
             role="tab"
             aria-selected={value === t.value}
             onClick={() => onChange(t.value)}
@@ -291,11 +307,13 @@ export function Tabs({ tabs, value, onChange }) {
           >
             {t.label}
             {t.count != null && <span className="ml-1.5 font-mono text-[12px] text-ink-3">{t.count}</span>}
-            {value === t.value && (
-              <span className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-pen" />
-            )}
           </button>
         ))}
+        <span
+          ref={barRef}
+          aria-hidden="true"
+          className="absolute -bottom-px left-0 h-[2px] rounded-full bg-pen transition-[transform,width] duration-300 ease-out motion-reduce:transition-none"
+        />
       </div>
     </div>
   );

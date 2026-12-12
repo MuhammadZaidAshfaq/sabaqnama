@@ -1,5 +1,6 @@
 "use client";
 
+import { TiltTile } from "@/components/TiltTile";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useApi, api, compressImage, plural } from "@/lib/client";
@@ -195,10 +196,12 @@ function BoardDirectory({ level, onPick }) {
             </h2>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((b) => (
-                <button
+                <TiltTile
+                  as="button"
+                  max={3}
                   key={b.id}
                   onClick={() => onPick(b.id)}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-4 py-3 text-left shadow-card transition-colors hover:border-ink-3"
+                  className="glass group flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-left"
                 >
                   <span className="min-w-0">
                     <span className="block font-medium">{b.short}</span>
@@ -207,7 +210,7 @@ function BoardDirectory({ level, onPick }) {
                     </span>
                   </span>
                   <ArrowRightIcon className="h-4 w-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" />
-                </button>
+                </TiltTile>
               ))}
             </div>
           </section>
@@ -276,10 +279,12 @@ function SubjectList({ title, subjects, onPick, note }) {
       <h2 className="mb-2 text-[14px] font-semibold uppercase tracking-[0.08em] text-ink-3">{title}</h2>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {subjects.map((x) => (
-          <button
+          <TiltTile
+            as="button"
+            max={3}
             key={x.id}
             onClick={() => onPick(x.id)}
-            className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-4 py-3 text-left shadow-card transition-colors hover:border-ink-3"
+            className="glass group flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-left"
           >
             <span className="min-w-0">
               <span className="block font-medium">
@@ -297,7 +302,7 @@ function SubjectList({ title, subjects, onPick, note }) {
             ) : (
               <ArrowRightIcon className="h-4 w-4 shrink-0 text-ink-3" />
             )}
-          </button>
+          </TiltTile>
         ))}
       </div>
       {note && <p className="mt-2 text-[13.5px] text-ink-3">{note}</p>}

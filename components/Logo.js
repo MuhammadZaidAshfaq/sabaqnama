@@ -138,13 +138,13 @@ export function EchoWordmark({ id = "echo", className = "w-full h-auto", inverte
   );
 }
 
-export function Logo({ href = "/", size = "md" }) {
+export function Logo({ href = "/", size = "md", inverted = false }) {
   const mark = size === "lg" ? "h-10 w-10" : "h-9 w-9";
   const word = size === "lg" ? "h-[32px] w-auto" : "h-[27px] w-auto";
   return (
     <Link href={href} className="group inline-flex items-center gap-2" aria-label="Sabaqnama home">
-      <LogoMark className={mark} />
-      <Wordmark className={word} />
+      <LogoMark className={mark} inverted={inverted} />
+      <Wordmark className={word} color={inverted ? PAPER : DEEP} />
     </Link>
   );
 }

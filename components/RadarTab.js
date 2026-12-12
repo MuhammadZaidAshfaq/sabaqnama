@@ -118,9 +118,9 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
                       <span className="truncate font-medium">{t.name}</span>
                       <span className="font-mono text-[13px] text-ink-3">{t.priority}</span>
                     </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-2">
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/10">
                       <div
-                        className={`h-full rounded-full ${t.heat === "hot" ? "bg-pen" : "bg-warm"}`}
+                        className={`bar-grow h-full rounded-full ${t.heat === "hot" ? "bg-pen" : "bg-warm"}`}
                         style={{ width: `${t.priority}%` }}
                       />
                     </div>

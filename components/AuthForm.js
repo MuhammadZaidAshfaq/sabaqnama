@@ -34,7 +34,7 @@ export function AuthForm({ mode }) {
   }
 
   return (
-    <div>
+    <div className="glass rounded-2xl p-6 sm:p-8">
       <h1 className="font-display text-[30px] tracking-[-0.015em]">
         {isRegister ? "Create your account" : "Welcome back"}
       </h1>

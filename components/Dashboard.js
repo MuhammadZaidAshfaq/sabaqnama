@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useApi, api, countdownText, examLabel, plural } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
 import { Button, Card, Badge, EmptyState, ErrorBlock, Skeleton, PageHeader, Alert } from "@/components/ui";
@@ -23,14 +23,41 @@ import {
   TargetIcon,
 } from "@/components/icons";
 import { CourseFormModal } from "@/components/CourseFormModal";
+import { TiltTile } from "@/components/TiltTile";
+
+/** Counts up from 0 on first paint. It writes straight to the DOM node (no state, no re-render),
+ *  and reduced-motion readers just see the final number. */
+function CountUp({ value }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const start = performance.now();
+    let frame;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / 700);
+      el.textContent = String(Math.round(value * (1 - (1 - t) ** 3))); // ease-out
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    el.textContent = "0";
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <span ref={ref}>{value}</span>;
+}
 
 function Stat({ label, value, sub }) {
   return (
-    <Card className="p-4">
-      <div className="text-[13.5px] font-medium text-ink-3">{label}</div>
-      <div className="mt-1 font-display text-[30px] leading-none">{value}</div>
-      {sub && <div className="mt-1.5 text-[13px] text-ink-3">{sub}</div>}
-    </Card>
+    <TiltTile max={4} className="glass flex h-full min-h-[104px] flex-col rounded-xl p-4">
+      <div className="flex items-center gap-2 text-[13.5px] font-medium text-ink-3">
+        <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+        {label}
+      </div>
+      <div className="mt-1 font-display text-[30px] leading-none">
+        <CountUp value={value} />
+      </div>
+      {sub && <div className="mt-auto pt-1.5 text-[13px] text-ink-3">{sub}</div>}
+    </TiltTile>
   );
 }
 
@@ -62,15 +89,36 @@ export function SampleButton({ variant = "secondary" }) {
   );
 }
 
+/** The sample course is stored as "… (Sample)"; the badge already says so, so don't repeat it. */
+const cleanTitle = (t) => t.replace(/\s*\(sample\)\s*$/i, "");
+
 function CourseCard({ c }) {
   const countdown = countdownText(c.daysLeft);
+  const hasPapers = c.paperCount > 0;
+  // A course with no papers has one obvious next step, so the whole card goes straight there.
+  const href = hasPapers ? `/courses/${c.id}` : `/courses/${c.id}?tab=papers`;
   return (
-    <Link href={`/courses/${c.id}`} className="group block min-w-0">
-      <Card className="flex h-full flex-col p-5 transition-shadow group-hover:shadow-lift">
+    <div className="group relative flex min-w-0 pb-3">
+      {hasPapers && (
+        <>
+          {/* Two back sheets peek out from behind the card and fan apart on hover. */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-3 top-0 rounded-xl border border-ink/10 bg-card/70 transition-transform duration-300 ease-out [transform:translateY(6px)_scale(0.965)] group-hover:[transform:translate(-7px,5px)_rotate(-2deg)] motion-reduce:transition-none motion-reduce:group-hover:[transform:translateY(6px)_scale(0.965)]"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-3 top-0 rounded-xl border border-ink/10 bg-card/50 transition-transform duration-300 ease-out [transform:translateY(11px)_scale(0.93)] group-hover:[transform:translate(7px,9px)_rotate(2deg)] motion-reduce:transition-none motion-reduce:group-hover:[transform:translateY(11px)_scale(0.93)]"
+          />
+        </>
+      )}
+      <TiltTile as={Link} href={href} max={3} className="glass relative flex w-full flex-col rounded-xl p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="font-mono text-[13px] font-medium text-ink-3">{c.code}</div>
-            <div className="mt-0.5 truncate font-display text-[22px] leading-tight">{c.title}</div>
+            <div className="mt-0.5 line-clamp-2 font-display text-[22px] leading-tight">
+              {cleanTitle(c.title)}
+            </div>
           </div>
           {c.isSample && <Badge tone="outline">Sample</Badge>}
         </div>
@@ -91,7 +139,7 @@ function CourseCard({ c }) {
                 <li key={t.name} className="flex items-center gap-2 text-sm">
                   <span className="w-4 font-mono text-[13px] text-ink-3">{i + 1}</span>
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${t.heat === "hot" ? "bg-pen" : t.heat === "warm" ? "bg-warm" : "bg-line-2"}`}
+                    className={`h-1.5 w-1.5 rounded-full ${t.heat === "hot" ? "bg-pen motion-safe:animate-pulse" : t.heat === "warm" ? "bg-warm" : "bg-line-2"}`}
                   />
                   <span className="truncate">{t.name}</span>
                 </li>
@@ -105,12 +153,36 @@ function CourseCard({ c }) {
             </p>
           )}
         </div>
-        <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-ink group-hover:text-pen-dark">
-          Open course <ArrowRightIcon className="h-4 w-4" />
+        <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand group-hover:text-pen-dark">
+          {hasPapers ? "Open course" : "Scan first paper"} <ArrowRightIcon className="h-4 w-4" />
         </div>
-      </Card>
-    </Link>
+      </TiltTile>
+    </div>
   );
+}
+
+/** Dashed last tile: always one obvious way to add a course, and no empty grid cell. */
+function AddCourseTile({ onClick }) {
+  return (
+    <div className="flex pb-3">
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex min-h-[200px] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/20 bg-white/40 text-ink-2 backdrop-blur-sm transition-colors hover:border-brand hover:bg-white/70 hover:text-brand"
+      >
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-marker-soft text-brand">
+          <PlusIcon className="h-5 w-5" />
+        </span>
+        <span className="font-medium">Add another course</span>
+      </button>
+    </div>
+  );
+}
+
+/** The course the quick actions point at: the one with the most papers (so "Take a mock exam"
+ *  never lands on an empty course while another one has data). Ties keep the list's order. */
+function pickActiveCourse(courses) {
+  return courses.reduce((best, c) => (c.paperCount > best.paperCount ? c : best), courses[0]);
 }
 
 export function Dashboard({ initialData }) {
@@ -133,7 +205,7 @@ export function Dashboard({ initialData }) {
         <>
           <Link
             href="/library"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-2 bg-card px-4 text-sm font-medium hover:bg-paper-2"
+            className="glass inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors hover:bg-white"
           >
             Past papers
           </Link>
@@ -211,7 +283,7 @@ export function Dashboard({ initialData }) {
     <>
       {header}
       {modal}
-      <QuickActions course={courses.find((c) => !c.isSample) ?? courses[0]} />
+      <QuickActions course={pickActiveCourse(courses)} />
       <h2 className="mb-3 font-display text-xl">Your numbers</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Courses" value={totals.courses} />
@@ -225,10 +297,11 @@ export function Dashboard({ initialData }) {
       </div>
 
       <h2 className="mb-3 mt-9 font-display text-xl">Your courses</h2>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-x-4 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
         {courses.map((c) => (
           <CourseCard key={c.id} c={c} />
         ))}
+        <AddCourseTile onClick={() => setCreating(true)} />
       </div>
 
       <div className="mt-9 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
@@ -248,7 +321,7 @@ export function Dashboard({ initialData }) {
             </p>
           )}
         </Card>
-        <Card className="p-5">
+        <Card className="flex flex-col p-5">
           <h2 className="font-display text-[22px] leading-tight">How accurate is the AI?</h2>
           {accuracy.reviewed > 0 ? (
             <>
@@ -270,9 +343,47 @@ export function Dashboard({ initialData }) {
               own reviews, never assumed.
             </p>
           )}
+          <AccuracyMeter accuracy={accuracy} total={totals.questions} />
         </Card>
       </div>
     </>
+  );
+}
+
+/** Verification gauge: how many questions you have checked, with one tap to check more.
+ *  This is the human-in-the-loop part: your reviews are the only source of the percentage. */
+function AccuracyMeter({ accuracy, total }) {
+  const rate = accuracy.reviewed > 0 ? Math.round(accuracy.rate * 100) : null;
+  return (
+    <div className="mt-auto pt-5">
+      <div className="flex items-baseline justify-between font-mono text-[13px] text-ink-2">
+        <span>{rate == null ? "—% accurate" : `${rate}% accurate`}</span>
+        <span>
+          {accuracy.reviewed} of {total} verified
+        </span>
+      </div>
+      <div
+        className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink/10"
+        role="meter"
+        aria-label="Share of AI topic tags you kept"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={rate ?? 0}
+      >
+        <div
+          className="bar-grow h-full rounded-full bg-gradient-to-r from-brand to-marker"
+          style={{ width: `${rate ?? 0}%` }}
+        />
+      </div>
+      {total > accuracy.reviewed && (
+        <Link
+          href="/questions"
+          className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-pen-dark"
+        >
+          Verify a topic <ArrowRightIcon className="h-4 w-4" />
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -290,18 +401,21 @@ function QuickActions({ course }) {
       href: to("papers"),
       icon: CameraIcon,
       title: "Scan a paper",
+      forCourse: true,
       body: "Take photos; every question is saved.",
     },
     {
       href: to("mocks"),
       icon: ClockIcon,
       title: "Take a mock exam",
+      forCourse: true,
       body: "A timed paper like the real one.",
     },
     {
       href: to("radar"),
       icon: TargetIcon,
       title: "Study what matters",
+      forCourse: true,
       body: "See which topics keep coming back.",
     },
   ];
@@ -312,17 +426,22 @@ function QuickActions({ course }) {
       </h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {actions.map((a) => (
-          <Link
+          <TiltTile
+            as={Link}
             key={a.title}
             href={a.href}
-            className="group flex flex-col gap-2 rounded-xl border border-line bg-card p-4 shadow-card transition-colors hover:border-ink-3"
+            max={4}
+            className="glass group flex h-full flex-col gap-2 rounded-xl p-4"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-marker-soft text-ink">
               <a.icon className="h-5 w-5" />
             </span>
             <span className="font-semibold leading-snug">{a.title}</span>
             <span className="text-[14px] leading-snug text-ink-2">{a.body}</span>
-          </Link>
+            {a.forCourse && course && (
+              <span className="mt-auto pt-1 font-mono text-[12px] text-ink-3">in {course.code}</span>
+            )}
+          </TiltTile>
         ))}
       </div>
     </section>

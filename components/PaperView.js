@@ -198,7 +198,7 @@ function PaperDetailsForm({ paper, onSaved, onCancel }) {
   const set = (k) => (e) => setV((x) => ({ ...x, [k]: e.target.value }));
   return (
     <form
-      className="space-y-3 rounded-xl border border-line bg-card p-4"
+      className="glass space-y-3 rounded-xl p-4"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
