@@ -32,10 +32,10 @@ const answer = (text) =>
       warnings: [],
     }),
   });
-const failing = () =>
+const failing = (message = "503 service unavailable") =>
   new MockLanguageModelV4({
     doGenerate: async () => {
-      throw new Error("429 quota exceeded");
+      throw new Error(message);
     },
   });
 const TOPICS = JSON.stringify({ topics: [{ name: "Search algorithms", description: "BFS, DFS, A*" }] });
@@ -84,6 +84,16 @@ describe("AI providers: Gemini + NVIDIA", () => {
     const err = await extractTopics("Week 1: search algorithms and heuristics").catch((e) => e);
     expect(err).toBeInstanceOf(AiError);
     expect(err.message).toMatch(/did not respond properly/);
+  });
+
+  it("says plainly when the free daily limit is used up", async () => {
+    process.env.AI_PROVIDER = "auto";
+    process.env.NVIDIA_API_KEY = "nvapi-test";
+    vi.spyOn(PROVIDERS.nvidia, "model").mockReturnValue(failing("429 quota exceeded"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const err = await extractTopics("Week 1: search algorithms and heuristics").catch((e) => e);
+    expect(err).toBeInstanceOf(AiError);
+    expect(err.message).toMatch(/daily limit/);
   });
 });
 
