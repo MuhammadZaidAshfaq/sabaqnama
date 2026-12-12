@@ -206,14 +206,11 @@ export function AppShell({ user: initialUser, children }) {
             <button
               type="button"
               onClick={() => setSearching(true)}
-              aria-label="Search (Ctrl+K)"
+              aria-label="Search"
               className="press inline-flex h-9 items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 text-sm text-ink-3 backdrop-blur-md transition-colors hover:bg-white"
             >
               <SearchIcon className="h-4 w-4" />
               <span className="hidden xl:inline">Search</span>
-              <kbd className="hidden rounded border border-line-2 px-1 font-mono text-[11px] xl:inline">
-                Ctrl K
-              </kbd>
             </button>
             <Credits credits={credits} />
             <span className="hidden whitespace-nowrap text-sm text-ink-2 xl:inline">{user?.name}</span>
