@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Hero3D } from "@/components/three/Hero3D";
 import { Tick, Cross } from "@/components/Glyphs";
 import { ScrollProgress, ScrollWords, ScrollBand, ScrollStory } from "@/components/ScrollFX";
 import { getSessionUser } from "@/lib/auth";
@@ -261,47 +262,50 @@ export default async function Landing() {
               </p>
             </div>
 
-            <div aria-hidden="true" className="relative mx-auto h-[430px] w-full max-w-[420px] sm:h-[500px]">
-              <div className="float-a absolute left-0 top-2 w-[13.5rem] -rotate-[9deg] rounded-2xl bg-paper p-4 text-ink shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] sm:w-60">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
-                  Paper 2024 · Q3
-                </div>
-                <div className="mt-3 space-y-2">
-                  <span className="block h-2 w-full rounded bg-ink/15" />
-                  <span className="block h-2 w-4/5 rounded bg-ink/15" />
-                  <span className="block h-2 w-3/5 rounded bg-ink/15" />
-                </div>
-                <div className="mt-4 inline-flex rounded-md bg-marker px-2 py-1 font-mono text-[11px] text-deep">
-                  Topic found: A* search
-                </div>
-              </div>
+            <div aria-hidden="true" className="mx-auto w-full max-w-[420px]">
+              <Hero3D className="h-[430px] w-full sm:h-[500px]">
+                <div className="relative h-full w-full">
+                  <div className="float-a absolute left-0 top-2 w-[13.5rem] -rotate-[9deg] rounded-2xl bg-paper p-4 text-ink shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] sm:w-60">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
+                      Paper 2024 · Q3
+                    </div>
+                    <div className="mt-3 space-y-2">
+                      <span className="block h-2 w-full rounded bg-ink/15" />
+                      <span className="block h-2 w-4/5 rounded bg-ink/15" />
+                      <span className="block h-2 w-3/5 rounded bg-ink/15" />
+                    </div>
+                    <div className="mt-4 inline-flex rounded-md bg-marker px-2 py-1 font-mono text-[11px] text-deep">
+                      Topic found: A* search
+                    </div>
+                  </div>
 
-              <div className="float-b absolute right-0 top-28 w-[14rem] rotate-[6deg] rounded-2xl bg-marker p-5 text-deep shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] sm:w-64">
-                <div className="font-mono text-[11px] uppercase tracking-wider">Exam Radar</div>
-                <div className="mt-1 font-display text-[88px] leading-none tracking-[-0.04em]">5/5</div>
-                <div className="text-[14px] font-medium">papers asked about it</div>
-              </div>
+                  <div className="float-b absolute right-0 top-28 w-[14rem] rotate-[6deg] rounded-2xl bg-marker p-5 text-deep shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] sm:w-64">
+                    <div className="font-mono text-[11px] uppercase tracking-wider">Exam Radar</div>
+                    <div className="mt-1 font-display text-[88px] leading-none tracking-[-0.04em]">5/5</div>
+                    <div className="text-[14px] font-medium">papers asked about it</div>
+                  </div>
 
-              <div className="float-c absolute bottom-0 left-6 w-[15rem] -rotate-[3deg] rounded-2xl bg-pen p-5 text-deep shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] sm:w-64">
-                <div className="font-mono text-[11px] uppercase tracking-wider">Study next</div>
-                <ul className="mt-2 space-y-1.5 text-[15px] font-semibold">
-                  <li>1. A* search</li>
-                  <li>2. Alpha-beta pruning</li>
-                  <li>3. Constraint satisfaction</li>
-                </ul>
-              </div>
+                  <div className="float-c absolute bottom-0 left-6 w-[15rem] -rotate-[3deg] rounded-2xl bg-pen p-5 text-deep shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] sm:w-64">
+                    <div className="font-mono text-[11px] uppercase tracking-wider">Study next</div>
+                    <ul className="mt-2 space-y-1.5 text-[15px] font-semibold">
+                      <li>1. A* search</li>
+                      <li>2. Alpha-beta pruning</li>
+                      <li>3. Constraint satisfaction</li>
+                    </ul>
+                  </div>
 
-              <div className="absolute -right-1 bottom-10 flex h-24 w-24 rotate-12 items-center justify-center rounded-full bg-paper text-center font-display text-[17px] leading-tight text-deep sm:h-28 sm:w-28 sm:text-[19px]">
-                29
-                <br />
-                boards
-              </div>
+                  <div className="absolute -right-1 bottom-10 flex h-24 w-24 rotate-12 items-center justify-center rounded-full bg-paper text-center font-display text-[17px] leading-tight text-deep sm:h-28 sm:w-28 sm:text-[19px]">
+                    29
+                    <br />
+                    boards
+                  </div>
+                </div>
+              </Hero3D>
             </div>
           </div>
         </section>
 
         <Marquee />
-
 
         <Statement />
 

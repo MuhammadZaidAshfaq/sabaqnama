@@ -153,3 +153,7 @@ After deploying, register `demo@sabaqnama.app` with password `Sabaqnama-demo-202
 Next.js, React, Tailwind CSS, Drizzle ORM, PGlite (ElectricSQL), postgres.js, Zod, Vercel AI SDK, jose, bcryptjs, Recharts, Vitest, Fontsource (Instrument Serif, Instrument Sans, IBM Plex Mono). Sample-course questions are hand-written for the demo. AI model: Google Gemini.
 
 **Author:** Zaid Ashfaq (SAP ID 70177826), BS Robotics & Artificial Intelligence, University of Lahore.
+
+### 3D elements
+
+Lightweight three.js scenes (`components/three/`): a floating book hero on the landing page (`Hero3D`), a spinning medal with confetti and a WhatsApp share button on the dashboard once you have a 3-day study streak (`StreakReward3D`), and an interactive 3D topic constellation on the Exam Radar tab (`ExamRadar3D`). Each loads only when needed (`next/dynamic`, `ssr: false`), caps the pixel ratio at 1.5, uses the low-power GPU hint, and falls back to flat content when WebGL is missing or the connection is a data-saver one. To use a custom model, put a `.glb` in `public/models/` and pass `modelUrl="/models/your.glb"`.

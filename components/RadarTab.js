@@ -5,6 +5,7 @@ import { useApi, api, plural, formatDate } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
 import { Card, Badge, Button, EmptyState, ErrorBlock, LoadingBlock, Alert } from "@/components/ui";
 import { RadarIcon, RefreshIcon } from "@/components/icons";
+import { ExamRadar3D } from "@/components/three/ExamRadar3D";
 
 const heatTone = { hot: "hot", warm: "warm", cold: "cold", unseen: "outline" };
 const heatText = { hot: "Hot", warm: "Warm", cold: "Rare", unseen: "Never asked" };
@@ -29,6 +30,8 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
   const { data, error, loading, reload } = useApi(`/api/courses/${courseId}/radar`);
   const [retagging, setRetagging] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [view3d, setView3d] = useState(false);
+  const [picked, setPicked] = useState(null);
 
   if (loading && !data) return <LoadingBlock label="Reading your papers…" />;
   if (error) return <ErrorBlock error={error} onRetry={reload} />;
@@ -97,6 +100,50 @@ export function RadarTab({ courseId, onPractise, onGoTo }) {
         )}
       </div>
       {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
+
+      <Card className="p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h3 className="font-display text-[22px] leading-tight">Topic constellation</h3>
+            <p className="mt-0.5 text-[14px] text-ink-3">
+              Bigger, warmer dots are asked more often. Drag to turn it, tap a dot for details.
+            </p>
+          </div>
+          <Button size="sm" variant="secondary" onClick={() => setView3d((v) => !v)}>
+            {view3d ? "Hide 3D view" : "Show 3D view"}
+          </Button>
+        </div>
+        {view3d && (
+          <div className="mt-4">
+            <ExamRadar3D
+              topics={radar.topics}
+              paperCount={summary.paperCount}
+              selectedId={picked}
+              onSelectTopic={setPicked}
+            />
+            {picked &&
+              (() => {
+                const t = radar.topics.find((x) => x.topicId === picked);
+                if (!t) return null;
+                const asked = t.marksByPaper.filter(Boolean).length;
+                return (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ink/5 px-4 py-3">
+                    <div>
+                      <div className="font-medium">{t.name}</div>
+                      <div className="text-[14px] text-ink-2">
+                        {asked}/{summary.paperCount} papers · ~{t.avgMarks} marks ·{" "}
+                        {Math.round(t.likelihood * 100)}% chance
+                      </div>
+                    </div>
+                    <Button size="sm" onClick={() => onPractise(t.topicId)}>
+                      Practise this
+                    </Button>
+                  </div>
+                );
+              })()}
+          </div>
+        )}
+      </Card>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_1.35fr]">
         <Card className="p-5">

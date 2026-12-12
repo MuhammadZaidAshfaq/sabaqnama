@@ -17,6 +17,7 @@ import {
   Alert,
 } from "@/components/ui";
 import { spineColor } from "@/lib/spine";
+import { StreakReward3D } from "@/components/three/StreakReward3D";
 import { PaperFanArt, RadarBarsArt, Ring, ScanArt, TimerArt } from "@/components/TileArt";
 import dynamic from "next/dynamic";
 
@@ -312,6 +313,15 @@ function AddCourseTile({ onClick }) {
 
 /** Greeting-bar extras: a ring counting down to the nearest exam, and the last 7 days of study. */
 function MomentumStrip({ nextExam, days }) {
+  const [reward, setReward] = useState(false);
+  // Consecutive studied days ending today (or yesterday, if today has not started yet).
+  const streak = (() => {
+    let end = days.length - 1;
+    if (!days[end]?.active) end -= 1;
+    let n = 0;
+    for (let i = end; i >= 0 && days[i].active; i--) n++;
+    return n;
+  })();
   const R = 14;
   const C = 2 * Math.PI * R;
   // The ring empties as the exam gets closer; 60 days or more shows a full ring.
@@ -358,6 +368,15 @@ function MomentumStrip({ nextExam, days }) {
         ))}
         <span className="ml-1 text-[13px] text-ink-3">last 7 days</span>
       </div>
+      {streak >= 3 && (
+        <button
+          onClick={() => setReward(true)}
+          className="inline-flex items-center gap-2 rounded-full bg-pen px-4 py-1.5 text-[13.5px] font-semibold text-deep transition-transform hover:-translate-y-0.5"
+        >
+          {streak}-day streak · see your medal
+        </button>
+      )}
+      <StreakReward3D open={reward} onClose={() => setReward(false)} streak={streak} />
     </div>
   );
 }
