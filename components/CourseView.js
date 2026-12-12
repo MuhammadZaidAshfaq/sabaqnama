@@ -9,12 +9,11 @@ import { ArrowLeftIcon } from "@/components/icons";
 import { CourseFormModal } from "@/components/CourseFormModal";
 import { RadarTab } from "@/components/RadarTab";
 import { PapersTab } from "@/components/PapersTab";
-import { QuestionBank } from "@/components/QuestionBank";
 import { PracticeTab } from "@/components/PracticeTab";
 import { SyllabusTab } from "@/components/SyllabusTab";
 import { MocksTab } from "@/components/MocksTab";
 
-const TABS = ["radar", "papers", "questions", "practice", "mocks", "syllabus"];
+const TABS = ["radar", "papers", "practice", "mocks", "syllabus"];
 
 export function CourseView({ id, initialTab, initialTopic }) {
   const router = useRouter();
@@ -88,7 +87,6 @@ export function CourseView({ id, initialTab, initialTopic }) {
         tabs={[
           { value: "radar", label: "Exam Radar" },
           { value: "papers", label: "Papers" },
-          { value: "questions", label: "Questions" },
           { value: "practice", label: "Practice" },
           { value: "mocks", label: "Mock exams" },
           { value: "syllabus", label: "Syllabus", count: topics.length },
@@ -109,7 +107,6 @@ export function CourseView({ id, initialTab, initialTopic }) {
         {current === "papers" && (
           <PapersTab course={course} topics={topics} onGoTo={setTab} onChanged={changed} />
         )}
-        {current === "questions" && <QuestionBank courseId={id} topics={topics} />}
         {current === "practice" && (
           <PracticeTab course={course} topics={topics} initialTopic={practiceTopic} onGoTo={setTab} />
         )}
