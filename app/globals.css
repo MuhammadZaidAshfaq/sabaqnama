@@ -389,3 +389,81 @@ body {
     max-width: none !important;
   }
 }
+
+/* ---- Surface personalities (Dashboard, Courses, Library, Notes) ---- */
+@layer components {
+  /* Mint-tinted frosted bento tile. */
+  .surface-mint {
+    background: rgb(235 247 240 / 0.8);
+    border: 1px solid rgb(13 92 70 / 0.14);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-card);
+  }
+  /* Warm ivory frosted tile. */
+  .surface-ivory {
+    background: rgb(251 248 241 / 0.85);
+    border: 1px solid rgb(15 46 35 / 0.1);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-card);
+  }
+  /* Dark-emerald anchor card: one per view. */
+  .surface-anchor {
+    background: linear-gradient(145deg, #0e3426, #144634);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    color: #f6f5f0;
+    box-shadow: var(--shadow-lift), 0 0 40px -12px rgb(110 231 183 / 0.35);
+  }
+}
+
+/* ---- Pop-ups: centered modal and right-side drawer, both on native <dialog> ----
+   <dialog> already gives us Escape-to-close and focus trapping, so the CSS only animates. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal-pop[open] {
+    animation: modal-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  dialog.modal-pop[open]::backdrop,
+  dialog.drawer[open]::backdrop {
+    animation: scrim-in 0.2s ease-out;
+  }
+  dialog.drawer[open] {
+    animation: drawer-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes modal-pop {
+    from { opacity: 0; transform: scale(0.96); filter: blur(3px); }
+  }
+  @keyframes drawer-in {
+    from { transform: translateX(100%); }
+  }
+  @keyframes scrim-in {
+    from { opacity: 0; }
+  }
+}
+
+/* ---- Toast ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 0.25s ease-out;
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+}
+
+/* ---- Micro-illustrations: they move only while their tile is hovered or focused ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .fan-a, .fan-b, .scan-bar, .timer-hand, .pulse-bar {
+    transition: transform 0.35s ease-out;
+  }
+  .group:hover .fan-a, .group:focus-visible .fan-a { transform: translate(-6px, 2px) rotate(-9deg); }
+  .group:hover .fan-b, .group:focus-visible .fan-b { transform: translate(6px, 2px) rotate(9deg); }
+  .group:hover .scan-bar, .group:focus-visible .scan-bar { animation: scan-bar 1.2s ease-in-out infinite; }
+  .group:hover .timer-hand, .group:focus-visible .timer-hand { transform: rotate(240deg); transition-duration: 1.2s; }
+  .group:hover .pulse-bar, .group:focus-visible .pulse-bar { animation: pulse-bar 0.9s ease-in-out infinite alternate; }
+  @keyframes scan-bar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(22px); }
+  }
+  @keyframes pulse-bar {
+    to { transform: scaleY(0.55); }
+  }
+}

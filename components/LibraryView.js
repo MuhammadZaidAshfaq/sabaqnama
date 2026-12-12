@@ -222,28 +222,35 @@ function BoardDirectory({ level, onPick }) {
 
 function BoardCard({ board, onChange }) {
   return (
-    <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="surface-anchor relative flex flex-col gap-3 overflow-hidden rounded-xl p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <div className="font-display text-[22px] leading-tight">{board.name}</div>
-        <div className="mt-0.5 text-[14px] text-ink-3">
+        <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 font-mono text-[12px] text-marker">
+          <span aria-hidden="true">✦</span> since {board.est}
+        </span>
+        <div className="font-display text-[24px] leading-tight">{board.name}</div>
+        <div className="mt-0.5 text-[14px] text-white/70">
           {REGIONS.find((r) => r.id === board.region)?.name} · {board.city} · since {board.est}
         </div>
-        {board.note && <p className="mt-1.5 text-[14px] text-ink-2">{board.note}</p>}
+        {board.note && <p className="mt-1.5 text-[14px] text-white/80">{board.note}</p>}
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         <a
           href={board.website}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-2 bg-card px-3 text-[14px] font-medium hover:bg-paper-2"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-[14px] font-medium text-white hover:bg-white/20"
         >
           Official website <ExternalIcon className="h-3.5 w-3.5" />
         </a>
-        <Button size="sm" variant="ghost" onClick={onChange}>
+        <button
+          type="button"
+          onClick={onChange}
+          className="inline-flex h-8 items-center rounded-lg px-3 text-[14px] font-medium text-marker hover:bg-white/10"
+        >
           Change board
-        </Button>
+        </button>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -272,6 +279,40 @@ function BoardSubjects({ s, onPick }) {
   );
 }
 
+// A small outline glyph and an accent colour per subject, so the tiles are not 6 identical boxes.
+const SUBJECT_ART = {
+  chemistry: { path: "M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8", color: "#0d5c46" },
+  physics: { path: "M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0M4 12c0-5 16-5 16 0s-16 5-16 0", color: "#4f5d95" },
+  mathematics: { path: "M5 7h14M9 7v12M15 7c0 6 1 9 4 10", color: "#c2603f" },
+  english: { path: "M20 4L8 16l-1 4 4-1L23 7M14 8l3 3", color: "#8a6d3b" },
+  urdu: { path: "M20 4L8 16l-1 4 4-1L23 7M14 8l3 3", color: "#6f8f72" },
+  islamiat: { path: "M20 14A8 8 0 019 3a8 8 0 1011 11z", color: "#2f7d8a" },
+};
+const DEFAULT_ART = { path: "M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM8 8h6", color: "#0d5c46" };
+
+function SubjectGlyph({ id }) {
+  const art = SUBJECT_ART[id] ?? DEFAULT_ART;
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute inset-y-0 left-0 grid w-11 place-items-center transition-transform duration-300 group-hover:scale-105"
+      style={{ background: `${art.color}1f`, color: art.color }}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={art.path} />
+      </svg>
+    </span>
+  );
+}
+
 function SubjectList({ title, subjects, onPick, note }) {
   if (!subjects.length) return null;
   return (
@@ -284,8 +325,9 @@ function SubjectList({ title, subjects, onPick, note }) {
             max={3}
             key={x.id}
             onClick={() => onPick(x.id)}
-            className="glass group flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-left"
+            className="glass group relative flex items-center justify-between gap-3 overflow-hidden rounded-xl py-3 pl-14 pr-4 text-left"
           >
+            <SubjectGlyph id={x.id} />
             <span className="min-w-0">
               <span className="block font-medium">
                 {x.name}

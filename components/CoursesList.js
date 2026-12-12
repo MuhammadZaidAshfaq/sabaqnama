@@ -9,6 +9,7 @@ import { Button, Badge, EmptyState, ErrorBlock, LoadingBlock, PageHeader, Tabs }
 import { PlusIcon, BooksIcon } from "@/components/icons";
 import { CourseFormModal } from "@/components/CourseFormModal";
 import { SampleButton } from "@/components/Dashboard";
+import { spineColor } from "@/lib/spine";
 import { LEVEL_BY_ID, CLASS_NAMES, BOARD_BY_ID, subjectInfo } from "@/lib/catalog";
 import { STUDY_LEVELS } from "@/lib/education";
 
@@ -43,6 +44,10 @@ export function CoursesList() {
     if (!data) return [];
     return [...new Set(data.courses.map((c) => c.level ?? "other"))];
   }, [data]);
+  // The course with the most papers is the one dark "anchor" card.
+  const anchorId = data?.courses.length
+    ? data.courses.reduce((best, c) => (c.paperCount > best.paperCount ? c : best)).id
+    : null;
   const courses = data
     ? filter === "all"
       ? data.courses
@@ -92,49 +97,90 @@ export function CoursesList() {
             <div className="mb-4">
               <Tabs
                 tabs={[
-                  { value: "all", label: "All" },
-                  ...levels.map((l) => ({ value: l, label: levelName(l) })),
+                  { value: "all", label: "All", count: data.courses.length },
+                  ...levels.map((l) => ({
+                    value: l,
+                    label: levelName(l),
+                    count: data.courses.filter((c) => (c.level ?? "other") === l).length,
+                  })),
                 ]}
                 value={filter}
                 onChange={setFilter}
               />
             </div>
           )}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((c) => {
               const countdown = countdownText(daysUntil(c.examDate));
+              const anchor = c.id === anchorId;
+              const muted = anchor ? "text-white/70" : "text-ink-3";
               return (
-                <TiltTile
-                  as={Link}
-                  key={c.id}
-                  href={`/courses/${c.id}`}
-                  max={3}
-                  className="glass flex h-full flex-col rounded-xl p-5"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[13px] text-ink-3">{c.code}</span>
-                    {c.isSample && <Badge tone="outline">Sample</Badge>}
-                  </div>
-                  <div className="mt-0.5 line-clamp-2 font-display text-[21px] leading-tight">
-                    {c.title.replace(/\s*\(sample\)\s*$/i, "")}
-                  </div>
-                  {catalogLine(c) && (
-                    <div className="mt-1 truncate text-[13px] text-ink-3">{catalogLine(c)}</div>
+                <div key={c.id} className="group relative flex pb-3">
+                  {anchor && (
+                    <>
+                      {/* Real papers sit behind this card; the sheets fan out on hover. */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-3 top-0 rounded-xl border border-ink/10 bg-card/70 transition-transform duration-300 [transform:translateY(6px)_scale(0.965)] group-hover:[transform:translate(-7px,5px)_rotate(-2deg)] motion-reduce:transition-none motion-reduce:group-hover:[transform:translateY(6px)_scale(0.965)]"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-3 top-0 rounded-xl border border-ink/10 bg-card/50 transition-transform duration-300 [transform:translateY(11px)_scale(0.93)] group-hover:[transform:translate(7px,9px)_rotate(2deg)] motion-reduce:transition-none motion-reduce:group-hover:[transform:translateY(11px)_scale(0.93)]"
+                      />
+                    </>
                   )}
-                  <div className="mt-2 flex flex-wrap gap-x-3 text-[13.5px] text-ink-2">
-                    <span>{plural(c.topicCount, "topic")}</span>
-                    <span>{plural(c.paperCount, "paper")}</span>
-                    <span>{plural(c.questionCount, "question")}</span>
-                  </div>
-                  {countdown && (
-                    <div className="mt-auto pt-3 text-[13.5px]">
-                      <span className="text-ink-3">{examLabel(c.examType)} · </span>
-                      <span className="font-medium">{countdown}</span>
+                  <TiltTile
+                    as={Link}
+                    href={`/courses/${c.id}`}
+                    max={3}
+                    className={`${anchor ? "surface-anchor" : "glass pl-6"} relative flex w-full flex-col overflow-hidden rounded-xl p-5`}
+                  >
+                    {!anchor && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-0 left-0 w-2"
+                        style={{ background: spineColor(c.code) }}
+                      />
+                    )}
+                    <div className="flex items-center gap-2">
+                      <span className={`font-mono text-[13px] ${muted}`}>{c.code}</span>
+                      {c.isSample && <Badge tone="outline">Sample</Badge>}
                     </div>
-                  )}
-                </TiltTile>
+                    <div className="mt-0.5 line-clamp-2 font-display text-[21px] leading-tight">
+                      {c.title.replace(/\s*\(sample\)\s*$/i, "")}
+                    </div>
+                    {catalogLine(c) && (
+                      <div className={`mt-1 truncate text-[13px] ${muted}`}>{catalogLine(c)}</div>
+                    )}
+                    <div
+                      className={`mt-2 flex flex-wrap gap-x-3 text-[13.5px] ${anchor ? "text-white/85" : "text-ink-2"}`}
+                    >
+                      <span>{plural(c.topicCount, "topic")}</span>
+                      <span>{plural(c.paperCount, "paper")}</span>
+                      <span>{plural(c.questionCount, "question")}</span>
+                    </div>
+                    {countdown && (
+                      <div className="mt-auto pt-3 text-[13.5px]">
+                        <span className={muted}>{examLabel(c.examType)} · </span>
+                        <span className="font-medium">{countdown}</span>
+                      </div>
+                    )}
+                  </TiltTile>
+                </div>
               );
             })}
+            <div className="flex pb-3">
+              <button
+                type="button"
+                onClick={() => setCreating(true)}
+                className="flex min-h-[150px] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/20 bg-white/40 text-ink-2 backdrop-blur-sm transition-colors hover:border-brand hover:bg-white/70 hover:text-brand"
+              >
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-marker-soft text-brand">
+                  <PlusIcon className="h-5 w-5" />
+                </span>
+                <span className="font-medium">Add a subject</span>
+              </button>
+            </div>
           </div>
         </>
       )}

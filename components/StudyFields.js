@@ -30,6 +30,15 @@ export function studyFromUser(u) {
   };
 }
 
+// One simple glyph per level (24x24 outline paths), shown at the top of each card.
+const LEVEL_GLYPH = {
+  university: "M3 9l9-5 9 5-9 5-9-5zM7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5",
+  inter: "M4 20V8l8-4 8 4v12M9 20v-6h6v6",
+  matric: "M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM8 8h6",
+  olevel: "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  alevel: "M4 17l5-5 4 4 7-8M15 8h5v5",
+};
+
 /** "Where do you study?" — university + degree, or board + class + group, or Cambridge. */
 export function StudyFields({ value, onChange, idPrefix = "study", disabled = false }) {
   const set = (patch) => onChange({ ...value, ...patch });
@@ -65,12 +74,38 @@ export function StudyFields({ value, onChange, idPrefix = "study", disabled = fa
                   : "",
               })
             }
-            className={`rounded-lg border px-3 py-2 text-left transition-colors ${
+            className={`relative rounded-lg border px-3 py-2 text-left transition-[background-color,box-shadow] ${
               level === l.id
-                ? "border-ink bg-ink text-paper"
+                ? "surface-anchor ring-2 ring-marker/70"
                 : "border-line-2 bg-card text-ink hover:bg-paper-2"
             }`}
           >
+            <svg
+              viewBox="0 0 24 24"
+              className={`mb-1 h-5 w-5 ${level === l.id ? "text-marker" : "text-brand"}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d={LEVEL_GLYPH[l.id]} />
+            </svg>
+            {level === l.id && (
+              <svg
+                viewBox="0 0 20 20"
+                className="absolute right-2 top-2 h-4 w-4 text-marker"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path pathLength="1" className="stroke-draw" d="M4 10.5l4 4 8-9" />
+              </svg>
+            )}
             <span className="block text-[14px] font-semibold leading-tight">{l.name}</span>
             <span className={`block text-[12.5px] ${level === l.id ? "text-paper/80" : "text-ink-3"}`}>
               {l.hint}

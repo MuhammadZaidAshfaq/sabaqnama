@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useApi, api } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
+import { useToast } from "@/components/Toast";
 import { StudyFields, studyFromUser, studyBody } from "@/components/StudyFields";
 import {
   Button,
@@ -35,6 +36,7 @@ function ProfileForm({ user, onSaved }) {
   const [profile, setProfile] = useState({ name: user.name, feedbackLanguage: user.feedbackLanguage });
   const [study, setStudy] = useState(() => studyFromUser(user));
   const [profileState, setProfileState] = useState({});
+  const toast = useToast();
 
   async function saveProfile(e) {
     e.preventDefault();
@@ -42,6 +44,7 @@ function ProfileForm({ user, onSaved }) {
     try {
       await api("/api/profile", { method: "PATCH", body: { ...profile, ...studyBody(study) } });
       setProfileState({ ok: "Saved." });
+      toast("Saved ✓");
       onSaved();
     } catch (err) {
       setProfileState({ error: err.message });

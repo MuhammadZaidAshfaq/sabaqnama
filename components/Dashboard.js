@@ -5,7 +5,19 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useApi, api, countdownText, examLabel, plural } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
-import { Button, Card, Badge, EmptyState, ErrorBlock, Skeleton, PageHeader, Alert } from "@/components/ui";
+import {
+  Button,
+  Card,
+  Badge,
+  EmptyState,
+  ErrorBlock,
+  Modal,
+  Skeleton,
+  PageHeader,
+  Alert,
+} from "@/components/ui";
+import { spineColor } from "@/lib/spine";
+import { PaperFanArt, RadarBarsArt, Ring, ScanArt, TimerArt } from "@/components/TileArt";
 import dynamic from "next/dynamic";
 
 // The chart library is loaded only when there is practice data to draw.
@@ -46,18 +58,105 @@ function CountUp({ value }) {
   return <span ref={ref}>{value}</span>;
 }
 
-function Stat({ label, value, sub }) {
+/** One KPI tile. `visual` is a small picture beside the number; `anchor` makes it the dark focal tile. */
+function Stat({ label, value, sub, visual, anchor = false, surface = "glass" }) {
   return (
-    <TiltTile max={4} className="glass flex h-full min-h-[104px] flex-col rounded-xl p-4">
-      <div className="flex items-center gap-2 text-[13.5px] font-medium text-ink-3">
-        <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+    <TiltTile
+      max={4}
+      className={`${anchor ? "surface-anchor" : surface} flex h-full min-h-[116px] flex-col rounded-xl p-4`}
+    >
+      <div
+        className={`flex items-center gap-2 text-[13.5px] font-medium ${anchor ? "text-white/75" : "text-ink-3"}`}
+      >
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${anchor ? "bg-marker" : "bg-brand"}`}
+          aria-hidden="true"
+        />
         {label}
       </div>
-      <div className="mt-1 font-display text-[30px] leading-none">
-        <CountUp value={value} />
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <div className="font-display text-[32px] leading-none">
+          <CountUp value={value} />
+        </div>
+        {visual}
       </div>
-      {sub && <div className="mt-auto pt-1.5 text-[13px] text-ink-3">{sub}</div>}
+      {sub && (
+        <div className={`mt-auto pt-1.5 text-[13px] ${anchor ? "text-white/70" : "text-ink-3"}`}>{sub}</div>
+      )}
     </TiltTile>
+  );
+}
+
+/** Course codes as small pills, the picture for the "Courses" tile. */
+function CodePills({ courses }) {
+  return (
+    <div className="flex max-w-[96px] flex-wrap justify-end gap-1" aria-hidden="true">
+      {courses.slice(0, 4).map((c) => (
+        <span
+          key={c.id}
+          className="rounded-full px-1.5 py-0.5 font-mono text-[10px] text-white"
+          style={{ background: spineColor(c.code) }}
+        >
+          {c.code.split("-")[0]}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Three overlapping sheets: the picture for "Papers scanned". */
+function SheetsArt() {
+  return (
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+      <rect
+        x="6"
+        y="10"
+        width="24"
+        height="30"
+        rx="3"
+        fill="#ffe5dd"
+        stroke="#ff5a36"
+        strokeOpacity=".5"
+        transform="rotate(-8 18 25)"
+      />
+      <rect
+        x="10"
+        y="6"
+        width="24"
+        height="30"
+        rx="3"
+        fill="#dcf8ec"
+        stroke="#0d5c46"
+        strokeOpacity=".4"
+        transform="rotate(5 22 21)"
+      />
+      <rect x="12" y="8" width="24" height="30" rx="3" fill="#fefefb" stroke="#0d5c46" strokeOpacity=".6" />
+      <path d="M17 16h14M17 22h14M17 28h8" stroke="#0d5c46" strokeOpacity=".5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Theory vs numerical split, drawn from the real question types. */
+function TypeSplit({ types, total }) {
+  const theory = total ? (types.theory / total) * 100 : 0;
+  const numerical = total ? (types.numerical / total) * 100 : 0;
+  return (
+    <div className="w-full">
+      <div className="flex h-2 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
+        <div className="bg-brand" style={{ width: `${theory}%` }} />
+        <div className="bg-pen" style={{ width: `${numerical}%` }} />
+      </div>
+      <div className="mt-1 flex gap-3 text-[12px] text-ink-3">
+        <span>
+          <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-brand" />
+          {types.theory} theory
+        </span>
+        <span>
+          <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-pen" />
+          {types.numerical} numerical
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -92,11 +191,13 @@ export function SampleButton({ variant = "secondary" }) {
 /** The sample course is stored as "… (Sample)"; the badge already says so, so don't repeat it. */
 const cleanTitle = (t) => t.replace(/\s*\(sample\)\s*$/i, "");
 
-function CourseCard({ c }) {
+function CourseCard({ c, anchor = false }) {
   const countdown = countdownText(c.daysLeft);
   const hasPapers = c.paperCount > 0;
   // A course with no papers has one obvious next step, so the whole card goes straight there.
   const href = hasPapers ? `/courses/${c.id}` : `/courses/${c.id}?tab=papers`;
+  const muted = anchor ? "text-white/70" : "text-ink-3";
+  const body = anchor ? "text-white/85" : "text-ink-2";
   return (
     <div className="group relative flex min-w-0 pb-3">
       {hasPapers && (
@@ -112,48 +213,72 @@ function CourseCard({ c }) {
           />
         </>
       )}
-      <TiltTile as={Link} href={href} max={3} className="glass relative flex w-full flex-col rounded-xl p-5">
+      <TiltTile
+        as={Link}
+        href={href}
+        max={3}
+        className={`${anchor ? "surface-anchor" : "glass"} relative flex w-full flex-col overflow-hidden rounded-xl p-5 ${anchor ? "" : "pl-6"}`}
+      >
+        {!anchor && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 w-2"
+            style={{ background: spineColor(c.code) }}
+          />
+        )}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="font-mono text-[13px] font-medium text-ink-3">{c.code}</div>
+            <div className={`font-mono text-[13px] font-medium ${muted}`}>{c.code}</div>
             <div className="mt-0.5 line-clamp-2 font-display text-[22px] leading-tight">
               {cleanTitle(c.title)}
             </div>
           </div>
           {c.isSample && <Badge tone="outline">Sample</Badge>}
         </div>
-        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13.5px] text-ink-2">
+        <div className={`mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13.5px] ${body}`}>
           <span>{plural(c.paperCount, "paper")}</span>
           <span>{plural(c.questionCount, "question")}</span>
           {countdown && (
-            <span className={c.daysLeft >= 0 && c.daysLeft <= 7 ? "font-medium text-pen-dark" : ""}>
+            <span
+              className={
+                c.daysLeft >= 0 && c.daysLeft <= 7
+                  ? anchor
+                    ? "font-medium text-warm"
+                    : "font-medium text-pen-dark"
+                  : ""
+              }
+            >
               {examLabel(c.examType)} · {countdown}
             </span>
           )}
         </div>
-        <div className="mt-4 flex-1 border-t border-dashed border-line-2 pt-3">
-          <div className="mb-2 text-[13px] font-medium uppercase tracking-wide text-ink-3">Study next</div>
+        <div
+          className={`mt-4 flex-1 border-t border-dashed pt-3 ${anchor ? "border-white/25" : "border-line-2"}`}
+        >
+          <div className={`mb-2 text-[13px] font-medium uppercase tracking-wide ${muted}`}>Study next</div>
           {c.studyNext.length ? (
             <ol className="space-y-1.5">
               {c.studyNext.map((t, i) => (
                 <li key={t.name} className="flex items-center gap-2 text-sm">
-                  <span className="w-4 font-mono text-[13px] text-ink-3">{i + 1}</span>
+                  <span className={`w-4 font-mono text-[13px] ${muted}`}>{i + 1}</span>
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${t.heat === "hot" ? "bg-pen motion-safe:animate-pulse" : t.heat === "warm" ? "bg-warm" : "bg-line-2"}`}
+                    className={`h-1.5 w-1.5 rounded-full ${t.heat === "hot" ? "bg-pen shadow-[0_0_8px_#ff5a36] motion-safe:animate-pulse" : t.heat === "warm" ? "bg-warm" : "bg-line-2"}`}
                   />
                   <span className="truncate">{t.name}</span>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-ink-3">
+            <p className={`text-sm ${muted}`}>
               {c.topicCount < 3
                 ? "Add your syllabus to get started."
                 : "Scan a past paper to see your Radar."}
             </p>
           )}
         </div>
-        <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand group-hover:text-pen-dark">
+        <div
+          className={`mt-4 inline-flex items-center gap-1 text-sm font-medium ${anchor ? "text-marker" : "text-brand group-hover:text-pen-dark"}`}
+        >
           {hasPapers ? "Open course" : "Scan first paper"} <ArrowRightIcon className="h-4 w-4" />
         </div>
       </TiltTile>
@@ -258,7 +383,7 @@ export function Dashboard({ initialData }) {
       <>
         {header}
         {modal}
-        <QuickActions course={null} />
+        <QuickActions course={null} courses={[]} />
         <EmptyState
           icon={<BooksIcon className="h-9 w-9" />}
           title="Start with one course"
@@ -278,28 +403,52 @@ export function Dashboard({ initialData }) {
     );
 
   const hasActivity = activity.some((w) => w.attempts > 0);
+  const active = pickActiveCourse(courses);
+  const nextExam = courses
+    .filter((c) => c.daysLeft != null && c.daysLeft >= 0)
+    .sort((x, y) => x.daysLeft - y.daysLeft)[0];
 
   return (
     <>
       {header}
+      {nextExam && (
+        <p className="-mt-3 mb-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 py-1 text-[13.5px] font-medium backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-pen motion-safe:animate-pulse" aria-hidden="true" />
+            {examLabel(nextExam.examType)} {countdownText(nextExam.daysLeft)} · {nextExam.code}
+          </span>
+        </p>
+      )}
       {modal}
-      <QuickActions course={pickActiveCourse(courses)} />
+      <QuickActions course={active} courses={courses} />
       <h2 className="mb-3 font-display text-xl">Your numbers</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Courses" value={totals.courses} />
-        <Stat label="Papers scanned" value={totals.papers} />
-        <Stat label="Questions in bank" value={totals.questions} />
         <Stat
+          label="Courses"
+          value={totals.courses}
+          surface="surface-mint"
+          visual={<CodePills courses={courses} />}
+        />
+        <Stat label="Papers scanned" value={totals.papers} surface="surface-ivory" visual={<SheetsArt />} />
+        <Stat
+          label="Questions in bank"
+          value={totals.questions}
+          surface="surface-mint"
+          sub={<TypeSplit types={totals.questionTypes} total={totals.questions} />}
+        />
+        <Stat
+          anchor
           label="AI credits left today"
           value={Math.max(0, credits.limit - credits.used)}
-          sub={`of ${credits.limit} · resets at midnight`}
+          visual={<Ring value={Math.max(0, credits.limit - credits.used)} max={credits.limit} />}
+          sub={`of ${credits.limit} · resets midnight PKT`}
         />
       </div>
 
       <h2 className="mb-3 mt-9 font-display text-xl">Your courses</h2>
       <div className="grid gap-x-4 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
         {courses.map((c) => (
-          <CourseCard key={c.id} c={c} />
+          <CourseCard key={c.id} c={c} anchor={c.id === active.id} />
         ))}
         <AddCourseTile onClick={() => setCreating(true)} />
       </div>
@@ -388,24 +537,29 @@ function AccuracyMeter({ accuracy, total }) {
 }
 
 /** "What do you want to do?" — the four main jobs, one tap each. */
-function QuickActions({ course }) {
+function QuickActions({ course, courses }) {
+  const [picking, setPicking] = useState(false);
   const to = (tab) => (course ? `/courses/${course.id}?tab=${tab}` : "/courses");
   const actions = [
     {
       href: "/library",
+      art: PaperFanArt,
       icon: ArchiveIcon,
       title: "Find past papers",
       body: "Your board, class and subject, year by year.",
     },
     {
       href: to("papers"),
+      art: ScanArt,
       icon: CameraIcon,
       title: "Scan a paper",
       forCourse: true,
       body: "Take photos; every question is saved.",
     },
     {
-      href: to("mocks"),
+      // With more than one course the mock exam first asks which one.
+      href: courses.length > 1 ? null : to("mocks"),
+      art: TimerArt,
       icon: ClockIcon,
       title: "Take a mock exam",
       forCourse: true,
@@ -413,6 +567,7 @@ function QuickActions({ course }) {
     },
     {
       href: to("radar"),
+      art: RadarBarsArt,
       icon: TargetIcon,
       title: "Study what matters",
       forCourse: true,
@@ -425,25 +580,48 @@ function QuickActions({ course }) {
         What do you want to do?
       </h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {actions.map((a) => (
+        {actions.map((a, i) => (
           <TiltTile
-            as={Link}
             key={a.title}
-            href={a.href}
+            {...(a.href
+              ? { as: Link, href: a.href }
+              : { as: "button", type: "button", onClick: () => setPicking(true) })}
             max={4}
-            className="glass group flex h-full flex-col gap-2 rounded-xl p-4"
+            className={`${i % 2 ? "surface-ivory" : "surface-mint"} group relative flex h-full flex-col items-start gap-2 rounded-xl p-4 text-left`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-marker-soft text-ink">
+            <a.art className="absolute right-2 top-2 h-12 w-12 sm:h-14 sm:w-14" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/70 text-ink">
               <a.icon className="h-5 w-5" />
             </span>
             <span className="font-semibold leading-snug">{a.title}</span>
             <span className="text-[14px] leading-snug text-ink-2">{a.body}</span>
             {a.forCourse && course && (
-              <span className="mt-auto pt-1 font-mono text-[12px] text-ink-3">in {course.code}</span>
+              <span className="mt-auto pt-1 font-mono text-[12px] text-ink-3">
+                {a.href ? `in ${course.code}` : "pick a course"}
+              </span>
             )}
           </TiltTile>
         ))}
       </div>
+      <Modal open={picking} onClose={() => setPicking(false)} title="Which course is the mock exam for?">
+        <ul className="space-y-2">
+          {courses.map((c) => (
+            <li key={c.id}>
+              <Link
+                href={`/courses/${c.id}?tab=mocks`}
+                className="flex items-center gap-3 rounded-lg border border-ink/10 bg-white/60 px-3 py-2.5 transition-colors hover:bg-white"
+              >
+                <span className="h-8 w-1.5 rounded-full" style={{ background: spineColor(c.code) }} />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-mono text-[12px] text-ink-3">{c.code}</span>
+                  <span className="block truncate font-medium">{cleanTitle(c.title)}</span>
+                </span>
+                <span className="text-[13px] text-ink-3">{plural(c.paperCount, "paper")}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Modal>
     </section>
   );
 }

@@ -190,7 +190,7 @@ export function Modal({ open, onClose, title, children, footer, wide = false }) 
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       className={cx(
-        "m-auto w-[calc(100%-24px)] rounded-2xl border border-line bg-card p-0 text-ink shadow-lift backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]",
+        "modal-pop m-auto w-[calc(100%-24px)] rounded-2xl border border-ink/10 bg-card/95 p-0 text-ink shadow-lift backdrop:bg-ink/40 backdrop:backdrop-blur-sm",
         wide ? "max-w-2xl" : "max-w-md",
       )}
     >

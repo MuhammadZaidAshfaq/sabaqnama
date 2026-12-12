@@ -1,5 +1,6 @@
 "use client";
 
+import { ToastProvider } from "@/components/Toast";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -197,7 +198,7 @@ export function AppShell({ user: initialUser, children }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:pt-8 lg:pb-16">{children}</main>
+      <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:pt-8 lg:pb-16"><ToastProvider>{children}</ToastProvider></main>
 
       <nav
         className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden print:hidden"

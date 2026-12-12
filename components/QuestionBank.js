@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useApi, typeLabel, examLabel, paperTitle } from "@/lib/client";
-import { Card, Badge, Input, Select, Button, ErrorBlock, LoadingBlock, EmptyState } from "@/components/ui";
+import { useApi, api, typeLabel, paperTitle } from "@/lib/client";
+import { useToast } from "@/components/Toast";
+import { SlideOverDrawer } from "@/components/SlideOverDrawer";
+import { Badge, Input, Select, Button, ErrorBlock, LoadingBlock, EmptyState } from "@/components/ui";
 import { SearchIcon, StackIcon, CheckIcon } from "@/components/icons";
 
 function useDebounced(value, ms = 300) {
@@ -15,24 +17,33 @@ function useDebounced(value, ms = 300) {
   return v;
 }
 
-export function QuestionRow({ q, showCourse }) {
+// Numerical-style questions get a coral edge, everything else an emerald one.
+const accentFor = (type) =>
+  type === "numerical" || type === "derivation" ? "border-l-pen" : "border-l-brand";
+
+/** One floating question card. Clicking it opens the practice drawer. */
+function QuestionCard({ q, showCourse, onOpen }) {
   const lowConfidence = q.topicId && !q.reviewed && q.tagConfidence != null && q.tagConfidence < 0.6;
   return (
-    <Link
-      href={`/papers/${q.paperId}#q-${q.id}`}
-      className="block px-4 py-3.5 transition-colors hover:bg-paper sm:px-5"
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`glass block w-full rounded-xl border-l-4 px-4 py-3.5 text-left transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:px-5 ${accentFor(q.questionType)}`}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">
-        <span className="font-mono font-medium text-ink-2">{q.number}</span>
-        <span>·</span>
+        <span className="rounded bg-ink/10 px-1.5 py-0.5 font-mono font-medium text-ink-2">{q.number}</span>
         {showCourse && <span className="font-mono">{q.courseCode} ·</span>}
         <span>
           {q.paperUniversity ? `${q.paperUniversity} · ` : ""}
           {paperTitle(q.paperTerm, q.paperYear, q.paperExamType)}
         </span>
-        {q.marks != null && <span className="ml-auto font-mono">[{q.marks}]</span>}
+        {q.marks != null && (
+          <span className="ml-auto rounded bg-marker-soft px-1.5 py-0.5 font-mono text-brand">
+            [{q.marks}]
+          </span>
+        )}
       </div>
-      <p className="mt-1 line-clamp-3 text-[15.5px] leading-snug">{q.text}</p>
+      <p className="mt-1.5 line-clamp-3 text-[15.5px] leading-snug">{q.text}</p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {q.topicName ? <Badge tone="ink">{q.topicName}</Badge> : <Badge tone="warm">Untagged</Badge>}
         <Badge tone="outline">{typeLabel[q.questionType]}</Badge>
@@ -43,7 +54,123 @@ export function QuestionRow({ q, showCourse }) {
         )}
         {lowConfidence && <span className="text-[13px] text-[#b8341a]">check this tag</span>}
       </div>
-    </Link>
+    </button>
+  );
+}
+
+/** Slide-over for one question: read it in full, confirm or fix its topic tag, move to the next one. */
+function QuestionDrawer({ open, questions, index, onIndex, onClose, onChanged }) {
+  const q = questions[index];
+  const toast = useToast();
+  const [fixing, setFixing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const topics = useApi(open && q && fixing ? `/api/courses/${q.courseId}/topics` : null);
+
+  async function saveTopic(topicId, message) {
+    setBusy(true);
+    try {
+      await api(`/api/questions/${q.id}`, { method: "PATCH", body: { topicId } });
+      toast(message);
+      setFixing(false);
+      onChanged();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function go(to) {
+    setFixing(false);
+    onIndex(to);
+  }
+
+  return (
+    <SlideOverDrawer
+      open={open && Boolean(q)}
+      onClose={onClose}
+      title={q ? `Question ${q.number}` : ""}
+      footer={
+        <>
+          <Button variant="secondary" size="sm" disabled={index <= 0} onClick={() => go(index - 1)}>
+            ← Prev
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={index >= questions.length - 1}
+            onClick={() => go(index + 1)}
+          >
+            Next →
+          </Button>
+        </>
+      }
+    >
+      {q && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone="outline">{typeLabel[q.questionType]}</Badge>
+            {q.marks != null && <Badge tone="good">[{q.marks}] marks</Badge>}
+            <span className="text-[13px] text-ink-3">
+              {paperTitle(q.paperTerm, q.paperYear, q.paperExamType)}
+            </span>
+          </div>
+          <p className="whitespace-pre-wrap text-[16px] leading-relaxed">{q.text}</p>
+
+          <div className="rounded-xl border border-ink/10 bg-white/60 p-4">
+            <div className="text-[13px] font-medium uppercase tracking-wide text-ink-3">
+              Was this topic tag right?
+            </div>
+            <div className="mt-1 font-medium">{q.topicName ?? "Untagged"}</div>
+            {fixing ? (
+              <div className="mt-3 space-y-2">
+                <Select
+                  defaultValue={q.topicId ?? ""}
+                  onChange={(e) => e.target.value && saveTopic(e.target.value, "Topic fixed ✓")}
+                  disabled={busy || !topics.data}
+                  aria-label="Correct topic"
+                >
+                  <option value="">{topics.data ? "Pick the right topic…" : "Loading topics…"}</option>
+                  {topics.data?.topics.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </Select>
+                <Button variant="ghost" size="sm" onClick={() => setFixing(false)}>
+                  Cancel
+                </Button>
+              </div>
+            ) : (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {q.topicId && (
+                  <Button
+                    size="sm"
+                    loading={busy}
+                    onClick={() => saveTopic(q.topicId, "Thanks — marked accurate ✓")}
+                  >
+                    ✓ Accurate
+                  </Button>
+                )}
+                <Button size="sm" variant="secondary" onClick={() => setFixing(true)}>
+                  ✎ Fix topic
+                </Button>
+              </div>
+            )}
+            {q.reviewed && !fixing && (
+              <p className="mt-2 text-[13px] text-moss">You have already reviewed this one.</p>
+            )}
+          </div>
+
+          <Link
+            href={`/papers/${q.paperId}#q-${q.id}`}
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-pen-dark"
+          >
+            Open in the paper →
+          </Link>
+        </div>
+      )}
+    </SlideOverDrawer>
   );
 }
 
@@ -68,6 +195,7 @@ export function QuestionBank({ courseId: fixedCourse, topics: fixedTopics }) {
     return `/api/questions?${p}`;
   }, [courseId, topicId, type, q, page]);
   const { data, error, loading, reload } = useApi(path);
+  const [openIndex, setOpenIndex] = useState(null);
   const filtered = Boolean(topicId || type || q || (!fixedCourse && courseId));
 
   return (
@@ -159,11 +287,24 @@ export function QuestionBank({ courseId: fixedCourse, topics: fixedTopics }) {
             </span>
             {loading && <span>Updating…</span>}
           </div>
-          <Card className="divide-y divide-line overflow-hidden">
-            {data.questions.map((row) => (
-              <QuestionRow key={row.id} q={row} showCourse={!fixedCourse && !courseId} />
+          <div className="space-y-3">
+            {data.questions.map((row, i) => (
+              <QuestionCard
+                key={row.id}
+                q={row}
+                showCourse={!fixedCourse && !courseId}
+                onOpen={() => setOpenIndex(i)}
+              />
             ))}
-          </Card>
+          </div>
+          <QuestionDrawer
+            questions={data.questions}
+            index={openIndex ?? 0}
+            onIndex={setOpenIndex}
+            onClose={() => setOpenIndex(null)}
+            onChanged={reload}
+            open={openIndex != null}
+          />
           {data.pageCount > 1 && (
             <div className="flex items-center justify-between">
               <Button
