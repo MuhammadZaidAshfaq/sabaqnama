@@ -46,7 +46,7 @@ Primary users are BS students at Pakistani universities. The first persona is "H
 | Rubric-based evaluation                    | Answer + marking guide → per-point marks + feedback                      | Transparent, point-by-point marking; totals computed on the server                                                                      |
 | Descriptive statistics (no AI)             | Exam Radar, priority                                                     | Exact, explainable numbers; avoids presenting AI guesses as facts                                                                       |
 
-The model is Google Gemini (Flash tier, free API tier), accessed through the Vercel AI SDK, which validates structured output against Zod schemas and allows the provider to be switched by editing one file.
+Reading photographed papers uses Google Gemini (Flash tier, free API tier). Text tasks (practice questions, marking, tutoring) try Groq first for speed, then NVIDIA NIM, Gemini and the Vercel AI Gateway. All go through the Vercel AI SDK, which validates structured output against Zod schemas, and each request has a 52-second budget so a slow provider falls through to the next instead of hanging.
 
 # 3. Requirements
 
@@ -275,4 +275,4 @@ Observed testing with five students was not completed before submission. The aut
 | Tool | Used for | What I did myself |
 | --- | --- | --- |
 | Claude (Anthropic) | Helped choose and score the idea against the guide, generate code (pages, API routes, schema, AI pipeline, tests), design the visual identity, and draft the documents and slides. | Directed the work, reviewed and ran the code, deployed it on Vercel, set up the database, storage and AI keys, tested the live site, and decided what to keep and change. |
-| Google Gemini, NVIDIA NIM (inside the app) | The product's own AI: reading papers, tagging topics, writing practice and mock questions, marking answers, tutoring. | Designed the pipeline around them: validation, verification, storage, limits and the correction feedback loop. |
+| Google Gemini, Groq, NVIDIA NIM (inside the app) | The product's own AI: reading papers, tagging topics, writing practice and mock questions, marking answers, tutoring. | Designed the pipeline around them: validation, verification, storage, limits and the correction feedback loop. |
