@@ -4,6 +4,7 @@
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Functional + API tests (automated, Vitest)                     | ✅ **113 / 113 passing** (`npm test`)                                                                                    |
 | End-to-end UI run (Playwright, real browser, production build) | ✅ Every main flow passes, no JavaScript errors                                                                          |
+| Live demo account (12 Dec 2026)                                | ✅ `demo@sabaqnama.app`: register, sample course (Radar, question bank, practice) checked on the live site; log out and log back in confirmed by the author |
 | Device / browser                                               | ✅ Chrome at 1366 px and at 360 px (mobile emulation). ✅ Installed and run on a real phone (author-confirmed, 12 Dec 2026). ⏳ Second desktop browser not tested |
 | Lighthouse (production build)                                  | ✅ Live URL: mobile 97 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100 (performance / accessibility / best practices / SEO) |
 | AI evaluation                                                  | ⏳ Harness ready (`npm run eval`). Run once the Gemini key is set → [05-ai-evaluation.md](05-ai-evaluation.md)           |
