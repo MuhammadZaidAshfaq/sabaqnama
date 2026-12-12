@@ -13,13 +13,13 @@ Ask each student, in this order:
 5. Do you revise on a phone or a laptop?
 6. Would feedback in Roman Urdu help you? Why or why not?
 
-| # | Name or initials | Programme and semester | Hours per subject | Main pain (their words) | Phone or laptop | Permission to quote (Y/N) |
-| - | ---------------- | ---------------------- | ----------------- | ----------------------- | --------------- | ------------------------- |
-| 1 |                  |                        |                   |                         |                 |                           |
-| 2 |                  |                        |                   |                         |                 |                           |
-| 3 |                  |                        |                   |                         |                 |                           |
-| 4 |                  |                        |                   |                         |                 |                           |
-| 5 |                  |                        |                   |                         |                 |                           |
+| #   | Name or initials | Programme and semester | Hours per subject | Main pain (their words) | Phone or laptop | Permission to quote (Y/N) |
+| --- | ---------------- | ---------------------- | ----------------- | ----------------------- | --------------- | ------------------------- |
+| 1   |                  |                        |                   |                         |                 |                           |
+| 2   |                  |                        |                   |                         |                 |                           |
+| 3   |                  |                        |                   |                         |                 |                           |
+| 4   |                  |                        |                   |                         |                 |                           |
+| 5   |                  |                        |                   |                         |                 |                           |
 
 ## Part B. 15-minute observed test on the live app
 
@@ -31,8 +31,8 @@ Give them the link and these tasks. Stay silent. Write down where they hesitate.
 4. Take a short practice question and read the marking.
 5. Search the question bank for one word.
 
-| # | Task | Done without help (Y/N) | Where they hesitated | What they said | Change I made |
-| - | ---- | ----------------------- | -------------------- | -------------- | ------------- |
+| #   | Task | Done without help (Y/N) | Where they hesitated | What they said | Change I made |
+| --- | ---- | ----------------------- | -------------------- | -------------- | ------------- |
 
 Finish with: "What would make you use this before your next exam?" and "What confused you most?"
 

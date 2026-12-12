@@ -7,8 +7,21 @@
 
 **Test account:** `demo@sabaqnama.app` / `Sabaqnama-demo-2026` (register it on the live site, then open the sample course; see "Test account" below)
 
-| Dashboard                                        | Exam Radar                                    | Phone                                                     |
-| ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------------- |
+| Dashboard                                        | Exam Radar                                    | Phone                                               |
+| ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------- |
+| ![Dashboard](docs/screenshots/s02-dashboard.png) | ![Exam Radar](docs/screenshots/s03-radar.png) | ![Radar on a phone](docs/screenshots/m12-radar.png) |
+
+| Paper review                                           | Question drawer                                              | Mock exams                                    |
+| ------------------------------------------------------ | ------------------------------------------------------------ | --------------------------------------------- |
+| ![Paper review](docs/screenshots/s04-paper-review.png) | ![Question drawer](docs/screenshots/s05-question-drawer.png) | ![Mock exams](docs/screenshots/s07-mocks.png) |
+
+| Question bank                                            | Past-paper library                           | Landing                                      |
+| -------------------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
+| ![Question bank](docs/screenshots/s06-question-bank.png) | ![Library](docs/screenshots/s08-library.png) | ![Landing](docs/screenshots/s01-landing.png) |
+
+**Submission files:** [Final report (PDF)](docs/report/Sabaqnama-Final-Report.pdf) · [Presentation (PowerPoint)](docs/presentation/Sabaqnama-Presentation.pptx) · [Presentation (PDF)](docs/presentation/Sabaqnama-Presentation.pdf)
+
+------------------------------------------------ | --------------------------------------------- | --------------------------------------------------------- |
 | ![Dashboard](docs/screenshots/d18-dashboard.png) | ![Exam Radar](docs/screenshots/d04-radar.png) | ![Radar on a 360px phone](docs/screenshots/m02-radar.png) |
 
 | Mock exams                                        | Marked mock                                           | Step-by-step help                                 |
@@ -59,7 +72,7 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 | AI                 | **Google Gemini** + **NVIDIA NIM** through the **Vercel AI SDK** (`ai`, `@ai-sdk/google`, `@ai-sdk/openai-compatible`) | Gemini reads photos and PDFs; NVIDIA's Nemotron model handles the text tasks; each falls back to the other (and to Vercel AI Gateway) if it fails. Structured output validated against Zod schemas. All provider code is in `lib/ai.js`. |
 | Validation         | **Zod**                                                                                                                | Every request body and every AI response is validated.                                                                                                                                                                                   |
 | Charts             | Recharts                                                                                                               | Practice-score chart on the dashboard.                                                                                                                                                                                                   |
-| Tests              | Vitest (113 tests) + Playwright end-to-end run                                                                          | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                  |
+| Tests              | Vitest (113 tests) + Playwright end-to-end run                                                                         | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                  |
 
 ## Architecture
 
@@ -118,17 +131,20 @@ After deploying, register `demo@sabaqnama.app` with password `Sabaqnama-demo-202
 
 ## Project documents
 
-| Doc                                                      | Contents                                                              |
-| -------------------------------------------------------- | --------------------------------------------------------------------- |
-| [01 Idea pitch](docs/01-idea-pitch.md)                   | Shortlist, scoring, pitch, MoSCoW, Idea Quality Test                  |
-| [02 Proposal](docs/02-proposal.md)                       | Appendix A template, filled in                                        |
-| [03 Design](docs/03-design.md)                           | User stories, wireframes, architecture, schema, API                   |
-| [04 Test report](docs/04-test-report.md)                 | Test cases with results, API tests, device tests, user-testing plan   |
-| [05 AI evaluation](docs/05-ai-evaluation.md)             | Evaluation set, method, results                                       |
-| [06 Deployment](docs/06-deployment.md)                   | Vercel + Neon + Blob + Gemini, step by step                           |
-| [07 AI-tool declaration](docs/07-ai-tool-declaration.md) | How AI tools were used                                                |
-| [08 Viva guide](docs/08-viva-guide.md)                   | Answers to the guide's viva questions, with file and line pointers    |
-| [09 Guide compliance](docs/09-guide-compliance.md)       | Every requirement in the project guide, with evidence and what's left |
+| Doc                                                           | Contents                                                              |
+| ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [01 Idea pitch](docs/01-idea-pitch.md)                        | Shortlist, scoring, pitch, MoSCoW, Idea Quality Test                  |
+| [02 Proposal](docs/02-proposal.md)                            | Appendix A template, filled in                                        |
+| [03 Design](docs/03-design.md)                                | User stories, wireframes, architecture, schema, API                   |
+| [04 Test report](docs/04-test-report.md)                      | Test cases with results, API tests, device tests, user-testing plan   |
+| [05 AI evaluation](docs/05-ai-evaluation.md)                  | Evaluation set, method, results                                       |
+| [06 Deployment](docs/06-deployment.md)                        | Vercel + Neon + Blob + Gemini, step by step                           |
+| [07 AI-tool declaration](docs/07-ai-tool-declaration.md)      | How AI tools were used                                                |
+| [08 Viva guide](docs/08-viva-guide.md)                        | Answers to the guide's viva questions, with file and line pointers    |
+| [09 Guide compliance](docs/09-guide-compliance.md)            | Every requirement in the project guide, with evidence and what's left |
+| [10 Interview kit](docs/10-interview-kit.md)                  | Interview and observed-testing script for the next round              |
+| [Final report](docs/report/Sabaqnama-Final-Report.pdf)        | The submitted report (PDF, built from `docs/report/report.md`)        |
+| [Presentation](docs/presentation/Sabaqnama-Presentation.pptx) | 14-slide deck (PowerPoint and PDF)                                    |
 
 ## Credits
 

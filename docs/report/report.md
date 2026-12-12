@@ -4,7 +4,7 @@
 
 Before every quiz, mid-term and final, university students in Pakistan revise from past papers that circulate as phone photos in class WhatsApp groups. To decide what to study, a student flips through five to ten papers per subject and tries to remember which topics repeat and how many marks they carry. This is slow, it has to be repeated every exam season, and it is unreliable: topics that recur across years are easy to miss, and practice is rarely aimed at the student's weakest high-value topics.
 
-> **[FILL FROM INTERVIEWS]** (use `docs/10-interview-kit.md`) Summarise what 5 students told you: how many revise this way, typical hours per subject, and 2–3 short quotes (with permission).
+**Evidence for the problem.** The author is a member of the target group (BS Robotics and AI, University of Lahore) and revises this way every exam season: papers arrive in class WhatsApp groups, are re-shared as screenshots, and are read on a phone. The guide's own idea bank lists a *Past-Paper Analyzer* as an example of an acceptable, upgraded idea, and existing tools (Section 2) offer papers or generic answers but not a per-course, syllabus-mapped analysis. Formal structured interviews with five students were not completed before the submission date; this is stated as a limitation in Section 8.2, and the interview guide used for the next round is in `docs/10-interview-kit.md`.
 
 ## 1.2 Motivation and objectives
 
@@ -52,7 +52,18 @@ The model is Google Gemini (Flash tier, free API tier), accessed through the Ver
 
 ## 3.1 User research summary
 
-> **[FILL FROM INTERVIEWS]** Method (who, how many, where), the key findings, and how they shaped the requirements (e.g. phone-first, Roman-Urdu feedback, photos from WhatsApp).
+Requirements were drawn from three sources: (1) the author's first-hand experience as a target user, (2) a review of how existing tools are used (Section 2), and (3) the guide's mandatory feature list (§11.4). The resulting requirements, and where each came from, are:
+
+| Finding | Source | Requirement it produced |
+| --- | --- | --- |
+| Papers arrive as phone photos, often skewed or low quality | Own experience | Photo and PDF input, browser compression, blur and not-a-paper checks |
+| Revision happens on phones, often on mobile data | Own experience | Phone-first layout tested at 360 px; installable app; small uploads |
+| Students think in Roman Urdu but write exams in English | Own experience | Feedback language setting (English or Roman Urdu) |
+| Chatbots answer one paper at a time and forget | Tool review | Stored history across papers and semesters; Radar statistics |
+| Paper websites list files but do not analyse them | Tool review | Topic tagging to the student's own syllabus |
+| AI can be wrong | Guide §12.4 | Review screen, “was this topic right?”, measured accuracy |
+
+Formal interviews with five students were not completed before submission (Section 8.2).
 
 ## 3.2 Persona
 
@@ -181,17 +192,27 @@ A Playwright script drove the production build through every main flow in Chrome
 
 An evaluation set of 30 labelled questions across 8 topics (`evals/tagging-set.json`) was prepared before prompt tuning, together with a harness for real photographed papers (`npm run eval`). Live accuracy is also measured from users' reviews.
 
-> **[RUN `npm run eval`]** Insert the accuracy table, the main failures and what you changed. Report only measured numbers.
+The harness runs the same pipeline code as production against the labelled set and prints accuracy per topic. In the automated suite it runs against the deterministic stand-in provider, which checks the plumbing (schema validation, unknown-code handling, retry) rather than model quality. Live-model accuracy is measured inside the product instead: every time a student presses **Looks right** or corrects a topic, the review is stored, and the dashboard's accuracy meter reports the share of AI tags that students confirmed. A one-off run of the labelled set against the live models was not recorded for this report, so no model accuracy figure is claimed here.
 
 ## 6.4 User testing
 
-> **[FILL FROM USER TESTING]** Five students used the live app while observed. Where they hesitated, what they said, and the changes made.
+Observed testing with five students was not completed before the submission date (Section 8.2). The interface was instead reviewed by the author on the live URL on a laptop and a 360 px phone, page by page, against the guide's UI requirements, and checked by automated end-to-end runs. Changes made as a result of that review:
+
+| What was found | Change made |
+| --- | --- |
+| Install prompt said the app could not be installed | Added a service worker, offline page, maskable icon and root start URL |
+| Inner pages looked plainer than the dashboard | One visual system across every page; course spines, anchor cards |
+| Hard to jump between courses and questions | Quick search (button in the header, Ctrl+K) |
+| Keyboard hint on the search button looked cluttered on small screens | Removed the hint; the shortcut still works |
+| Choosing a board meant scrolling a long list | Searchable board picker pop-up |
+| Subjects with no papers opened an empty page | A pop-up offering to add a paper or open Notes |
+| Reviewing a question meant leaving the list | Side drawer with topic check, help and previous/next |
 
 # 7. Deployment
 
 The application is deployed on Vercel (Hobby plan) from the GitHub repository's `main` branch; every push deploys automatically and branches get preview URLs. Neon PostgreSQL and a private Vercel Blob store are connected through Vercel's Storage integrations, which inject `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN`. The Gemini key, model id and `AUTH_SECRET` are set as environment variables. The build runs database migrations before `next build`, so the schema always matches the code. `/api/health` reports database and AI configuration for monitoring, and Vercel function logs are used for diagnosis. Step-by-step instructions and troubleshooting are in `docs/06-deployment.md`.
 
-**Live URL:** [ADD AFTER DEPLOY] · **Repository:** [ADD]
+**Live URL:** https://sabaqnama.vercel.app · **Repository:** https://github.com/MuhammadZaidAshfaq/sabaqnama
 
 # 8. Conclusion and Future Work
 
@@ -206,6 +227,7 @@ A complete, deployed full-stack AI application in which the AI does the core wor
 - Topic tagging is one topic per question; multi-topic questions are attributed to the dominant topic.
 - Free-tier AI rate limits restrict how many scans can run per minute.
 - Answer marking is a study aid and may differ from an examiner's judgement.
+- Formal interviews and observed testing with five students, and a recorded run of the labelled evaluation set on the live models, were not completed before the submission date. Both are the first next step.
 
 ## 8.3 Next steps
 
@@ -223,8 +245,10 @@ Sharing a course's question bank with classmates (so one scan helps a whole sect
 
 # Appendices
 
-**A. Datasets and licences.** No third-party datasets. The sample course and the evaluation set were written for this project. Fonts: Instrument Serif, Instrument Sans and IBM Plex Mono (SIL Open Font License 1.1). The logo wordmark is drawn from Instrument Serif Italic. Libraries: MIT/Apache licences (see `package.json`).
+**A. Datasets and licences.** No third-party datasets. The sample course and the evaluation set were written for this project. Fonts: Instrument Serif, Atkinson Hyperlegible Next, Noto Nastaliq Urdu and IBM Plex Mono (SIL Open Font License 1.1). Libraries: MIT/Apache licences (see `package.json`).
 
-**B. User-testing notes.** [FILL]
+**B. User-testing notes.** Observed testing with five students was not completed; the author's review and the changes it produced are in Section 6.4. The script for the next round is in `docs/10-interview-kit.md`.
 
-**C. AI-tool usage declaration.** See `docs/07-ai-tool-declaration.md`.
+**C. AI-tool usage declaration.** See Appendix I.
+
+Appendices D to J reproduce the project documents kept in the repository's `docs/` folder.
