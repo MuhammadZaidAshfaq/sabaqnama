@@ -213,7 +213,7 @@ The harness runs the same pipeline code as production against the labelled set a
 
 | Model | Prompt version | Questions | Correct | Accuracy | Time |
 |---|---|---|---|---|---|
-| Groq `openai/gpt-oss-120b` | `2026-12-v2` | 30 | 30 | **100%** | 3.4 s (one call) |
+| Groq `openai/gpt-oss-120b` | `2026-12-v3` | 30 | 30 | **100%** | 3.3 s (one call) |
 
 This result needs care. The 30 questions were written by the developer, and each clearly belongs to one topic, so they test the easy case; real papers mix topics inside one question. The model also gave confidence 1.00 on every item, so on this set its confidence score does not separate easy questions from hard ones. Extraction from photographed papers (the vision step) was not measured, because no photographed papers with hand-written expected answers were added. The full table is in `docs/evaluation/results-2026-12-12-live.md`.
 

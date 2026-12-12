@@ -34,7 +34,7 @@ Measured on 12 December 2026 on the live app (`GET /api/eval`, which runs the sa
 
 | Version           | Model                      | Change                                              | Tagging accuracy   | Extraction | Notes |
 | ----------------- | -------------------------- | --------------------------------------------------- | ------------------ | ---------- | ----- |
-| v2 (`2026-12-v2`) | Groq `openai/gpt-oss-120b` | Prompts in `lib/prompts.js`; JSON-schema output     | **30/30 = 100.0%** | not measured | 3.4 s for all 30 in one call |
+| v3 (`2026-12-v3`) | Groq `openai/gpt-oss-120b` | Prompts in `lib/prompts.js`; JSON-schema output     | **30/30 = 100.0%** | not measured | 3.3 s for all 30 in one call |
 
 **How to read this honestly.**
 
