@@ -1,82 +1,7 @@
 import Link from "next/link";
 import { getSessionUser } from "@/lib/auth";
 import { Logo, EchoWordmark } from "@/components/Logo";
-
-function PaperVisual() {
-  const rows = [
-    { n: "Q1", t: "Compare BFS and DFS in terms of completeness and complexity.", m: 8 },
-    { n: "Q2", t: "Trace A* search from S to G using the heuristic table.", m: 10, hot: true },
-    { n: "Q3", t: "Apply alpha-beta pruning to the given game tree.", m: 10, warm: true },
-    { n: "Q4", t: "Model map-colouring of five districts as a CSP.", m: 8 },
-  ];
-  return (
-    <div className="relative mx-auto w-full max-w-[460px]">
-      <div className="absolute -right-3 top-6 hidden h-full w-full rotate-[3deg] rounded-2xl border border-line bg-card/70 sm:block" />
-      <div className="relative rounded-2xl border border-line bg-card p-5 shadow-lift sm:p-6">
-        <div className="flex items-center justify-between border-b border-dashed border-line-2 pb-3">
-          <div>
-            <div className="font-mono text-[12px] uppercase tracking-wider text-ink-3">
-              Final examination · Fall 2024
-            </div>
-            <div className="font-display text-[22px] leading-tight">AI-101 Introduction to AI</div>
-          </div>
-          <div className="font-mono text-[12px] text-ink-3">Marks: 50</div>
-        </div>
-        <ol className="mt-3 space-y-3">
-          {rows.map((r) => (
-            <li key={r.n} className="relative flex gap-3 text-[15px] leading-snug">
-              <span className="w-7 shrink-0 font-mono text-[13px] text-ink-3">{r.n}</span>
-              <span className="flex-1">
-                <span className={r.hot ? "marked" : ""}>{r.t}</span>
-              </span>
-              <span className="shrink-0 font-mono text-[13px] text-ink-3">[{r.m}]</span>
-              {r.hot && (
-                <svg
-                  className="pointer-events-none absolute -left-3 -top-2.5 h-[calc(100%+20px)] w-[calc(100%+20px)] overflow-visible"
-                  viewBox="0 0 100 40"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M10 6C36 1 82 1 95 9c7 9-3 25-45 28C17 39 2 33 3 21 4 12 14 7 26 5"
-                    fill="none"
-                    stroke="#ff5a36"
-                    strokeWidth="1.3"
-                    vectorEffect="non-scaling-stroke"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              )}
-            </li>
-          ))}
-        </ol>
-        <div className="mt-5 space-y-2 rounded-xl bg-paper p-3.5">
-          <div className="flex items-center justify-between text-[13px] font-medium text-ink-2">
-            <span>Exam Radar</span>
-            <span className="font-mono text-ink-3">5 papers</span>
-          </div>
-          {[
-            ["Informed Search and A*", 100, "bg-pen", "5/5"],
-            ["Adversarial Search", 100, "bg-pen", "5/5"],
-            ["Constraint Satisfaction", 83, "bg-warm", "4/5"],
-            ["Machine Learning Basics", 50, "bg-warm", "2/5"],
-          ].map(([name, w, c, f]) => (
-            <div key={name} className="flex items-center gap-2 text-[13.5px]">
-              <span className="w-40 shrink-0 truncate sm:w-44">{name}</span>
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper-2">
-                <span className={`block h-full rounded-full ${c}`} style={{ width: `${w}%` }} />
-              </span>
-              <span className="w-8 text-right font-mono text-[12px] text-ink-3">{f}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="absolute -left-2 -top-3 rotate-[-4deg] rounded-md bg-pen-dark px-2 py-1 font-mono text-[12px] font-medium text-white shadow-card sm:-left-6">
-        asked in 5 of 5 papers
-      </div>
-    </div>
-  );
-}
+import PaperVisual from "@/components/PaperVisual";
 
 const STEPS = [
   {
@@ -128,7 +53,7 @@ export default async function Landing() {
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-8 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24">
           <div>
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line-2 bg-card px-3 py-1 text-[13.5px] text-ink-2">
-              <span lang="ur" dir="rtl" className="text-ink">
+              <span lang="ur" dir="rtl" className="font-nastaliq translate-y-[1px] text-[16px] leading-none text-ink">
                 سبق نامہ
               </span>
               <span className="text-ink-3">·</span> “a book of lessons” — the ones your past papers keep
@@ -158,7 +83,8 @@ export default async function Landing() {
               )}
             </div>
             <p className="mt-4 text-[14px] text-ink-3">
-              For students in Pakistan — university, Matric, Intermediate, O and A Level · works on your phone
+              For students in Pakistan — university, Matric, Intermediate, O and A Level{" "}
+              <span className="whitespace-nowrap">· works on your phone</span>
             </p>
           </div>
           <PaperVisual />

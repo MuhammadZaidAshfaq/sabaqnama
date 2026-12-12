@@ -29,6 +29,13 @@ const mono = localFont({
   display: "swap",
   preload: false,
 });
+// Nastaliq, for the سبق نامہ wordmark only — not preloaded, since most pages never render Urdu.
+const nastaliq = localFont({
+  src: "./fonts/NotoNastaliqUrdu-400.woff2",
+  variable: "--font-nastaliq",
+  display: "swap",
+  preload: false,
+});
 
 export const metadata = {
   title: { default: "Sabaqnama — find the questions that come back", template: "%s · Sabaqnama" },
@@ -45,7 +52,10 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${serif.variable} ${sans.variable} ${mono.variable} ${nastaliq.variable}`}
+    >
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

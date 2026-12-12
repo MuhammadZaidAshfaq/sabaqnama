@@ -24,6 +24,7 @@
   --font-display: var(--font-serif), "Georgia", serif;
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-nastaliq: var(--font-nastaliq), "Noto Nastaliq Urdu", serif;
 
   --shadow-card: 0 1px 0 rgb(18 59 44 / 0.04), 0 1px 3px rgb(18 59 44 / 0.07);
   --shadow-lift: 0 1px 0 rgb(18 59 44 / 0.04), 0 10px 28px -10px rgb(18 59 44 / 0.22);
@@ -92,10 +93,89 @@ body {
   animation: sweep 1.4s ease-in-out infinite;
 }
 
+/* Faint paper-fibre texture (SVG turbulence noise), for a card that should feel tactile. */
+.paper-grain {
+  position: relative;
+  isolation: isolate;
+}
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.025;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 3D paper-stack tilt: a perspective scene plus a layer that tracks the pointer.
+   --tilt-x/--tilt-y are set from JS on pointer move; they default to 0 so the
+   card sits flat until a fine pointer is actually hovering it. */
+.tilt-scene {
+  perspective: 1400px;
+}
+.tilt-card {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .tilt-card {
+    transform: none !important;
+    transition: none;
+  }
+}
+
+/* Stroke-draw: a path animates in as if hand-drawn, using pathLength="1" so the
+   dash math is always 0–1 regardless of the path's real geometry. */
+@keyframes stroke-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.stroke-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: stroke-draw 0.7s 0.15s ease-out forwards;
+}
+
+/* Highlighter sweep: the mint/coral band grows in from the left, like a pen stroke. */
+@keyframes marked-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.marked-sweep {
+  animation: marked-sweep 0.6s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Exam Radar bars: width transitions from 0 to the real value once mounted (see PaperVisual.js). */
+.radar-bar {
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progress-sweep,
-  .animate-spin {
+  .animate-spin,
+  .stroke-draw,
+  .marked-sweep,
+  .radar-bar {
     animation: none;
+    transition: none;
+  }
+  .stroke-draw {
+    stroke-dashoffset: 0;
+  }
+  .marked-sweep {
+    clip-path: inset(0 0 0 0);
   }
 }
 

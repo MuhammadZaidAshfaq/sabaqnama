@@ -14,6 +14,8 @@ export function LogoMark({ className = "h-8 w-8", inverted = false }) {
   const echo = inverted ? PAPER : FOREST;
   return (
     <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
+      {/* Three stacked pages that fan out a little on hover (group-hover, from the parent
+          <Link>'s "group" class) — pure CSS, no JS, so there's nothing to measure or shift. */}
       <rect
         x="35"
         y="8"
@@ -24,6 +26,7 @@ export function LogoMark({ className = "h-8 w-8", inverted = false }) {
         stroke={echo}
         strokeWidth="2.4"
         opacity=".24"
+        className="origin-center transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:-translate-x-1.5 group-hover:-translate-y-1 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
       />
       <rect
         x="29"
@@ -35,16 +38,19 @@ export function LogoMark({ className = "h-8 w-8", inverted = false }) {
         stroke={echo}
         strokeWidth="2.4"
         opacity=".5"
+        className="origin-center transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:-rotate-1 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
       />
-      <rect x="23" y="28" width="62" height="80" rx="7" fill={page} />
-      <path d={S_GLYPH_PATH} transform="translate(39.5 101) scale(0.068)" fill={letter} />
-      <path
-        d="M77 58 C88 71 79 99 52 99 C29 99 21 85 27 71 C32 59 49 53 66 55"
-        stroke={CORAL}
-        strokeWidth="4"
-        strokeLinecap="round"
-        fill="none"
-      />
+      <g className="origin-center transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:translate-x-0.5 group-hover:rotate-1 motion-reduce:transition-none motion-reduce:group-hover:transform-none">
+        <rect x="23" y="28" width="62" height="80" rx="7" fill={page} />
+        <path d={S_GLYPH_PATH} transform="translate(39.5 101) scale(0.068)" fill={letter} />
+        <path
+          d="M77 58 C88 71 79 99 52 99 C29 99 21 85 27 71 C32 59 49 53 66 55"
+          stroke={CORAL}
+          strokeWidth="4"
+          strokeLinecap="round"
+          fill="none"
+        />
+      </g>
     </svg>
   );
 }
