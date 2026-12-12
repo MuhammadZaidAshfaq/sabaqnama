@@ -4,7 +4,7 @@
 
 Before every quiz, mid-term and final, university students in Pakistan revise from past papers that circulate as phone photos in class WhatsApp groups. To decide what to study, a student flips through five to ten papers per subject and tries to remember which topics repeat and how many marks they carry. This is slow, it has to be repeated every exam season, and it is unreliable: topics that recur across years are easy to miss, and practice is rarely aimed at the student's weakest high-value topics.
 
-> **[FILL FROM INTERVIEWS]** Summarise what 5 students told you: how many revise this way, typical hours per subject, and 2–3 short quotes (with permission).
+> **[FILL FROM INTERVIEWS]** (use `docs/10-interview-kit.md`) Summarise what 5 students told you: how many revise this way, typical hours per subject, and 2–3 short quotes (with permission).
 
 ## 1.2 Motivation and objectives
 
