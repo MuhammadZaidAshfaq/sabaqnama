@@ -4,7 +4,7 @@ import { Reveal } from "@/components/Reveal";
 import { ScanIllo, RadarIllo, PracticeIllo, MockIllo, EmptyIllo } from "@/components/Illustrations";
 
 export const metadata = {
-  title: "Brand guidelines · Sabaqnama",
+  title: "Brand guidelines",
   description: "Logo, colour, type, illustration, voice and motion rules for Sabaqnama.",
 };
 
