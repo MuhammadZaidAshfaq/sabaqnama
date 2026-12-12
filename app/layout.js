@@ -1,3 +1,4 @@
+import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable} ${nastaliq.variable}`}>
       <body className="min-h-dvh antialiased">
         <div className="ambient" aria-hidden="true" />
+        <RegisterServiceWorker />
         {children}
       </body>
     </html>

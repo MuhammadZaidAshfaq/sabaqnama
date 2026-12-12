@@ -5,14 +5,16 @@ export default function manifest() {
     short_name: "Sabaqnama",
     description:
       "Turns your past papers into a study plan: topics that repeat, practice questions and marking.",
-    start_url: "/dashboard",
+    id: "/",
+    start_url: "/",
+    scope: "/",
     display: "standalone",
     background_color: "#f6f5f0",
     theme_color: "#f6f5f0",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
-      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
