@@ -66,7 +66,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | Invalid output → retry once, then friendly error | ✅      | `runOn()` in `lib/ai.js`; TC-29 and the provider tests.                                                                                                                |
 | Prompt injection                                 | ✅      | Every prompt treats `<data>` content as material, never instructions; model output never runs code or queries.                                                         |
 | Disclaimer, confidence, "was this correct?"      | ✅      | Low-confidence flags, Looks right / correct buttons, "AI can be wrong" notes on tutor and marking.                                                                     |
-| Evaluation set (20–50 items)                     | ✅ / ⏳ | 30 labelled questions plus a harness (`npm run eval`). ⏳ Run it once with your Gemini/NVIDIA keys and put the real numbers in `docs/05-ai-evaluation.md`.             |
+| Evaluation set (20–50 items)                     | ✅      | 30 labelled questions; run on the live model 12 Dec 2026 via `/api/eval`: 30/30 = 100% (Groq GPT-OSS 120B). `docs/05-ai-evaluation.md`. |
 
 ## 6. Security, performance, quality (§13)
 
@@ -86,7 +86,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | Type                   | Status  | Evidence                                                                                         |
 | ---------------------- | ------- | ------------------------------------------------------------------------------------------------ |
 | Functional + API       | ✅      | 114 automated tests (Vitest), all passing; table in `docs/04-test-report.md`.                    |
-| AI evaluation          | ⏳      | Harness ready; real numbers need the live keys.                                                  |
+| AI evaluation          | ✅      | Tagging 30/30 on the live model; extraction from photos not measured.                           |
 | User testing (5 users) | ⏳      | Template in `docs/04-test-report.md`. Must be real students on the live URL.                     |
 | Device / browser       | ✅ / ⏳ | Chrome at 1366 px and 360 px. ⏳ A real phone on mobile data and a second browser, after deploy. |
 
@@ -118,4 +118,4 @@ Done: everything above marked ✅. The repository is public, so no instructor co
 
 Left out on purpose (the student chose not to include them, and nothing was invented): demo video, interviews with 5 students, user testing with 5 users. The report states these as limitations.
 
-Still open: the AI evaluation numbers (`npm run eval` with a provider key, then paste the real accuracy into `docs/05-ai-evaluation.md`), and a final check of Appendix B from a phone on mobile data.
+AI evaluation: done on the live app, 30/30 topic tagging (Groq GPT-OSS 120B). Phone check: done by the student (installed and running on a phone).

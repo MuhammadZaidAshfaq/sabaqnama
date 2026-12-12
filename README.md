@@ -68,7 +68,7 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 | Database           | **PostgreSQL on Neon** via **Drizzle ORM**                                                                             | Relational data (courses → papers → questions → topics). Joins and aggregates are needed for the Radar. Locally it uses **PGlite** (Postgres in WebAssembly), so no account is needed to develop or test.                                |
 | Auth               | Own sessions: **bcrypt** (cost 12) + signed **JWT** in an httpOnly cookie (`jose`)                                     | Small enough to explain line by line in the viva.                                                                                                                                                                                        |
 | File storage       | **Vercel Blob** (private store)                                                                                        | Serverless functions have no permanent disk. Pages are streamed back only to their owner.                                                                                                                                                |
-| AI                 | **Google Gemini** + **Groq** or **NVIDIA NIM** (optional text providers) through the **Vercel AI SDK** (`ai`, `@ai-sdk/google`, `@ai-sdk/openai-compatible`) | Gemini reads photos and PDFs; NVIDIA's Nemotron model handles the text tasks; each falls back to the other (and to Vercel AI Gateway) if it fails. Structured output validated against Zod schemas. All provider code is in `lib/ai.js`. |
+| AI                 | **Google Gemini** + **Groq** or **NVIDIA NIM** (optional text providers) through the **Vercel AI SDK** (`ai`, `@ai-sdk/google`, `@ai-sdk/openai-compatible`) | Gemini reads photos and PDFs; text tasks try Groq (GPT-OSS 120B) first, then NVIDIA, Gemini and Vercel AI Gateway, within a 52-second budget per request. Structured output validated against Zod schemas. All provider code is in `lib/ai.js`. |
 | Validation         | **Zod**                                                                                                                | Every request body and every AI response is validated.                                                                                                                                                                                   |
 | Charts             | Recharts                                                                                                               | Practice-score chart on the dashboard.                                                                                                                                                                                                   |
 | Tests              | Vitest (113 tests) + Playwright end-to-end run                                                                         | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                  |
@@ -108,7 +108,7 @@ Other AI features: syllabus → topics, re-tagging, practice generation (grounde
 
 - Prompts: `lib/prompts.js` (versioned, `PROMPT_VERSION`)
 - Provider code: `lib/ai.js`. **Two providers, each doing what it's best at:** Gemini reads the paper photos and PDFs (vision), and NVIDIA NIM (`nvidia/llama-3.3-nemotron-super-49b-v1.5`) does the text tasks (topics, tagging, practice, mocks, marking, tutor). If a provider fails (outage, quota, invalid output twice), the task is retried on the next configured provider, and the model that actually answered is saved with the result. `GET /api/health` shows which providers are active.
-- Evaluation: `npm run eval` → [docs/05-ai-evaluation.md](docs/05-ai-evaluation.md)
+- Evaluation: **30/30 (100%) topic tagging** on the labelled set, run on the live model (Groq `openai/gpt-oss-120b`, 12 Dec 2026, `GET /api/eval` while signed in). Extraction from photos not yet measured. Details: [docs/05-ai-evaluation.md](docs/05-ai-evaluation.md)
 
 ## Run locally
 
@@ -122,7 +122,7 @@ npm run dev                     # http://localhost:3000
 
 - Leave `DATABASE_URL` empty and a local Postgres (PGlite) is created in `.data/` automatically.
 - No AI key yet? Set `AI_PROVIDER=mock` to click through every screen with a deterministic stand-in.
-- `npm test` runs the 48 automated tests. `npm run lint` runs ESLint (0 problems). `npm run eval` runs the AI evaluation.
+- `npm test` runs the 114 automated tests. `npm run lint` runs ESLint (0 problems). `npm run eval` runs the AI evaluation.
 
 ## Test account
 

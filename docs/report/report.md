@@ -209,7 +209,13 @@ After deployment the live URL was checked in Chrome on a laptop and at a 360 px 
 
 An evaluation set of 30 labelled questions across 8 topics (`evals/tagging-set.json`) was prepared before prompt tuning, together with a harness for real photographed papers (`npm run eval`). Live accuracy is also measured from users' reviews.
 
-The harness runs the same pipeline code as production against the labelled set and prints accuracy per topic. In the automated suite it runs against the deterministic stand-in provider, which checks the plumbing (schema validation, unknown-code handling, retry) rather than model quality. Live-model accuracy is measured inside the product instead: every time a student presses **Looks right** or corrects a topic, the review is stored, and the dashboard's accuracy meter reports the share of AI tags that students confirmed. A one-off run of the labelled set against the live models was not recorded for this report, so no model accuracy figure is claimed here.
+The harness runs the same pipeline code as production against the labelled set and prints accuracy per topic. In the automated suite it runs against the deterministic stand-in provider, which checks the plumbing (schema validation, unknown-code handling, retry) rather than model quality. Live-model accuracy is measured inside the product instead: every time a student presses **Looks right** or corrects a topic, the review is stored, and the dashboard's accuracy meter reports the share of AI tags that students confirmed. The labelled set was also run once against the live model on 12 December 2026, through `GET /api/eval` on the deployed app (the same `tagQuestions()` function the app uses):
+
+| Model | Prompt version | Questions | Correct | Accuracy | Time |
+|---|---|---|---|---|---|
+| Groq `openai/gpt-oss-120b` | `2026-12-v2` | 30 | 30 | **100%** | 3.4 s (one call) |
+
+This result needs care. The 30 questions were written by the developer, and each clearly belongs to one topic, so they test the easy case; real papers mix topics inside one question. The model also gave confidence 1.00 on every item, so on this set its confidence score does not separate easy questions from hard ones. Extraction from photographed papers (the vision step) was not measured, because no photographed papers with hand-written expected answers were added. The full table is in `docs/evaluation/results-2026-12-12-live.md`.
 
 ## 6.4 User testing
 
@@ -235,7 +241,7 @@ The application is deployed on Vercel (Hobby plan) from the GitHub repository's 
 
 ## 8.1 What was achieved
 
-A complete, deployed full-stack AI application in which the AI does the core work: it reads past papers, maps questions to the syllabus, writes grounded practice and full mock papers, marks answers, and tutors a stuck student step by step. It is wrapped in the engineering the guide asks for: validation before spending, verified structured output, graceful failure and retry, per-user limits, stored history, a statistics-based dashboard, measured accuracy and a correction feedback loop. The AI depth meets Level 3, with Level-4 elements (measured accuracy, feedback loop).
+A complete, deployed full-stack AI application in which the AI does the core work: it reads past papers, maps questions to the syllabus, writes grounded practice and full mock papers, marks answers, and tutors a stuck student step by step. It is wrapped in the engineering the guide asks for: validation before spending, verified structured output, graceful failure and retry, per-user limits, stored history, a statistics-based dashboard, measured accuracy (30/30 on the labelled tagging set with the live model) and a correction feedback loop. The AI depth meets Level 3, with Level-4 elements (measured accuracy, feedback loop).
 
 ## 8.2 Limitations (honest)
 
@@ -244,7 +250,7 @@ A complete, deployed full-stack AI application in which the AI does the core wor
 - Topic tagging is one topic per question; multi-topic questions are attributed to the dominant topic.
 - Free-tier AI rate limits restrict how many scans can run per minute.
 - Answer marking is a study aid and may differ from an examiner's judgement.
-- Formal interviews and observed testing with five students, and a recorded run of the labelled evaluation set on the live models, were not completed before the submission date. Both are the first next step.
+- Formal interviews and observed testing with five students were not completed before the submission date. The live evaluation covered topic tagging only; extraction accuracy on real photographed papers is still unmeasured. Both are the first next step.
 
 ## 8.3 Next steps
 

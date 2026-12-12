@@ -30,12 +30,18 @@ The sample course is excluded, so this number only ever comes from real AI outpu
 
 ## Results
 
-> ⏳ **Fill in after running `npm run eval` with your key.** Paste the accuracy and the most interesting failures here. Never type numbers you didn't measure.
+Measured on 12 December 2026 on the live app (`GET /api/eval`, which runs the same `tagQuestions()` the app uses on the fixed 30-question set). Full table: `docs/evaluation/results-2026-12-12-live.md`.
 
-| Version           | Change                                           | Tagging accuracy | Extraction (questions found / expected) | Notes |
-| ----------------- | ------------------------------------------------ | ---------------- | --------------------------------------- | ----- |
-| v1 (`2026-12-v1`) | Initial prompts in `lib/prompts.js`              | _run eval_       | _run eval_                              |       |
-| v2                | _what you changed after reading the v1 failures_ |                  |                                         |       |
+| Version           | Model                      | Change                                              | Tagging accuracy   | Extraction | Notes |
+| ----------------- | -------------------------- | --------------------------------------------------- | ------------------ | ---------- | ----- |
+| v2 (`2026-12-v2`) | Groq `openai/gpt-oss-120b` | Prompts in `lib/prompts.js`; JSON-schema output     | **30/30 = 100.0%** | not measured | 3.4 s for all 30 in one call |
+
+**How to read this honestly.**
+
+- The set has 30 questions and 8 topics, written by the developer in the style of AI-101 papers before the prompts were tuned. Each question clearly belongs to one topic, so this measures the easy case. Real papers have mixed questions ("explain A* and compare it with BFS") that are harder.
+- The model gave confidence 1.00 on every question, so its confidence score does not separate easy from hard questions here. The app still shows "check this tag" below 0.6 and counts every human correction.
+- Extraction from photos (the vision step, on Gemini) was not measured: no photographed papers with hand-written expected answers have been added to `evals/extraction/` yet.
+- The live accuracy below (section B) is the better long-term measure, because it comes from real papers and real corrections.
 
 ### Failure analysis template
 
