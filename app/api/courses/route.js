@@ -25,12 +25,14 @@ export const GET = route(async (req) => {
       university: c.university,
       degree: c.degree,
       createdAt: c.createdAt,
-      topicCount: sql`(select count(*) from topics t where t.course_id = ${c.id})`.mapWith(Number),
+      topicCount: sql`(select count(*) from topics t where t.course_id = "courses"."id")`.mapWith(Number),
       paperCount:
-        sql`(select count(*) from papers p where p.course_id = ${c.id} and p.status = 'ready')`.mapWith(
+        sql`(select count(*) from papers p where p.course_id = "courses"."id" and p.status = 'ready')`.mapWith(
           Number,
         ),
-      questionCount: sql`(select count(*) from questions q where q.course_id = ${c.id})`.mapWith(Number),
+      questionCount: sql`(select count(*) from questions q where q.course_id = "courses"."id")`.mapWith(
+        Number,
+      ),
     })
     .from(c)
     .where(eq(c.userId, user.id))

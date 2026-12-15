@@ -30,7 +30,7 @@ export const GET = route(async (req) => {
       errorMessage: p.errorMessage,
       totalMarks: p.totalMarks,
       pageCount: sql`jsonb_array_length(${p.files})`.mapWith(Number),
-      questionCount: sql`(select count(*) from questions q where q.paper_id = ${p.id})`.mapWith(Number),
+      questionCount: sql`(select count(*) from questions q where q.paper_id = "papers"."id")`.mapWith(Number),
       createdAt: p.createdAt,
     })
     .from(p)

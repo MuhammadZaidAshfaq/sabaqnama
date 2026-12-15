@@ -33,7 +33,9 @@ export const GET = route(async (req) => {
       score: m.score,
       createdAt: m.createdAt,
       submittedAt: m.submittedAt,
-      itemCount: sql`(select count(*) from mock_items i where i.mock_id = ${m.id})`.mapWith(Number),
+      itemCount: sql`(select count(*) from mock_items i where i.mock_id = "mock_papers"."id")`.mapWith(
+        Number,
+      ),
     })
     .from(m)
     .where(and(eq(m.courseId, courseId), eq(m.userId, user.id)))

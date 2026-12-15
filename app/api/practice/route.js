@@ -25,8 +25,12 @@ export const GET = route(async (req) => {
       topicId: p.topicId,
       topicName: schema.topics.name,
       createdAt: p.createdAt,
-      attemptCount: sql`(select count(*) from attempts a where a.practice_id = ${p.id})`.mapWith(Number),
-      bestScore: sql`(select max(a.score) from attempts a where a.practice_id = ${p.id})`.mapWith(Number),
+      attemptCount:
+        sql`(select count(*) from attempts a where a.practice_id = "practice_items"."id")`.mapWith(Number),
+      bestScore:
+        sql`(select max(a.score) from attempts a where a.practice_id = "practice_items"."id")`.mapWith(
+          Number,
+        ),
     })
     .from(p)
     .leftJoin(schema.topics, eq(p.topicId, schema.topics.id))
