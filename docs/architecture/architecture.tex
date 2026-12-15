@@ -6,6 +6,7 @@
 \usepackage{mathpazo}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{adjustbox}
 \usetikzlibrary{positioning,fit,calc,arrows.meta,backgrounds}
 \pagestyle{empty}
 
@@ -30,7 +31,7 @@
 
 \begin{document}
 \centering
-\resizebox{0.98\textwidth}{!}{%
+\begin{adjustbox}{max width=0.98\textwidth, max totalheight=0.96\textheight}%
 \begin{tikzpicture}[node distance=2.5mm]
 
 \node[font=\Huge, text=ink] at (11.2,4.1) {Sabaqnama \textemdash{} System Architecture};
@@ -46,10 +47,10 @@
 
 % ---------- 2. Extraction
 \node[main, right=1.5cm of in] (ex) {Question\\[-2pt]Extraction};
-\node[ai, below=of ex] (e1) {Gemini Vision\\[-2pt](multimodal LLM)};
-\node[sub, below=of e1] (e2) {Transcribe text,\\[-2pt]marks \& type};
+\node[ai, below=of ex] (e1) {Gemini Vision: papers\\[-2pt]\& handwritten answers};
+\node[sub, below=of e1] (e2) {Transcribe text, marks,\\[-2pt]type \& \LaTeX{} maths};
 \node[sub, below=of e2] (e3) {Legibility \&\\[-2pt]not-a-paper check};
-\node[sub, below=of e3] (e4) {Clean \& de-duplicate};
+\node[sub, below=of e3] (e4) {De-duplicate \&\\[-2pt]shared-library match};
 
 % ---------- 3. Tagging
 \node[main, right=1.5cm of ex] (tg) {Syllabus Topic\\[-2pt]Tagging};
@@ -62,15 +63,16 @@
 \node[main, right=1.5cm of tg] (rd) {Exam Radar\\[-2pt]Analytics};
 \node[sub, below=of rd] (r1) {Topic $\times$ paper heatmap};
 \node[sub, below=of r1] (r2) {Recency-weighted\\[-2pt]chance};
-\node[sub, below=of r2] (r3) {Study-next ranking};
-\node[sub, below=of r3] (r4) {3D topic constellation};
+\node[sub, below=of r2] (r3) {Exam-day plan \&\\[-2pt]study-next ranking};
+\node[sub, below=of r3] (r4) {Mastery rings \&\\[-2pt]3D constellation};
 
 % ---------- 5. Output
 \node[main, right=1.5cm of rd] (out) {Study\\[-2pt]Outputs};
 \node[ai, below=of out] (o1) {Practice questions\\[-2pt]+ marking guide};
-\node[ai, below=of o1] (o2) {Point-by-point\\[-2pt]AI marking};
-\node[ai, below=of o2] (o3) {Timed mock exams};
-\node[ai, below=of o3] (o4) {Step-by-step tutor};
+\node[ai, below=of o1] (o2) {Red-pen AI marking\\[-2pt](typed or photo)};
+\node[ai, below=of o2] (o3) {Timed mocks\\[-2pt]+ focus mode};
+\node[ai, below=of o3] (o4) {Streaming\\[-2pt]step-by-step tutor};
+\node[sub, below=of o4] (o5) {Spaced review \textperiodcentered{}\\[-2pt]challenges \textperiodcentered{} Wrapped};
 
 % groups
 \begin{scope}[on background layer]
@@ -78,7 +80,7 @@
   \node[group, fit=(ex)(e4)] (G2) {};
   \node[group, fit=(tg)(t4)] (G3) {};
   \node[group, fit=(rd)(r4)] (G4) {};
-  \node[group, fit=(out)(o4)] (G5) {};
+  \node[group, fit=(out)(o5)] (G5) {};
 \end{scope}
 \node[gtitle] at (G1.north) {User \& Input};
 \node[gtitle] at (G2.north) {AI Extraction};
@@ -93,25 +95,25 @@
 \draw[flow] (r4.east) -- ++(0.55,0) |- (out.west);
 
 % feedback loop
-\coordinate (lb) at ($(G3.south)+(0,-0.75)$);
-\draw[loop] (G5.south) -- ++(0,-0.75) -- (lb) -- (G3.south);
-\node[font=\small\itshape, text=pen, fill=white, inner sep=2pt] at ($(G4.south)+(0,-0.75)$)
+\draw[loop] (G5.south) -- ++(0,-0.75) -| (G3.south);
+\node[font=\small\itshape, text=pen, fill=white, inner sep=2pt] at ($(G4.south |- G5.south)+(0,-0.75)$)
   {student review: ``Looks right'' / ``Fix topic'' $\rightarrow$ next tagging prompt};
 \draw[loop] ($(G2.south)+(0.9,0)$) -- ++(0,-0.75) node[anchor=north west, xshift=-3pt, font=\small\itshape, text=pen, align=left] {invalid JSON: retry once,\\[-2pt]then next provider} ;
 
 % ---------- Infrastructure
-\node[main, minimum width=4.6cm, minimum height=1.9cm, font=\normalfont\large] (fe) at (0.5,-10.6)
-  {\textbf{Frontend}\\[-1pt]{\small(Next.js 16 \textperiodcentered{} React 19}\\[-3pt]{\small Tailwind CSS v4 \textperiodcentered{} Three.js)}};
+\node[main, minimum width=4.6cm, minimum height=1.9cm, font=\normalfont\large] (fe) at (0.5,-11.1)
+  {\textbf{Frontend}\\[-1pt]{\small(Next.js 16 \textperiodcentered{} React 19}\\[-3pt]{\small Tailwind v4 \textperiodcentered{} Three.js \textperiodcentered{} KaTeX}\\[-3pt]{\small PWA offline \textperiodcentered{} night \textperiodcentered{} Urdu)}};
 \node[main, minimum width=4.6cm, minimum height=1.9cm, font=\normalfont\large, right=2.3cm of fe] (be)
   {\textbf{Backend}\\[-1pt]{\small(Node.js route handlers}\\[-3pt]{\small on Vercel Functions)}};
 \node[sub, minimum width=7.4cm, right=1.4cm of be, yshift=1.05cm] (b1) {AI router: Vercel AI SDK, Zod schemas, fallback\\[-2pt]Groq $\rightarrow$ NVIDIA $\rightarrow$ Gemini $\rightarrow$ AI Gateway, 52 s budget};
-\node[sub, minimum width=7.4cm, below=of b1] (b2) {Data: Neon PostgreSQL + Drizzle ORM,\\[-2pt]Vercel Blob (private paper photos)};
+\node[sub, minimum width=7.4cm, below=of b1] (b2) {Data: Neon PostgreSQL + Drizzle ORM (reviews, challenges),\\[-2pt]Vercel Blob (private paper photos)};
 \node[sub, minimum width=7.4cm, below=of b2] (b3) {Security: bcrypt, signed httpOnly cookie,\\[-2pt]env-var secrets, per-user data, 30 credits / day};
+\node[sub, minimum width=7.4cm, below=of b3] (b4) {Observability: model + latency per AI call,\\[-2pt]public \texttt{/status} page \textperiodcentered{} GitHub Actions CI};
 \draw[flow] (fe) -- node[above, font=\small] {HTTPS /api} (be);
-\foreach \b in {b1,b2,b3} \draw[api] (be.east) -- (\b.west);
+\foreach \b in {b1,b2,b3,b4} \draw[api] (be.east) -- (\b.west);
 
 \begin{scope}[on background layer]
-  \node[group, fit=(fe)(be)(b1)(b3), inner sep=9pt] (G6) {};
+  \node[group, fit=(fe)(be)(b1)(b4), inner sep=9pt] (G6) {};
 \end{scope}
 \node[font=\scshape\small, text=ink, anchor=south] at ($(G6.south)+(0,0.12)$) {Backend Infrastructure \textperiodcentered{} Vercel};
 
@@ -128,7 +130,8 @@
   \tikz[baseline=-0.6ex]\node[draw=ink, fill=white, minimum width=0.9cm, minimum height=0.32cm, inner sep=0]{}; Main component\\[3pt]
   \tikz[baseline=-0.6ex]\node[draw=ink!80, fill=sub, minimum width=0.9cm, minimum height=0.32cm, inner sep=0]{}; Sub-component\\[3pt]
   \tikz[baseline=-0.6ex]\node[draw=brand, fill=brand, minimum width=0.9cm, minimum height=0.32cm, inner sep=0]{}; AI model call};
-\end{tikzpicture}}
+\end{tikzpicture}%
+\end{adjustbox}
 
 \newpage
 % ===================== Page 2: tech stack =====================
@@ -140,7 +143,7 @@
   aichip/.style={chip, fill=brand, draw=brand, text=white},
 }
 \centering
-\resizebox{!}{0.95\textheight}{%
+\begin{adjustbox}{max width=0.98\textwidth, max totalheight=0.95\textheight}%
 \begin{tikzpicture}
 \node[font=\Huge, text=ink] at (12,2.2) {Sabaqnama \textemdash{} Tech Stack};
 \node[font=\normalsize\itshape, text=ink!75] at (12,1.35) {Path A from the project guide: one Next.js project, Node.js backend, deployed on Vercel};
@@ -152,14 +155,16 @@
 \newcommand{\cc}[1]{\tikz[baseline=-0.6ex]\node[chip]{#1};\hspace{4pt}}
 \newcommand{\ai}[1]{\tikz[baseline=-0.6ex]\node[aichip]{#1};\hspace{4pt}}
 
-\row{1}{Frontend}{\cc{Next.js 16 App Router}\cc{React 19}\cc{Tailwind CSS v4}\cc{Three.js + React Three Fiber}\cc{Recharts}\cc{Installable PWA}}
-\row{2}{Backend}{\cc{Node.js route handlers (app/api)}\cc{Vercel Functions}\cc{Zod validation}\cc{Daily AI credits}\cc{Safe error handling}}
+\row{1}{Frontend}{\cc{Next.js 16 App Router}\cc{React 19}\cc{Tailwind CSS v4}\cc{Three.js + React Three Fiber}\cc{Recharts}\cc{next/og share cards}}
+\row{2}{Backend}{\cc{Node.js route handlers (app/api)}\cc{Vercel Functions}\cc{Zod validation}\cc{Daily AI credits}\cc{NDJSON streaming}\cc{Spaced-repetition scheduler}}
 \row{3}{AI}{\ai{Vercel AI SDK}\ai{Gemini (vision + text)}\ai{Groq GPT-OSS 120B / 20B}\ai{NVIDIA NIM}\ai{Vercel AI Gateway}}
 \row{4}{Data \& Storage}{\cc{Neon PostgreSQL}\cc{Drizzle ORM + migrations}\cc{Vercel Blob (private)}\cc{PGlite for local dev \& tests}}
 \row{5}{Auth \& Security}{\cc{bcrypt (cost 12)}\cc{Signed JWT in httpOnly cookie (jose)}\cc{Per-user access checks}\cc{Login rate limit}}
-\row{6}{Quality \& Ops}{\cc{Vitest (115 tests)}\cc{Playwright end-to-end}\cc{ESLint + Prettier}\cc{AI evaluation set (30/30)}\cc{GitHub $\rightarrow$ Vercel auto-deploy}}
+\row{6}{Experience}{\cc{Ink \& Paper motion system}\cc{View Transitions}\cc{KaTeX maths}\cc{Night mode}\cc{Urdu (RTL)}\cc{Offline practice (PWA)}}
+\row{7}{Quality \& Ops}{\cc{Vitest (149 tests)}\cc{Playwright end-to-end}\cc{axe-core (0 violations)}\cc{Lighthouse 100}\cc{AI evaluation (30/30)}\cc{GitHub Actions CI $\rightarrow$ Vercel}}
 
-\node[anchor=north west, font=\small\itshape, text=ink!75, align=left] at (0,-15.0)
+\node[anchor=north west, font=\small\itshape, text=ink!75, align=left] at (0,-17.45)
   {Green chips are AI components. All provider code lives in \textup{\texttt{lib/ai.js}} and all prompts in \textup{\texttt{lib/prompts.js}} (versioned).};
-\end{tikzpicture}}
+\end{tikzpicture}%
+\end{adjustbox}
 \end{document}

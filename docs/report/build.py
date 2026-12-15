@@ -25,8 +25,13 @@ screens = img("s03-radar.png","Figure 4. Exam Radar: Study next and the topic ×
   img("s12-settings.png","Figure 14. Settings: profile, where you study, feedback language.") + \
   '<div class="two">' + img("m11-dashboard.png","Figure 15. Dashboard on a 360-390 px phone.") + img("m12-radar.png","Figure 16. Exam Radar on a phone.") + img("m13-question-bank.png","Figure 17. Question bank on a phone.") + '</div>'
 
+v2 = img("v2-red-pen-marking.png","Figure 18. Red-pen marking on the live site (Groq): ticks per marking point, a score ring and the spaced-review chip.") + \
+  img("v2-plan-mastery.png","Figure 19. Exam Radar in v2: exam-day plan and mastery rings.") + \
+  '<div class="two">' + img("v2-night-radar.png","Figure 20. Night mode.") + img("v2-urdu-dashboard.png","Figure 21. Urdu interface, right to left.") + '</div>' + \
+  img("v2-welcome-tour.png","Figure 22. First-time tour on a new account.")
+
 html_body = markdown.markdown(md, extensions=["tables", "fenced_code"])
-html_body = html_body.replace("<p>{{ARCH}}</p>", arch).replace("<p>{{STACK}}</p>", stack).replace("<p>{{PIPE}}</p>", pipe).replace("<p>{{SCREENS}}</p>", screens)
+html_body = html_body.replace("<p>{{ARCH}}</p>", arch).replace("<p>{{STACK}}</p>", stack).replace("<p>{{PIPE}}</p>", pipe).replace("<p>{{SCREENS}}</p>", screens).replace("<p>{{V2}}</p>", v2)
 html_body = re.sub(r"<h1>", '<h1 class="chapter">', html_body)
 
 icon = base64.b64encode((here.parent.parent / "public" / "icon-512.png").read_bytes()).decode()

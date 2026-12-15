@@ -30,11 +30,12 @@ The sample course is excluded, so this number only ever comes from real AI outpu
 
 ## Results
 
-Measured on 12 December 2026 on the live app (`GET /api/eval`, which runs the same `tagQuestions()` the app uses on the fixed 30-question set). Full table: `docs/evaluation/results-2026-12-12-live.md`.
+Measured on the live app (`GET /api/eval`, which runs the same `tagQuestions()` the app uses on the fixed 30-question set): first on 12 December 2026 (full per-question table: `docs/evaluation/results-2026-12-12-live.md`), and again on 16 December 2026 after prompt v4 (`docs/evaluation/results-2026-12-16-live-v4.md`).
 
-| Version           | Model                      | Change                                              | Tagging accuracy   | Extraction | Notes |
-| ----------------- | -------------------------- | --------------------------------------------------- | ------------------ | ---------- | ----- |
-| v3 (`2026-12-v3`) | Groq `openai/gpt-oss-120b` | Prompts in `lib/prompts.js`; JSON-schema output     | **30/30 = 100.0%** | not measured | 3.3 s for all 30 in one call |
+| Version           | Model                      | Change                                                                | Tagging accuracy   | Extraction   | Notes                                         |
+| ----------------- | -------------------------- | --------------------------------------------------------------------- | ------------------ | ------------ | --------------------------------------------- |
+| v3 (`2026-12-v3`) | Groq `openai/gpt-oss-120b` | Prompts in `lib/prompts.js`; JSON-schema output                       | **30/30 = 100.0%** | not measured | 3.3 s for all 30 in one call                  |
+| v4 (`2026-12-v4`) | Groq `openai/gpt-oss-120b` | Maths written as LaTeX between `$…$`; handwritten-answer prompt added | **30/30 = 100.0%** | not measured | 3.0 s; no wrong items, lowest confidence 1.00 |
 
 **How to read this honestly.**
 

@@ -1,9 +1,12 @@
 # Sabaqnama · سبق نامہ
 
+[![CI](https://github.com/MuhammadZaidAshfaq/sabaqnama/actions/workflows/ci.yml/badge.svg)](https://github.com/MuhammadZaidAshfaq/sabaqnama/actions/workflows/ci.yml) · [Live status](https://sabaqnama.vercel.app/status) · PageSpeed 100 / 100 / 100 / 100 (mobile and desktop)
+
 **Find the questions that come back.** For students in Pakistan (university, Matric, Intermediate, O and A Level) who revise from scattered past papers, Sabaqnama is a mobile-friendly web app that reads photos of past papers, tags every question to the course syllabus, and shows which topics keep coming back. It then writes fresh practice questions in the same style and marks your answers. Unlike flipping through WhatsApp photos or asking a chatbot one paper at a time, it remembers your whole course across papers and semesters, and it learns from your corrections.
 
 **Live app:** https://sabaqnama.vercel.app  
-**Source:** https://github.com/MuhammadZaidAshfaq/sabaqnama
+**Source:** https://github.com/MuhammadZaidAshfaq/sabaqnama  
+**Status page:** https://sabaqnama.vercel.app/status (AI calls, success rate and latency per model, refreshed every minute)
 
 **Test account:** `demo@sabaqnama.app` / `Sabaqnama-demo-2026` (register it on the live site, then open the sample course; see "Test account" below)
 
@@ -41,6 +44,43 @@ Before every quiz, mid and final, students collect past papers from class WhatsA
 
 BS students at Pakistani universities (first persona: a BS AI / Robotics student at the University of Lahore) who revise on their phones from photographed papers. They want to know what to study next, and they want feedback in English or Roman Urdu.
 
+## What's new in v2: study loop, motion and polish
+
+| Red-pen marking (live, Groq)                                | Exam-day plan + mastery rings                             | Night mode                                         |
+| ----------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------- |
+| ![Red-pen marking](docs/screenshots/v2-red-pen-marking.png) | ![Plan and mastery](docs/screenshots/v2-plan-mastery.png) | ![Night mode](docs/screenshots/v2-night-radar.png) |
+
+| Urdu interface (RTL)                                      | First-time tour                                       |
+| --------------------------------------------------------- | ----------------------------------------------------- |
+| ![Urdu dashboard](docs/screenshots/v2-urdu-dashboard.png) | ![Welcome tour](docs/screenshots/v2-welcome-tour.png) |
+
+**Study features**
+
+- **Handwritten answers**: photograph your answer sheet; Gemini Vision reads it into the answer box, you check it, then it is marked. The photo is not stored.
+- **Spaced repetition**: a question you lose marks on comes back after 1, 3 and 7 days (Pakistan time) until you get full marks; "Due for review" sits on the dashboard.
+- **Exam-day plan**: set your exam date and the Radar spreads likely-and-weak topics over the days left, with a mock two days before and a light last day. Today's slice is on the dashboard.
+- **Streaming tutor**: the step-by-step help writes itself in as the model thinks (NDJSON stream over `streamText`), instead of a spinner.
+- **Shared library de-duplication**: a paper whose questions overlap 60%+ (word-shingle Jaccard) with one already in the library is refused, with a link to the existing one.
+- **Challenge a friend**: snapshot 3 practice questions into an 8-character link; friends sign up, answer, get marked by AI and land on a scoreboard.
+- **Exam Wrapped**: a share card (1080×1350 PNG, `next/og`) with your questions practised, best topic, longest streak and Radar accuracy.
+- **Maths formatting**: extraction, practice, marking and the tutor write maths as LaTeX between `$…$`; it renders with KaTeX (loaded only when a page has maths).
+
+**Design language: "Ink & Paper"**
+
+- One motion system (`--ease-ink`, 150/250/500 ms, 55 ms stagger). Every course tab opens differently: Radar focuses in from blur, Papers deal like cards, Practice writes on line by line, Mocks flip up, Syllabus inks in. Direction follows the tab you came from.
+- Marking appears as **red-pen ticks** drawn point by point, a score ring that fills, and confetti plus an optional chime/vibration on fresh full marks.
+- Scanning shows the photo with a **scan sweep** while question slips lift out; loading states are **ruled-paper lines**, not spinners.
+- Course cards **grow into the course page** (React `<ViewTransition>` shared-element morph); page titles get a hand-drawn coral underline; numbers count up.
+- **Night mode** (day / night / match phone), **Urdu interface** (Naskh body, Nastaliq headings, right-to-left), **focus mode** for mocks (full screen, chrome hidden, other questions dimmed), **Ctrl+K command bar** with course actions, a 3-step **first-time tour**, and **offline practice** (the last 30 questions work with no signal; drafts are kept and offered back).
+- Everything respects `prefers-reduced-motion`.
+
+**Quality and speed**
+
+- **PageSpeed Insights on the live site (16 Dec 2026):** 100 Performance, 100 Accessibility, 100 Best Practices, 100 SEO on both mobile (LCP 1.1 s, TBT 10 ms, CLS 0) and desktop (LCP 0.3 s, TBT 0 ms). The 3D hero only loads on large screens with a mouse, after the first interaction.
+- **axe-core**: 0 violations across 17 screens in day mode and 6 in night mode.
+- **GitHub Actions CI** runs lint, 149 tests and a production build on every push.
+- **AI evaluation on prompt v4:** 30/30 topic tagging, 3.0 s, live model `groq:openai/gpt-oss-120b`.
+
 ## Key features
 
 |     | Feature                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -51,7 +91,7 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 | 🏷️  | **Syllabus tagging**: paste a course outline and AI lists the topics. Every question is matched to one topic.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 📡  | **Exam Radar**: a topic × paper heatmap, a recency-weighted "chance", average marks, and topics never asked.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | 🎯  | **Study next**: ranks topics by _chance × marks × (1 − your mastery)_.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ✍️  | **Practice and marking**: new questions in your examiner's style with a marking guide. Point-by-point marking, with feedback in English or Roman Urdu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ✍️  | **Practice and marking**: new questions in your examiner's style with a marking guide. Point-by-point red-pen marking of typed or photographed answers, with feedback in English or Roman Urdu. Missed questions come back for spaced review.                                                                                                                                                                                                                                                                                                                                                                                  |
 | 📝  | **Mock exams**: generate a full paper with the same structure as your latest real paper, aimed at likely topics, weak topics or the whole syllabus. Or build your own paper from real past questions. Sit it at home with a timer and autosave, or print it, then get it marked. Results feed your Exam Radar.                                                                                                                                                                                                                                                                                                                 |
 | 🧑‍🏫  | **Stuck? Get help**: a step-by-step tutor on any question. You get the concept, then 3 hints one at a time, then the worked steps, final answer, common mistakes and a check question. It's locked during a running mock test.                                                                                                                                                                                                                                                                                                                                                                                                 |
 | 🔁  | **Feedback loop**: confirm or correct tags. Corrections become examples for the next paper, and accuracy is measured from your reviews.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -73,13 +113,13 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 | AI                 | **Google Gemini** + **Groq** or **NVIDIA NIM** (optional text providers) through the **Vercel AI SDK** (`ai`, `@ai-sdk/google`, `@ai-sdk/openai-compatible`) | Gemini reads photos and PDFs; text tasks try Groq (GPT-OSS 120B) first, then NVIDIA, Gemini and Vercel AI Gateway, within a 52-second budget per request. Structured output validated against Zod schemas. All provider code is in `lib/ai.js`. |
 | Validation         | **Zod**                                                                                                                                                      | Every request body and every AI response is validated.                                                                                                                                                                                          |
 | Charts             | Recharts                                                                                                                                                     | Practice-score chart on the dashboard.                                                                                                                                                                                                          |
-| Tests              | Vitest (115 tests) + Playwright end-to-end run                                                                                                               | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                         |
+| Tests              | Vitest (149 tests) + Playwright end-to-end run                                                                                                               | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                         |
 
 ## Architecture
 
 ![Sabaqnama system architecture](docs/architecture/architecture.png)
 
-High-level diagram drawn in TikZ: [PDF](docs/architecture/Sabaqnama-Architecture.pdf) (page 1 architecture, page 2 tech stack) · [source](docs/architecture/architecture.tex). Rebuild with `pdflatex architecture.tex`.
+High-level diagram drawn in TikZ, updated for v2 (handwritten answers, LaTeX maths, exam-day plan, mastery rings, spaced review, streaming tutor, challenges, Wrapped, `/status`): [PDF](docs/architecture/Sabaqnama-Architecture.pdf) (page 1 architecture, page 2 tech stack) · [source](docs/architecture/architecture.tex). Rebuild with `pdflatex architecture.tex`.
 
 The browser never talks to the database, Blob or Gemini directly. Every request goes through the backend, where the keys live and where each query is filtered by the logged-in user.
 
@@ -99,9 +139,10 @@ Other AI features: syllabus → topics, re-tagging, practice generation (grounde
 
 **AI depth: Level 3**, with Level-4 elements (own data, a multi-step vision + LLM chain, history-aware tagging, measured accuracy and a feedback loop).
 
-- Prompts: `lib/prompts.js` (versioned, `PROMPT_VERSION`)
-- Provider code: `lib/ai.js`. **Two providers, each doing what it's best at:** Gemini reads the paper photos and PDFs (vision), and NVIDIA NIM (`nvidia/llama-3.3-nemotron-super-49b-v1.5`) does the text tasks (topics, tagging, practice, mocks, marking, tutor). If a provider fails (outage, quota, invalid output twice), the task is retried on the next configured provider, and the model that actually answered is saved with the result. `GET /api/health` shows which providers are active.
-- Evaluation: **30/30 (100%) topic tagging** on the labelled set, run on the live model (Groq `openai/gpt-oss-120b`, 12 Dec 2026, `GET /api/eval` while signed in). Extraction from photos not yet measured. Details: [docs/05-ai-evaluation.md](docs/05-ai-evaluation.md)
+- Prompts: `lib/prompts.js` (versioned, `PROMPT_VERSION` = `2026-12-v4`)
+- Observability: every AI call records the model that answered and how long it took (`ai_usage.model`, `ai_usage.ms`); the public [`/status`](https://sabaqnama.vercel.app/status) page summarises them.
+- Provider code: `lib/ai.js`. **Each provider does what it's best at:** Gemini reads paper photos, PDFs and handwritten answers (vision), and Groq (`openai/gpt-oss-120b`, falling back to `openai/gpt-oss-20b`) does the text tasks (topics, tagging, practice, mocks, marking, tutor). If a provider fails (outage, quota, invalid output twice), the task is retried on the next configured provider, and the model that actually answered is saved with the result. `GET /api/health` shows which providers are active.
+- Evaluation: **30/30 (100%) topic tagging** on the labelled set, run on the live model (Groq `openai/gpt-oss-120b`, prompt `2026-12-v4`, 16 Dec 2026, 3.0 s, `GET /api/eval` while signed in). Extraction from photos not yet measured. Details: [docs/05-ai-evaluation.md](docs/05-ai-evaluation.md)
 
 ## Run locally
 
@@ -115,7 +156,7 @@ npm run dev                     # http://localhost:3000
 
 - Leave `DATABASE_URL` empty and a local Postgres (PGlite) is created in `.data/` automatically.
 - No AI key yet? Set `AI_PROVIDER=mock` to click through every screen with a deterministic stand-in.
-- `npm test` runs the 114 automated tests. `npm run lint` runs ESLint (0 problems). `npm run eval` runs the AI evaluation.
+- `npm test` runs the 149 automated tests (21 files). `npm run lint` runs ESLint (0 problems). `npm run eval` runs the AI evaluation.
 
 ## Test account
 
@@ -136,11 +177,11 @@ After deploying, register `demo@sabaqnama.app` with password `Sabaqnama-demo-202
 | [09 Guide compliance](docs/09-guide-compliance.md)            | Every requirement in the project guide, with evidence and what's left |
 | [10 Interview kit](docs/10-interview-kit.md)                  | Interview and observed-testing script for the next round              |
 | [Final report](docs/report/Sabaqnama-Final-Report.pdf)        | The submitted report (PDF, built from `docs/report/report.md`)        |
-| [Presentation](docs/presentation/Sabaqnama-Presentation.pptx) | 13-slide deck (PowerPoint and PDF)                                    |
+| [Presentation](docs/presentation/Sabaqnama-Presentation.pptx) | 16-slide deck (PowerPoint and PDF)                                    |
 
 ## Credits
 
-Next.js, React, Tailwind CSS, Drizzle ORM, PGlite (ElectricSQL), postgres.js, Zod, Vercel AI SDK, jose, bcryptjs, Recharts, Vitest, Fontsource (Instrument Serif, Instrument Sans, IBM Plex Mono). Sample-course questions are hand-written for the demo. AI model: Google Gemini.
+Next.js, React, Tailwind CSS, Drizzle ORM, PGlite (ElectricSQL), postgres.js, Zod, Vercel AI SDK, jose, bcryptjs, Recharts, KaTeX, three.js, Vitest, axe-core, Fontsource (Instrument Serif, Instrument Sans, IBM Plex Mono). Sample-course questions are hand-written for the demo. AI models: Google Gemini (vision) and Groq GPT-OSS (text).
 
 **Author:** Zaid Ashfaq (SAP ID 70177826), BS Robotics & Artificial Intelligence, University of Lahore.
 
