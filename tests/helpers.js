@@ -3,9 +3,9 @@ import { NextRequest } from "next/server";
 /** Calls a Next.js route handler directly, like the browser would over HTTP. */
 export async function call(
   handler,
-  { method = "GET", path = "/api/x", body, form, cookie, params = {} } = {},
+  { method = "GET", path = "/api/x", body, form, cookie, params = {}, headers = {} } = {},
 ) {
-  const init = { method, headers: {} };
+  const init = { method, headers: { ...headers } };
   if (cookie) init.headers.cookie = cookie;
   if (form) init.body = form;
   else if (body !== undefined) {

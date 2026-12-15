@@ -8,8 +8,8 @@ const HeroCanvas = dynamic(() => import("@/components/three/HeroCanvas"), { ssr:
 
 /**
  * Wraps the hero artwork. `children` (the flat CSS cards) are what everyone sees first and what
- * stays for devices without WebGL or on a slow connection. The 3D scene downloads only once the
- * page is idle and the hero is on screen, then fades in over the cards.
+ * stays on phones, on devices without WebGL and on slow connections. On a desktop the 3D scene
+ * downloads after the first mouse move or scroll, then fades in over the cards.
  */
 export function Hero3D({ children, modelUrl, className = "" }) {
   const box = useRef(null);
@@ -20,18 +20,26 @@ export function Hero3D({ children, modelUrl, className = "" }) {
 
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el) return undefined;
+    // Phones and tablets keep the flat cards: they look the same, load instantly and save battery.
+    if (!window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches) return undefined;
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.1 });
     io.observe(el);
-    const start = () => setIdle(true);
-    const id =
-      "requestIdleCallback" in window
-        ? window.requestIdleCallback(start, { timeout: 2500 })
-        : window.setTimeout(start, 1500);
+    // Download the scene after the visitor first moves or scrolls (or after 4 s), so it never
+    // competes with the first paint.
+    const events = ["pointermove", "scroll", "keydown", "touchstart"];
+    let timer = 0;
+    const start = () => {
+      events.forEach((ev) => window.removeEventListener(ev, start));
+      window.clearTimeout(timer);
+      setIdle(true);
+    };
+    events.forEach((ev) => window.addEventListener(ev, start, { once: true, passive: true }));
+    timer = window.setTimeout(start, 4000);
     return () => {
       io.disconnect();
-      if ("cancelIdleCallback" in window) window.cancelIdleCallback(id);
-      else window.clearTimeout(id);
+      events.forEach((ev) => window.removeEventListener(ev, start));
+      window.clearTimeout(timer);
     };
   }, []);
 

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApi, api, typeLabel } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
+import { rememberForOffline } from "@/lib/offline";
 import {
   Button,
   Card,
@@ -18,6 +19,7 @@ import {
   EmptyState,
 } from "@/components/ui";
 import { PenIcon } from "@/components/icons";
+import { MathText } from "@/components/MathText";
 
 export function PracticeTab({ course, topics, initialTopic, onGoTo }) {
   const router = useRouter();
@@ -28,6 +30,11 @@ export function PracticeTab({ course, topics, initialTopic, onGoTo }) {
   );
   const [busy, setBusy] = useState(false);
   const [genError, setGenError] = useState(null);
+  const { user } = useShell();
+  // Keep this course's practice questions in the browser for offline practice (lib/offline.js).
+  useEffect(() => {
+    if (data?.items?.length && user?.id) rememberForOffline(user.id, course, data.items);
+  }, [data, user?.id, course]);
 
   if (topics.length === 0)
     return (
@@ -105,7 +112,9 @@ export function PracticeTab({ course, topics, initialTopic, onGoTo }) {
                 >
                   <PenIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" />
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-[15.5px] leading-snug">{it.question}</p>
+                    <p className="line-clamp-2 text-[15.5px] leading-snug">
+                      <MathText text={it.question} />
+                    </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       {it.topicName && <Badge tone="ink">{it.topicName}</Badge>}
                       <Badge tone="outline">

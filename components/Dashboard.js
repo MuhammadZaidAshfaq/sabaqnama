@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useApi, api, countdownText, examLabel, plural, typeLabel } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
 import {
@@ -37,6 +37,10 @@ import {
 } from "@/components/icons";
 import { CourseFormModal } from "@/components/CourseFormModal";
 import { TiltTile } from "@/components/TiltTile";
+import { MathText } from "@/components/MathText";
+import { WelcomeTour } from "@/components/WelcomeTour";
+import { offlineDrafts } from "@/lib/offline";
+import { useT } from "@/components/I18n";
 
 /** Counts up from 0 on first paint. It writes straight to the DOM node (no state, no re-render),
  *  and reduced-motion readers just see the final number. */
@@ -313,6 +317,7 @@ function AddCourseTile({ onClick }) {
 
 /** Greeting-bar extras: a ring counting down to the nearest exam, and the last 7 days of study. */
 function MomentumStrip({ nextExam, days }) {
+  const t = useT();
   const [reward, setReward] = useState(false);
   // Consecutive studied days ending today (or yesterday, if today has not started yet).
   const streak = (() => {
@@ -366,7 +371,7 @@ function MomentumStrip({ nextExam, days }) {
             </span>
           </span>
         ))}
-        <span className="ml-1 text-[13px] text-ink-3">last 7 days</span>
+        <span className="ml-1 text-[13px] text-ink-3">{t("last 7 days")}</span>
       </div>
       {streak >= 3 && (
         <button
@@ -402,7 +407,9 @@ function TopicPreview({ preview, onClose }) {
                   {q.number} · {typeLabel[q.questionType]}
                   {q.marks != null ? ` · [${q.marks}]` : ""}
                 </span>
-                <span className="line-clamp-3">{q.text}</span>
+                <span className="line-clamp-3">
+                  <MathText text={q.text} />
+                </span>
               </li>
             ))}
           </ul>
@@ -425,6 +432,7 @@ function pickActiveCourse(courses) {
 }
 
 export function Dashboard({ initialData }) {
+  const t = useT();
   const { user } = useShell();
   const { data, error, loading, reload } = useApi("/api/stats", initialData);
   const [creating, setCreating] = useState(false);
@@ -440,22 +448,22 @@ export function Dashboard({ initialData }) {
         month: "long",
         timeZone: "Asia/Karachi",
       })}
-      title={first ? `Welcome back, ${first}` : "Dashboard"}
+      title={first ? t("Welcome back, {name}", { name: first }) : t("Dashboard")}
       actions={
         <>
           <Link
             href="/library"
             className="glass inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors hover:bg-white"
           >
-            Past papers
+            {t("Past papers")}
           </Link>
           <Button onClick={() => setCreating(true)}>
-            <PlusIcon className="h-4 w-4" /> New course
+            <PlusIcon className="h-4 w-4" /> {t("New course")}
           </Button>
         </>
       }
     >
-      Here’s where your exam prep stands.
+      {t("Here’s where your exam prep stands.")}
     </PageHeader>
   );
 
@@ -498,6 +506,7 @@ export function Dashboard({ initialData }) {
       <>
         {header}
         {modal}
+        <WelcomeTour courses={[]} attempts={0} />
         <QuickActions course={null} courses={[]} />
         <EmptyState
           icon={<BooksIcon className="h-9 w-9" />}
@@ -527,34 +536,42 @@ export function Dashboard({ initialData }) {
     <>
       {header}
       <MomentumStrip nextExam={nextExam} days={data.studyDays} />
+      <OfflineDrafts />
+      <WelcomeTour courses={courses} attempts={totals.attempts} />
+      <TodayPanel courses={courses} reviews={data.reviews} />
       {modal}
       <TopicPreview preview={preview} onClose={() => setPreview(null)} />
       <QuickActions course={active} courses={courses} />
-      <h2 className="mb-3 font-display text-xl">Your numbers</h2>
+      <h2 className="mb-3 font-display text-xl">{t("Your numbers")}</h2>
       <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
-          label="Courses"
+          label={t("Courses")}
           value={totals.courses}
           surface="surface-mint"
           visual={<CodePills courses={courses} />}
         />
-        <Stat label="Papers scanned" value={totals.papers} surface="surface-ivory" visual={<SheetsArt />} />
         <Stat
-          label="Questions in bank"
+          label={t("Papers scanned")}
+          value={totals.papers}
+          surface="surface-ivory"
+          visual={<SheetsArt />}
+        />
+        <Stat
+          label={t("Questions in bank")}
           value={totals.questions}
           surface="surface-mint"
           sub={<TypeSplit types={totals.questionTypes} total={totals.questions} />}
         />
         <Stat
           anchor
-          label="AI credits left today"
+          label={t("AI credits left today")}
           value={Math.max(0, credits.limit - credits.used)}
           visual={<Ring value={Math.max(0, credits.limit - credits.used)} max={credits.limit} />}
           sub={`of ${credits.limit} · resets midnight PKT`}
         />
       </div>
 
-      <h2 className="mb-3 mt-9 font-display text-xl">Your courses</h2>
+      <h2 className="mb-3 mt-9 font-display text-xl">{t("Your courses")}</h2>
       <div className="stagger grid gap-x-4 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
         {courses.map((c) => (
           <CourseCard key={c.id} c={c} anchor={c.id === active.id} onTopic={setPreview} />
@@ -565,7 +582,7 @@ export function Dashboard({ initialData }) {
       <div className="mt-9 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Card className="p-5">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-[22px] leading-tight">Practice scores</h2>
+            <h2 className="font-display text-[22px] leading-tight">{t("Practice scores")}</h2>
             <span className="text-[13px] text-ink-3">last 8 weeks · {totals.attempts} attempts total</span>
           </div>
           {hasActivity ? (
@@ -645,8 +662,118 @@ function AccuracyMeter({ accuracy, total }) {
   );
 }
 
+const noSubscribe = () => () => {};
+const draftIds = () => Object.keys(offlineDrafts()).join(",");
+
+/** Answers written on the offline page, waiting to be marked now that the student is back. */
+function OfflineDrafts() {
+  const ids = useSyncExternalStore(noSubscribe, draftIds, () => "");
+  if (!ids) return null;
+  const list = ids.split(",");
+  return (
+    <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-marker-soft px-4 py-3 text-[14.5px] text-moss">
+      <span>
+        You answered {list.length === 1 ? "a question" : `${list.length} questions`} while offline. Open{" "}
+        {list.length === 1 ? "it" : "each one"} to get it marked:
+      </span>
+      {list.slice(0, 5).map((id, i) => (
+        <Link key={id} href={`/practice/${id}`} className="font-medium underline underline-offset-4">
+          Answer {i + 1}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+const PLAN_KIND = {
+  mock: "Take a timed mock exam today",
+  light: "Light review: read your marking guides, then rest",
+};
+
+/**
+ * "Today": the exam-day plan for each course with an exam date (lib/plan.js), and practice
+ * questions due again under spaced repetition (lib/review.js).
+ */
+function TodayPanel({ courses, reviews }) {
+  const t = useT();
+  const plans = courses.filter((c) => c.planToday);
+  if (plans.length === 0 && !reviews?.dueCount) return null;
+  return (
+    <section aria-labelledby="today-title" className="mb-8 grid gap-3 md:grid-cols-2">
+      <h2 id="today-title" className="sr-only">
+        Today
+      </h2>
+      {plans.length > 0 && (
+        <div className="glass rounded-xl p-5">
+          <div className="text-[13px] font-medium uppercase tracking-wide text-pen-dark">
+            {t("Today’s plan")}
+          </div>
+          <ul className="mt-3 space-y-3">
+            {plans.map((c) => (
+              <li key={c.id}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-[13px] text-ink-3">{c.code}</span>
+                  <span className="text-[13px] text-ink-3">
+                    {c.daysLeft === 1 ? t("exam tomorrow") : t("{n} days to go", { n: c.daysLeft })}
+                  </span>
+                </div>
+                {c.planToday.kind === "study" ? (
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {c.planToday.items.map((t) => (
+                      <Link
+                        key={t.topicId}
+                        href={`/courses/${c.id}?tab=practice&topic=${t.topicId}`}
+                        className="rounded-full bg-marker-soft px-3 py-1 text-[14px] text-moss transition-colors hover:bg-marker"
+                      >
+                        {t.name} · {plural(t.questions, "question")}
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <Link
+                    href={`/courses/${c.id}?tab=${c.planToday.kind === "mock" ? "mocks" : "radar"}`}
+                    className="mt-1 inline-block text-[15px] font-medium text-ink underline decoration-pen/40 underline-offset-4 hover:decoration-pen"
+                  >
+                    {t(PLAN_KIND[c.planToday.kind])}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {reviews?.dueCount > 0 && (
+        <div className="glass rounded-xl p-5">
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="text-[13px] font-medium uppercase tracking-wide text-moss">
+              {t("Due for review")}
+            </div>
+            <span className="font-display text-[26px] leading-none">{reviews.dueCount}</span>
+          </div>
+          <p className="mt-1 text-[14px] text-ink-2">
+            {t("Questions you nearly had. Answer them again from memory to make them stick.")}
+          </p>
+          <ul className="mt-3 divide-y divide-line">
+            {reviews.due.map((r) => (
+              <li key={r.practiceId}>
+                <Link href={`/practice/${r.practiceId}`} className="group flex gap-3 py-2.5">
+                  <span className="mt-0.5 font-mono text-[12.5px] text-ink-3">{r.courseCode}</span>
+                  <span className="line-clamp-2 text-[14.5px] leading-snug group-hover:text-brand">
+                    <MathText text={r.question} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** "What do you want to do?" — the four main jobs, one tap each. */
 function QuickActions({ course, courses }) {
+  const t = useT();
   const [picking, setPicking] = useState(false);
   const to = (tab) => (course ? `/courses/${course.id}?tab=${tab}` : "/courses");
   const actions = [
@@ -654,39 +781,39 @@ function QuickActions({ course, courses }) {
       href: "/library",
       art: PaperFanArt,
       icon: ArchiveIcon,
-      title: "Find past papers",
-      body: "Your board, class and subject, year by year.",
+      title: t("Find past papers"),
+      body: t("Your board, class and subject, year by year."),
     },
     {
       href: to("papers"),
       art: ScanArt,
       icon: CameraIcon,
-      title: "Scan a paper",
+      title: t("Scan a paper"),
       forCourse: true,
-      body: "Take photos; every question is saved.",
+      body: t("Take photos; every question is saved."),
     },
     {
       // With more than one course the mock exam first asks which one.
       href: courses.length > 1 ? null : to("mocks"),
       art: TimerArt,
       icon: ClockIcon,
-      title: "Take a mock exam",
+      title: t("Take a mock exam"),
       forCourse: true,
-      body: "A timed paper like the real one.",
+      body: t("A timed paper like the real one."),
     },
     {
       href: to("radar"),
       art: RadarBarsArt,
       icon: TargetIcon,
-      title: "Study what matters",
+      title: t("Study what matters"),
       forCourse: true,
-      body: "See which topics keep coming back.",
+      body: t("See which topics keep coming back."),
     },
   ];
   return (
     <section aria-labelledby="quick-title" className="mb-8">
       <h2 id="quick-title" className="mb-3 font-display text-xl">
-        What do you want to do?
+        {t("What do you want to do?")}
       </h2>
       <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         {actions.map((a, i) => (

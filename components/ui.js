@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { EmptyIllo } from "@/components/Illustrations";
+import { useT } from "@/components/I18n";
 
 const cx = (...c) => c.filter(Boolean).join(" ");
 
@@ -157,10 +158,71 @@ export function Skeleton({ className }) {
   return <div className={cx("animate-pulse rounded-lg bg-[#eae4d7]", className)} />;
 }
 
+const RULED_WIDTHS = ["72%", "94%", "58%", "86%", "64%"];
+
+/** Loading state drawn as ruled exam-paper lines with a shimmer, not a spinner. */
 export function LoadingBlock({ label = "Loading…" }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-sm text-ink-2" role="status">
-      <Spinner className="h-4 w-4" /> {label}
+    <div className="mx-auto w-full max-w-md py-14" role="status">
+      <div className="ruled-skeleton space-y-3.5" aria-hidden="true">
+        {RULED_WIDTHS.map((w) => (
+          <span key={w} style={{ width: w }} />
+        ))}
+      </div>
+      <p className="mt-5 text-center text-sm text-ink-2">{label}</p>
+    </div>
+  );
+}
+
+/** A number that counts up from zero when it first appears. The real value is in the HTML. */
+export function CountUp({ value, decimals = 0, duration = 900, className }) {
+  const ref = useRef(null);
+  const text = (v) => (decimals ? v.toFixed(decimals) : String(Math.round(v)));
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !Number.isFinite(value) || value === 0) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let raf = 0;
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      el.textContent = text(value * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    el.textContent = text(0);
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- text() only depends on decimals
+  }, [value, decimals, duration]);
+  return (
+    <span ref={ref} className={className}>
+      {Number.isFinite(value) ? text(value) : value}
+    </span>
+  );
+}
+
+const BURST_COLORS = ["#ff5a36", "#a7f3d0", "#ffb49e", "#0d5c46", "#ffb020"];
+
+/** A short confetti burst (full marks, first scan). Purely decorative. */
+export function Burst({ pieces = 22 }) {
+  return (
+    <div className="burst pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true">
+      {Array.from({ length: pieces }, (_, i) => {
+        const angle = (i / pieces) * Math.PI * 2 + (i % 3) * 0.21;
+        const dist = 70 + ((i * 37) % 70);
+        return (
+          <i
+            key={i}
+            style={{
+              background: BURST_COLORS[i % BURST_COLORS.length],
+              "--x": `${Math.round(Math.cos(angle) * dist)}px`,
+              "--y": `${Math.round(Math.sin(angle) * dist - 30)}px`,
+              "--rot": `${(i * 97) % 360}deg`,
+              animationDelay: `${(i % 5) * 18}ms`,
+            }}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -321,12 +383,41 @@ export function Tabs({ tabs, value, onChange }) {
   );
 }
 
+/** A page title with a coral pen line drawn underneath it when the page opens. */
+export function PenTitle({ children, className = "page-title", as: Tag = "h1" }) {
+  return (
+    <Tag className={cx("font-display", className)}>
+      <span className="relative inline-block">
+        {children}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 200 12"
+          preserveAspectRatio="none"
+          className="pen-line pointer-events-none absolute -bottom-1 left-0 h-2.5 w-full text-pen"
+        >
+          <path
+            pathLength="1"
+            d="M2 8C40 3 90 3 130 6s55 3 68-2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
+    </Tag>
+  );
+}
+
 export function PageHeader({ eyebrow, title, children, actions }) {
+  // Plain-string titles ("Courses", "Past papers") are translated for the Urdu interface.
+  const t = useT();
+  if (typeof title === "string") title = t(title);
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-[14px] font-medium text-ink-3">{eyebrow}</div>}
-        <h1 className="page-title font-display">{title}</h1>
+        <PenTitle>{title}</PenTitle>
         {children && <div className="mt-1.5 text-[16px] text-ink-2">{children}</div>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}

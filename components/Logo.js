@@ -56,7 +56,7 @@ export function Wordmark({ className = "h-6 w-auto", color = DEEP }) {
       role="img"
       aria-label="Sabaqnama"
     >
-      <path d={WORDMARK_PATH} fill={color} />
+      <path d={WORDMARK_PATH} fill={color} className={color === DEEP ? "wordmark-ink" : undefined} />
     </svg>
   );
 }

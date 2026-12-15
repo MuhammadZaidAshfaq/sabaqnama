@@ -540,7 +540,7 @@ body {
 /* ---- Page motion ---- */
 @media (prefers-reduced-motion: no-preference) {
   .page-enter {
-    animation: page-enter 0.35s ease-out;
+    animation: page-enter var(--t-slow) var(--ease-ink);
   }
   @keyframes page-enter {
     from {
@@ -907,4 +907,359 @@ body {
     color: #fff;
     border-color: var(--color-brand);
   }
+}
+
+/* ───────── Motion system ─────────
+   Three speeds and one curve for the whole app. Every movement is something done on paper:
+   cards are dealt, lines are written, marks are ticked, words are highlighted. All of it is
+   switched off under prefers-reduced-motion. */
+:root {
+  --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-quick: 150ms;
+  --t-base: 250ms;
+  --t-slow: 500ms;
+  --stagger: 55ms;
+}
+
+/* Sections of a page or tab arrive one after another. --i is the section's place in line. */
+:is(.page-enter, .tab-stage) > * > :nth-child(2) {
+  --i: 1;
+}
+:is(.page-enter, .tab-stage) > * > :nth-child(3) {
+  --i: 2;
+}
+:is(.page-enter, .tab-stage) > * > :nth-child(4) {
+  --i: 3;
+}
+:is(.page-enter, .tab-stage) > * > :nth-child(5) {
+  --i: 4;
+}
+:is(.page-enter, .tab-stage) > * > :nth-child(6) {
+  --i: 5;
+}
+:is(.page-enter, .tab-stage) > * > :nth-child(7) {
+  --i: 6;
+}
+:is(.page-enter, .tab-stage) > * > :nth-child(n + 8) {
+  --i: 7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter > * > :not(dialog) {
+    animation: fx-rise var(--t-slow) var(--ease-ink) calc(var(--i, 0) * var(--stagger)) both;
+  }
+  /* Each course tab opens in its own way: the panel slides in from the side of the tab that
+     was clicked, then its sections arrive with that tab's signature move. */
+  .tab-stage {
+    animation: tab-in var(--t-slow) var(--ease-ink) both;
+  }
+  .tab-stage[data-dir="back"] {
+    animation-name: tab-in-back;
+  }
+  .tab-stage > * > :not(dialog) {
+    animation: var(--fx, fx-rise) var(--t-slow) var(--ease-ink) calc(80ms + var(--i, 0) * var(--stagger)) both;
+  }
+  .tab-stage[data-fx="radar"] {
+    --fx: fx-focus;
+  }
+  .tab-stage[data-fx="papers"] {
+    --fx: fx-deal;
+  }
+  .tab-stage[data-fx="practice"] {
+    --fx: fx-write;
+  }
+  .tab-stage[data-fx="mocks"] {
+    --fx: fx-flip;
+  }
+  .tab-stage[data-fx="syllabus"] {
+    --fx: fx-ink;
+  }
+
+  @keyframes tab-in {
+    from {
+      opacity: 0;
+      transform: translateX(22px);
+    }
+  }
+  @keyframes tab-in-back {
+    from {
+      opacity: 0;
+      transform: translateX(-22px);
+    }
+  }
+  @keyframes fx-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  /* Radar: sections pull into focus like a lens. */
+  @keyframes fx-focus {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+      filter: blur(5px);
+    }
+  }
+  /* Papers: dealt onto the desk, slightly askew, then squared up. */
+  @keyframes fx-deal {
+    from {
+      opacity: 0;
+      transform: translate(-18px, 20px) rotate(-2.4deg);
+    }
+  }
+  /* Practice: written in from left to right. */
+  @keyframes fx-write {
+    from {
+      opacity: 0.2;
+      clip-path: inset(0 100% 0 0 round 14px);
+    }
+    99% {
+      opacity: 1;
+      clip-path: inset(-40px -40px -40px -40px);
+    }
+    to {
+      opacity: 1;
+      clip-path: none;
+    }
+  }
+  /* Mock exams: exam sheets flipped over onto the desk. */
+  @keyframes fx-flip {
+    from {
+      opacity: 0;
+      transform: perspective(900px) rotateX(16deg) translateY(12px);
+      transform-origin: 50% 0;
+    }
+  }
+  /* Syllabus: ink soaking into the page. */
+  @keyframes fx-ink {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(6px);
+    }
+  }
+
+  /* The coral pen line under a page title, drawn when the page opens. */
+  .pen-line path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: pen-draw 0.7s var(--ease-ink) 0.18s forwards;
+  }
+  @keyframes pen-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Red-pen marking: each point's tick or cross is drawn, row after row. */
+  .mark-row {
+    animation: fx-rise var(--t-slow) var(--ease-ink) var(--d, 0ms) both;
+  }
+  .pen-mark path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: pen-draw 0.45s ease-out var(--d, 0ms) forwards;
+  }
+  .ring-fill {
+    animation: ring-fill 1.1s var(--ease-ink) 0.15s both;
+  }
+  @keyframes ring-fill {
+    from {
+      stroke-dashoffset: var(--ring-from);
+    }
+  }
+
+  /* Heatmap cells fill in a diagonal wave. */
+  .heat-cell {
+    animation: heat-in 0.5s var(--ease-ink) calc(200ms + var(--w, 0) * 45ms) both;
+  }
+  @keyframes heat-in {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+
+  /* Scanning a paper: the photo is swept, and question slips lift off it. */
+  .scan-sweep {
+    animation: scan-sweep 2.2s ease-in-out infinite alternate;
+  }
+  @keyframes scan-sweep {
+    from {
+      top: 4%;
+    }
+    to {
+      top: 92%;
+    }
+  }
+  .slip-lift {
+    animation: slip-lift 0.7s var(--ease-ink) both;
+  }
+  @keyframes slip-lift {
+    from {
+      opacity: 0;
+      transform: translateY(26px) scale(0.92) rotate(var(--r, -3deg));
+    }
+  }
+
+  /* Confetti for full marks. */
+  .burst i {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 7px;
+    height: 11px;
+    border-radius: 2px;
+    animation: burst 0.95s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+  }
+  @keyframes burst {
+    from {
+      transform: translate(-50%, 0) rotate(0);
+      opacity: 1;
+    }
+    to {
+      transform: translate(var(--x), var(--y)) rotate(var(--rot));
+      opacity: 0;
+    }
+  }
+}
+
+/* Ruled-paper loading lines: a shimmer passes along lines like an exam sheet being filled. */
+.ruled-skeleton span {
+  display: block;
+  height: 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--color-paper-2) 0%, #f3f1e8 40%, var(--color-paper-2) 80%) 0 0 /
+    300% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ruled-skeleton span {
+    animation: ruled-shimmer 1.4s linear infinite;
+  }
+  @keyframes ruled-shimmer {
+    to {
+      background-position: -300% 0;
+    }
+  }
+}
+
+/* A course card's title morphs into the course page heading (React <ViewTransition>). */
+::view-transition-group(.morph) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-ink);
+}
+
+/* ───────── Night study mode ─────────
+   Dark ink-blue-green paper with glowing mint. Only the signed-in app sets data-theme. */
+[data-theme="night"] {
+  color-scheme: dark;
+  --color-paper: #0b1713;
+  --color-paper-2: #13231d;
+  --color-card: #11201a;
+  --color-ink: #e6eee8;
+  --color-ink-2: #b8c7bd;
+  --color-ink-3: #8fa298;
+  --color-line: #213530;
+  --color-line-2: #2c443a;
+  --color-brand: #13805f;
+  --color-brand-dark: #0f6a4f;
+  --color-pen-dark: #ff8f73;
+  --color-pen-soft: #3a1c14;
+  --color-warm-soft: #33231a;
+  --color-marker: #1f6b50;
+  --color-marker-soft: #143428;
+  --color-moss: #6ad6aa;
+  --color-moss-soft: #133428;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 26px -14px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 22px 44px -18px rgb(0 0 0 / 0.8);
+}
+[data-theme="night"] .ambient {
+  background:
+    radial-gradient(60rem 38rem at 6% -8%, rgb(16 185 129 / 0.12), transparent 60%),
+    radial-gradient(46rem 34rem at 98% 4%, rgb(255 90 54 / 0.06), transparent 60%);
+}
+[data-theme="night"] :is(.glass, .surface-ivory) {
+  background: rgb(17 32 26 / 0.82);
+  border-color: rgb(255 255 255 / 0.07);
+}
+[data-theme="night"] .surface-mint {
+  background: rgb(19 52 40 / 0.6);
+  border-color: rgb(106 214 170 / 0.16);
+}
+[data-theme="night"]
+  :is(.bg-white, .bg-white\/95, .bg-white\/80, .bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40) {
+  background-color: rgb(255 255 255 / 0.06);
+}
+[data-theme="night"] .hover\:bg-white:hover {
+  background-color: rgb(255 255 255 / 0.1);
+}
+[data-theme="night"] .marked {
+  color: #f2fbf6;
+}
+[data-theme="night"] img:not([src$=".svg"]) {
+  filter: brightness(0.9);
+}
+
+/* Urdu interface: a Naskh face for small UI text (Nastaliq is kept for display), right to left. */
+.lang-ur {
+  font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, var(--font-sans);
+}
+.lang-ur :is(h1, h2, h3) {
+  font-family: var(--font-nastaliq), "Noto Naskh Arabic", serif;
+  line-height: 1.9;
+}
+.lang-ur .page-title {
+  line-height: 1.7;
+}
+[data-theme="night"] .wordmark-ink {
+  fill: var(--color-ink);
+}
+
+/* In the Urdu interface, a line of untranslated English keeps its own left-to-right order
+   (otherwise a full stop jumps to the start of the sentence). */
+.lang-ur :is(p, li, h3, label, td, th, span, a, button) {
+  unicode-bidi: plaintext;
+}
+
+/* Focus mode for timed mock exams (MockView): no app chrome, and every question except the
+   one being answered fades back. */
+body.focus-exam :is(.app-header, .app-bottomnav) {
+  display: none;
+}
+body.focus-exam .exam-bar {
+  top: 0;
+}
+.exam-q {
+  transition: opacity var(--t-base) ease;
+}
+body.focus-exam .exam-list:focus-within .exam-q:not(:focus-within) {
+  opacity: 0.4;
+}
+
+/* The blinking caret after text that is still being written (streamed tutor). */
+.type-caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--color-pen);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .type-caret {
+    animation: caret 0.9s steps(1) infinite;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+/* Night mode: brand green and the old red-pen hex are too dark as text on dark paper. */
+[data-theme="night"] :is(.text-brand, .hover\:text-brand:hover, .group:hover .group-hover\:text-brand) {
+  color: #5fd3a5;
+}
+[data-theme="night"] .text-\[\#b8341a\] {
+  color: var(--color-pen-dark);
 }

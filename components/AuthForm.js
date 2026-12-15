@@ -7,7 +7,7 @@ import { Button, Field, Input, Alert } from "@/components/ui";
 import { api } from "@/lib/client";
 import { StudyFields, EMPTY_STUDY, studyBody } from "@/components/StudyFields";
 
-export function AuthForm({ mode }) {
+export function AuthForm({ mode, next = "/dashboard" }) {
   const router = useRouter();
   const isRegister = mode === "register";
   const [values, setValues] = useState({ name: "", email: "", password: "" });
@@ -25,7 +25,7 @@ export function AuthForm({ mode }) {
         ? { ...values, ...studyBody(study) }
         : { email: values.email, password: values.password };
       await api(`/api/auth/${isRegister ? "register" : "login"}`, { method: "POST", body });
-      router.replace("/dashboard");
+      router.replace(next);
       router.refresh();
     } catch (err) {
       setError(err.message);
@@ -89,7 +89,7 @@ export function AuthForm({ mode }) {
       <p className="mt-6 text-center text-sm text-ink-2">
         {isRegister ? "Already have an account? " : "New to Sabaqnama? "}
         <Link
-          href={isRegister ? "/login" : "/register"}
+          href={`${isRegister ? "/login" : "/register"}${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`}
           className="font-medium text-ink underline decoration-pen decoration-2 underline-offset-4"
         >
           {isRegister ? "Log in" : "Create an account"}

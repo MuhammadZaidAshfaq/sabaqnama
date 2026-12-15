@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { useApi, countdownText, daysUntil, examLabel, plural } from "@/lib/client";
+import { useMemo, useState, ViewTransition } from "react";
+import { useApi, countdownText, daysUntil, examLabel, plural, courseHints } from "@/lib/client";
 import { TiltTile } from "@/components/TiltTile";
 import { Button, Badge, EmptyState, ErrorBlock, LoadingBlock, PageHeader, Tabs } from "@/components/ui";
 import { PlusIcon, BooksIcon } from "@/components/icons";
@@ -132,6 +132,7 @@ export function CoursesList() {
                   <TiltTile
                     as={Link}
                     href={`/courses/${c.id}`}
+                    onClick={() => courseHints.set(c.id, { code: c.code, title: c.title })}
                     max={3}
                     className={`${anchor ? "surface-anchor" : "glass pl-6"} relative flex w-full flex-col overflow-hidden rounded-xl p-5`}
                   >
@@ -146,9 +147,11 @@ export function CoursesList() {
                       <span className={`font-mono text-[13px] ${muted}`}>{c.code}</span>
                       {c.isSample && <Badge tone="outline">Sample</Badge>}
                     </div>
-                    <div className="mt-0.5 line-clamp-2 font-display text-[21px] leading-tight">
-                      {c.title.replace(/\s*\(sample\)\s*$/i, "")}
-                    </div>
+                    <ViewTransition name={`course-title-${c.id}`} share="morph" default="none">
+                      <div className="mt-0.5 line-clamp-2 font-display text-[21px] leading-tight">
+                        {c.title.replace(/\s*\(sample\)\s*$/i, "")}
+                      </div>
+                    </ViewTransition>
                     {catalogLine(c) && (
                       <div className={`mt-1 truncate text-[13px] ${muted}`}>{catalogLine(c)}</div>
                     )}

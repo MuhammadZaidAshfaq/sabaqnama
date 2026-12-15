@@ -344,7 +344,77 @@ export const aiUsage = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     kind: text("kind").notNull(),
     ok: boolean("ok").notNull().default(true),
+    // which provider:model answered and how long the whole call took (for the public status page)
+    model: text("model"),
+    ms: integer("ms"),
     createdAt: createdAt(),
   },
-  (t) => [index("ai_usage_user_idx").on(t.userId, t.createdAt)],
+  (t) => [index("ai_usage_user_idx").on(t.userId, t.createdAt), index("ai_usage_time_idx").on(t.createdAt)],
+);
+
+/**
+ * Spaced repetition: a practice question answered without full marks comes back after
+ * 1, then 3, then 7 days (lib/review.js). Full marks at the last step retires it.
+ */
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    practiceId: uuid("practice_id")
+      .notNull()
+      .references(() => practiceItems.id, { onDelete: "cascade" }),
+    step: integer("step").notNull().default(0),
+    dueOn: date("due_on").notNull(),
+    lastScore: real("last_score").notNull(),
+    lastTotal: real("last_total").notNull(),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("reviews_practice_idx").on(t.userId, t.practiceId),
+    index("reviews_due_idx").on(t.userId, t.dueOn),
+  ],
+);
+
+/** Challenge a friend: a frozen copy of three practice questions, shared by a short code. */
+export const challenges = pgTable(
+  "challenges",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code").notNull(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    courseTitle: text("course_title").notNull(),
+    // [{ question, questionType, totalMarks, markingGuide: { points, modelAnswer } }]
+    questions: jsonb("questions").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("challenges_code_idx").on(t.code), index("challenges_owner_idx").on(t.ownerId)],
+);
+
+export const challengeEntries = pgTable(
+  "challenge_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    challengeId: uuid("challenge_id")
+      .notNull()
+      .references(() => challenges.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    score: real("score").notNull(),
+    total: real("total").notNull(),
+    // [{ score, total, summary }] per question; answers themselves stay private
+    results: jsonb("results").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("challenge_entries_unique").on(t.challengeId, t.userId)],
 );

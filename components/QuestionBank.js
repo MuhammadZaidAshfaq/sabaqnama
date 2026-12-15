@@ -9,6 +9,7 @@ import { SlideOverDrawer } from "@/components/SlideOverDrawer";
 import { TutorPanel } from "@/components/TutorPanel";
 import { Badge, Input, Select, Button, ErrorBlock, LoadingBlock, EmptyState } from "@/components/ui";
 import { SearchIcon, StackIcon, CheckIcon } from "@/components/icons";
+import { MathText } from "@/components/MathText";
 
 function useDebounced(value, ms = 300) {
   const [v, setV] = useState(value);
@@ -45,7 +46,9 @@ function QuestionCard({ q, showCourse, onOpen }) {
           </span>
         )}
       </div>
-      <p className="mt-1.5 line-clamp-3 text-[15.5px] leading-snug">{q.text}</p>
+      <p className="mt-1.5 line-clamp-3 text-[15.5px] leading-snug">
+        <MathText text={q.text} />
+      </p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {q.topicName ? <Badge tone="ink">{q.topicName}</Badge> : <Badge tone="warm">Untagged</Badge>}
         <Badge tone="outline">{typeLabel[q.questionType]}</Badge>
@@ -117,7 +120,9 @@ function QuestionDrawer({ open, questions, index, onIndex, onClose, onChanged })
               {paperTitle(q.paperTerm, q.paperYear, q.paperExamType)}
             </span>
           </div>
-          <p className="whitespace-pre-wrap text-[16px] leading-relaxed">{q.text}</p>
+          <p className="whitespace-pre-wrap text-[16px] leading-relaxed">
+            <MathText text={q.text} />
+          </p>
 
           <div className="rounded-xl border border-ink/10 bg-white/60 p-4">
             <div className="text-[13px] font-medium uppercase tracking-wide text-ink-3">

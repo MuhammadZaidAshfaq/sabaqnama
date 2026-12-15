@@ -5,7 +5,15 @@ import { RouteProgress } from "@/components/RouteProgress";
 import { CommandPalette } from "@/components/CommandPalette";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Logo } from "@/components/Logo";
 import {
   HomeIcon,
@@ -18,6 +26,9 @@ import {
   SearchIcon,
 } from "@/components/icons";
 import { api } from "@/lib/client";
+import { useT } from "@/components/I18n";
+import { applyTheme, isNightNow, onThemeChange, syncTheme } from "@/lib/theme";
+import { clearOffline } from "@/lib/offline";
 
 const ShellContext = createContext({ user: null, credits: null, refreshCredits: () => {} });
 export const useShell = () => useContext(ShellContext);
@@ -105,6 +116,7 @@ function AccountMenu({ user, onLogout }) {
           >
             <GearIcon className="h-4 w-4" /> Settings
           </Link>
+          <NightMenuItem onDone={() => setOpen(false)} />
           <button
             type="button"
             role="menuitem"
@@ -119,7 +131,72 @@ function AccountMenu({ user, onLogout }) {
   );
 }
 
+/** The same switch inside the account menu, for phones where the header has no room for it. */
+function NightMenuItem({ onDone }) {
+  const night = useSyncExternalStore(onThemeChange, isNightNow, () => false);
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={() => {
+        applyTheme(night ? "light" : "night");
+        onDone();
+      }}
+      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-ink-2 hover:bg-ink/5 hover:text-ink sm:hidden"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+      </svg>
+      {night ? "Day mode" : "Night mode"}
+    </button>
+  );
+}
+
+/** Moon / sun button: switches night study mode on and off. */
+function ThemeToggle() {
+  const night = useSyncExternalStore(onThemeChange, isNightNow, () => false);
+  return (
+    <button
+      type="button"
+      onClick={() => applyTheme(night ? "light" : "night")}
+      aria-label={night ? "Switch to day mode" : "Switch to night mode"}
+      aria-pressed={night}
+      className="press grid h-9 w-9 place-items-center rounded-full border border-ink/10 bg-white/60 text-ink-2 backdrop-blur-md transition-colors hover:bg-white hover:text-ink"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="h-[18px] w-[18px]"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {night ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </>
+        ) : (
+          <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+        )}
+      </svg>
+    </button>
+  );
+}
+
 export function AppShell({ user: initialUser, children }) {
+  const t = useT();
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState(initialUser);
@@ -153,6 +230,9 @@ export function AppShell({ user: initialUser, children }) {
     };
   }, [router]);
 
+  // Night mode belongs to the app only: re-apply it on entry, remove it when leaving.
+  useEffect(() => syncTheme(), []);
+
   // Ctrl+K (or ⌘K) opens Quick Jump from anywhere in the app.
   useEffect(() => {
     function onKey(e) {
@@ -167,6 +247,7 @@ export function AppShell({ user: initialUser, children }) {
 
   async function logout() {
     await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+    clearOffline();
     router.replace("/login");
     router.refresh();
   }
@@ -184,7 +265,7 @@ export function AppShell({ user: initialUser, children }) {
     <ShellContext value={{ user, credits, refreshCredits }}>
       <RouteProgress />
       <CommandPalette open={searching} onClose={() => setSearching(false)} />
-      <header className="sticky top-0 z-30 border-b border-ink/10 bg-paper/75 backdrop-blur-xl print:hidden">
+      <header className="app-header sticky top-0 z-30 border-b border-ink/10 bg-paper/75 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-4 lg:gap-6">
           <Logo href="/dashboard" />
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -198,7 +279,7 @@ export function AppShell({ user: initialUser, children }) {
                     : "text-ink-2 hover:bg-white/50 hover:text-ink"
                 }`}
               >
-                {n.label}
+                {t(n.label)}
               </Link>
             ))}
           </nav>
@@ -210,8 +291,9 @@ export function AppShell({ user: initialUser, children }) {
               className="press inline-flex h-9 items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-3 text-sm text-ink-3 backdrop-blur-md transition-colors hover:bg-white"
             >
               <SearchIcon className="h-4 w-4" />
-              <span className="hidden xl:inline">Search</span>
+              <span className="hidden xl:inline">{t("Search")}</span>
             </button>
+            <ThemeToggle />
             <Credits credits={credits} />
             <span className="hidden whitespace-nowrap text-sm text-ink-2 xl:inline">{user?.name}</span>
             <AccountMenu user={user} onLogout={logout} />
@@ -219,7 +301,7 @@ export function AppShell({ user: initialUser, children }) {
               onClick={logout}
               className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm text-ink-2 hover:bg-ink/5 hover:text-ink lg:inline-flex"
             >
-              <LogoutIcon className="h-4 w-4" /> Log out
+              <LogoutIcon className="h-4 w-4" /> {t("Log out")}
             </button>
           </div>
         </div>
@@ -234,7 +316,7 @@ export function AppShell({ user: initialUser, children }) {
       </main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden print:hidden"
+        className="app-bottomnav fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden print:hidden"
         aria-label="Main"
       >
         <div className="relative grid grid-cols-6">
@@ -255,7 +337,7 @@ export function AppShell({ user: initialUser, children }) {
               className={`flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-[12px] font-medium transition-colors ${active(n.href) ? "text-brand" : "text-ink-3"}`}
             >
               <n.icon className="h-[22px] w-[22px]" />
-              {n.short ?? n.label}
+              {t(n.short ?? n.label)}
             </Link>
           ))}
         </div>

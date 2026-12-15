@@ -19,6 +19,7 @@ import {
   Select,
 } from "@/components/ui";
 import { ArrowLeftIcon, ExternalIcon } from "@/components/icons";
+import { MathText } from "@/components/MathText";
 
 const REASONS = [
   { value: "wrong-details", label: "Wrong board, class, subject or year" },
@@ -165,7 +166,9 @@ export function LibraryPaperView({ id }) {
                     <span className="font-mono text-[13px] text-ink-3">[{q.marks} marks]</span>
                   )}
                 </div>
-                <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed">{q.text}</p>
+                <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed">
+                  <MathText text={q.text} />
+                </p>
               </Card>
             </li>
           ))}

@@ -10,7 +10,7 @@ import { cleanExtraction, PipelineError } from "@/lib/pipeline";
 import { extractQuestions, modelUsed, AiError } from "@/lib/ai";
 import { PROMPT_VERSION } from "@/lib/prompts";
 import { isCambridge, slotLabel, subjectInfo, validateSlot } from "@/lib/catalog";
-import { librarySummary, libraryGrid, findSharedDuplicate } from "@/lib/library";
+import { librarySummary, libraryGrid, findSharedDuplicate, findSimilarSharedPaper } from "@/lib/library";
 
 export const maxDuration = 60;
 
@@ -36,9 +36,16 @@ export const GET = route(async (req) => {
   return json({ subject: subjectInfo(q.level, q.subjectId), grid: await libraryGrid(q, user.id) });
 });
 
+class DuplicatePaperError extends Error {
+  constructor(paperId) {
+    super("duplicate paper");
+    this.paperId = paperId;
+  }
+}
+
 /**
- * Adds a paper to the library: validate the slot against the catalog → files → duplicate check →
- * credits → one AI extraction call → verified questions saved. Board papers are shared;
+ * Adds a paper to the library: validate the slot against the catalog → files → duplicate slot check →
+ * credits → one AI extraction call → same-questions check → verified questions saved. Board papers are shared;
  * Cambridge papers stay private (Cambridge doesn't allow its papers to be republished).
  */
 export const POST = route(async (req) => {
@@ -90,6 +97,14 @@ export const POST = route(async (req) => {
       title: label,
     });
     const extraction = cleanExtraction(raw);
+    if (visibility === "shared") {
+      // Same questions as a paper already shared under another year, session or code?
+      const same = await findSimilarSharedPaper(
+        meta,
+        extraction.questions.map((q) => q.text),
+      );
+      if (same) throw new DuplicatePaperError(same.id);
+    }
     const rows = extraction.questions.map((q, i) => ({
       libraryPaperId: paper.id,
       number: q.number,
@@ -118,6 +133,12 @@ export const POST = route(async (req) => {
     return json({ paper: { id: paper.id, label, visibility }, count: rows.length }, 201);
   } catch (err) {
     await discard();
+    if (err instanceof DuplicatePaperError) {
+      await recordUsage(user.id, "library", true);
+      throw new ApiError(409, "This paper’s questions match a paper already in the library.", {
+        paperId: err.paperId,
+      });
+    }
     if (err instanceof PipelineError) {
       await recordUsage(user.id, "library", true);
       throw new ApiError(422, err.message);

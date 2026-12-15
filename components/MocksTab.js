@@ -18,6 +18,7 @@ import {
   EmptyState,
 } from "@/components/ui";
 import { ClockIcon, SearchIcon } from "@/components/icons";
+import { MathText } from "@/components/MathText";
 
 const FOCUS = [
   {
@@ -263,7 +264,9 @@ function BuildCard({ course, topics, onCreated }) {
                       {paperTitle(q.paperTerm, q.paperYear, q.paperExamType)}
                       {q.marks != null ? ` · ${q.marks} marks` : ""}
                     </span>
-                    <span className="mt-0.5 block line-clamp-2 text-[15px] leading-snug">{q.text}</span>
+                    <span className="mt-0.5 block line-clamp-2 text-[15px] leading-snug">
+                      <MathText text={q.text} />
+                    </span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       {q.topicName && <Badge tone="ink">{q.topicName}</Badge>}
                       <Badge tone="outline">{typeLabel[q.questionType]}</Badge>

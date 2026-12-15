@@ -1,21 +1,215 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Offline · Sabaqnama</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f6f5f0; color: #0f2e23; font-family: system-ui, sans-serif; text-align: center; }
-    h1 { font-size: 28px; margin: 0 0 8px; }
-    p { margin: 0 0 20px; color: #385248; }
-    button { background: #0d5c46; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 15px; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>You're offline</h1>
-    <p>Sabaqnama needs the internet to load your papers. Check your connection and try again.</p>
-    <button onclick="location.reload()">Try again</button>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Offline · Sabaqnama</title>
+    <style>
+      :root {
+        --paper: #f6f5f0;
+        --ink: #0f2e23;
+        --ink2: #385248;
+        --ink3: #5b6f65;
+        --line: #dfe0d5;
+        --brand: #0d5c46;
+        --pen: #ff5a36;
+        --mint: #dcf8ec;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 32px 18px 60px;
+      }
+      h1 {
+        font:
+          34px/1.1 Georgia,
+          serif;
+        margin: 0 0 6px;
+      }
+      .sub {
+        color: var(--ink2);
+        margin: 0 0 22px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+      .meta {
+        font:
+          13px ui-monospace,
+          monospace;
+        color: var(--ink3);
+        display: flex;
+        gap: 10px;
+      }
+      .q {
+        white-space: pre-line;
+        margin: 8px 0 0;
+      }
+      button.pick {
+        all: unset;
+        display: block;
+        cursor: pointer;
+        width: 100%;
+      }
+      textarea {
+        width: 100%;
+        min-height: 170px;
+        margin-top: 12px;
+        padding: 12px;
+        font: inherit;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        background: var(--brand);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 9px 16px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      .ghost {
+        background: none;
+        color: var(--ink2);
+        border: 1px solid var(--line);
+      }
+      .note {
+        font-size: 14px;
+        color: var(--brand);
+      }
+      .saved {
+        display: inline-block;
+        background: var(--mint);
+        color: var(--brand);
+        border-radius: 99px;
+        padding: 1px 9px;
+        font-size: 12.5px;
+      }
+      .empty {
+        text-align: center;
+        padding: 40px 8px;
+        color: var(--ink2);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You're offline</h1>
+      <p class="sub" id="sub">
+        You can still practise. Write your answers here; they are marked when you're back online.
+      </p>
+      <div id="app"></div>
+      <div class="row"><button class="btn ghost" onclick="location.reload()">Try to reconnect</button></div>
+    </main>
+    <script>
+      // Reads the practice questions the app saved in this browser (lib/offline.js) and keeps
+      // answers as drafts. Nothing here talks to the network.
+      var PACK = "sabaqnama:offline-pack",
+        DRAFTS = "sabaqnama:offline-drafts";
+      function read(k, f) {
+        try {
+          return JSON.parse(localStorage.getItem(k)) || f;
+        } catch (e) {
+          return f;
+        }
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      var pack = read(PACK, null),
+        drafts = read(DRAFTS, {}),
+        app = document.getElementById("app");
+      function list() {
+        if (!pack || !pack.items || !pack.items.length) {
+          app.innerHTML =
+            '<div class="card empty">No practice questions saved yet. Open a course’s Practice tab once while online and they’ll be kept here.</div>';
+          return;
+        }
+        app.innerHTML = pack.items
+          .map(function (it, i) {
+            var d = drafts[it.id];
+            return (
+              '<div class="card"><button class="pick" data-i="' +
+              i +
+              '"><div class="meta"><span>' +
+              esc(it.courseCode) +
+              "</span><span>" +
+              esc(it.topic || "") +
+              "</span><span>[" +
+              esc(it.marks) +
+              " marks]</span>" +
+              (d ? '<span class="saved">answer saved</span>' : "") +
+              '</div><p class="q">' +
+              esc(it.question.length > 220 ? it.question.slice(0, 220) + "…" : it.question) +
+              "</p></button></div>"
+            );
+          })
+          .join("");
+        Array.prototype.forEach.call(app.querySelectorAll(".pick"), function (b) {
+          b.onclick = function () {
+            open(+b.dataset.i);
+          };
+        });
+      }
+      function open(i) {
+        var it = pack.items[i],
+          d = drafts[it.id];
+        app.innerHTML =
+          '<div class="card"><div class="meta"><span>' +
+          esc(it.courseCode) +
+          "</span><span>[" +
+          esc(it.marks) +
+          ' marks]</span></div><p class="q">' +
+          esc(it.question) +
+          '</p><textarea id="a" placeholder="Answer as you would in the exam. Show your steps.">' +
+          esc(d ? d.text : "") +
+          '</textarea><div class="row"><button class="btn" id="save">Save answer</button><button class="btn ghost" id="back">All questions</button><span class="note" id="note"></span></div></div>';
+        document.getElementById("back").onclick = list;
+        document.getElementById("save").onclick = function () {
+          var text = document.getElementById("a").value;
+          drafts[it.id] = { text: text, at: new Date().toISOString() };
+          try {
+            localStorage.setItem(DRAFTS, JSON.stringify(drafts));
+            document.getElementById("note").textContent =
+              "Saved. Open this question when you’re online to get it marked.";
+          } catch (e) {
+            document.getElementById("note").textContent = "Couldn’t save on this device.";
+          }
+        };
+      }
+      list();
+      window.addEventListener("online", function () {
+        location.reload();
+      });
+    </script>
+  </body>
 </html>

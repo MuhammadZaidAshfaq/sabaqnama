@@ -84,7 +84,7 @@ export function ScrollWords({ text, className = "" }) {
         const vh = window.innerHeight;
         const r = el.getBoundingClientRect();
         const p = clamp((vh * 0.88 - r.top) / (vh * 0.55 + r.height * 0.5));
-        const spans = el.children;
+        const spans = el.querySelectorAll(".sw-word");
         const n = spans.length;
         for (let i = 0; i < n; i++) {
           spans[i].style.opacity = String(0.16 + 0.84 * clamp(p * (n + 6) - i - 3, 0, 1));
@@ -93,7 +93,8 @@ export function ScrollWords({ text, className = "" }) {
     [],
   );
   return (
-    <p ref={ref} className={className} aria-label={text}>
+    <p ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
       {words.map((w, i) => (
         <span key={i} aria-hidden="true" className="sw-word">
           {w}

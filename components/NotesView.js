@@ -54,7 +54,7 @@ function BoardLevelPanel({ level }) {
       />
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
         <div className="surface-anchor flex flex-col rounded-xl p-5">
-          <h3 className="font-display text-[24px] leading-tight">{CLASS_NAMES[classGrade]}</h3>
+          <h2 className="font-display text-[24px] leading-tight">{CLASS_NAMES[classGrade]}</h2>
           <p className="mt-2 text-[14.5px] text-white/80">
             These open ilmkidunya.com&rsquo;s own directory for this class — real PDFs, not a search engine.
             Pick your board, then your subject, to get the actual notes or past paper.

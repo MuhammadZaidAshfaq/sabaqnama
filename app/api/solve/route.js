@@ -5,7 +5,7 @@ import { SolveInput } from "@/lib/validators";
 import { requireUser } from "@/lib/auth";
 import { getOwnedQuestion, getOwnedPractice, getOwnedCourse, getOwnedMock } from "@/lib/data";
 import { assertCredits, recordUsage } from "@/lib/limits";
-import { solveQuestion, modelUsed, AiError } from "@/lib/ai";
+import { solveQuestion, streamSolveQuestion, modelUsed, AiError } from "@/lib/ai";
 import { PROMPT_VERSION } from "@/lib/prompts";
 import { loadAttempts, levelFor } from "@/lib/course-data";
 
@@ -97,34 +97,69 @@ export const POST = route(async (req) => {
   const level = levelFor(await loadAttempts(db, course.id, user.id), target.topicId);
 
   await assertCredits(user.id, "solve");
+  const args = {
+    course,
+    topic,
+    question: { text: target.text, marks: target.marks, questionType: target.questionType },
+    guide: target.guide,
+    similar: similar.map((s) => s.text),
+    level,
+    language,
+  };
+  const save = (solution) =>
+    db
+      .insert(schema.solutions)
+      .values({
+        userId: user.id,
+        ...input,
+        content: solution,
+        language,
+        model: modelUsed(solution, "solve"),
+        promptVersion: PROMPT_VERSION,
+      })
+      .onConflictDoNothing();
+
+  // Streaming (the tutor panel asks for it): one JSON object per line, so the answer fills in
+  // while it is written. {type:"partial"} lines, then {type:"done"} or {type:"error"}.
+  if (req.headers.get("accept")?.includes("application/x-ndjson")) {
+    const encoder = new TextEncoder();
+    const body = new ReadableStream({
+      async start(controller) {
+        const send = (obj) => controller.enqueue(encoder.encode(`${JSON.stringify(obj)}\n`));
+        try {
+          const solution = await streamSolveQuestion(args, (partial) =>
+            send({ type: "partial", data: partial }),
+          );
+          await recordUsage(user.id, "solve", true);
+          await save(solution);
+          send({ type: "done", solution });
+        } catch (err) {
+          await recordUsage(user.id, "solve", false).catch(() => {});
+          if (!(err instanceof AiError)) console.error("[api] solve stream:", err);
+          send({
+            type: "error",
+            error:
+              err instanceof AiError ? err.message : "Something went wrong on our side. Please try again.",
+          });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+    return new Response(body, {
+      headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+
   let solution;
   try {
-    solution = await solveQuestion({
-      course,
-      topic,
-      question: { text: target.text, marks: target.marks, questionType: target.questionType },
-      guide: target.guide,
-      similar: similar.map((s) => s.text),
-      level,
-      language,
-    });
+    solution = await solveQuestion(args);
     await recordUsage(user.id, "solve", true);
   } catch (err) {
     await recordUsage(user.id, "solve", false);
     if (err instanceof AiError) throw new ApiError(502, err.message);
     throw err;
   }
-
-  await db
-    .insert(schema.solutions)
-    .values({
-      userId: user.id,
-      ...input,
-      content: solution,
-      language,
-      model: modelUsed(solution, "solve"),
-      promptVersion: PROMPT_VERSION,
-    })
-    .onConflictDoNothing();
+  await save(solution);
   return json({ solution, cached: false }, 201);
 });

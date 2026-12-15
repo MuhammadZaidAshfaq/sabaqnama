@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { celebrate } from "@/lib/feel";
 import { useApi, api, compressImage, paperTitle, plural, sourceLine, TERM_OPTIONS } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
 import {
@@ -16,6 +17,7 @@ import {
   ErrorBlock,
   LoadingBlock,
   ConfirmButton,
+  Burst,
 } from "@/components/ui";
 import { CameraIcon, FileIcon, ArrowRightIcon } from "@/components/icons";
 
@@ -27,22 +29,85 @@ const STAGES = [
   "Saving to your question bank",
 ];
 
-function ProcessingPanel() {
+/**
+ * While the AI reads a paper (15–40 s), the first page is shown being swept by a scan line and
+ * blank question slips lift off it, with the real step names alongside. Decorative only: the
+ * slips carry no content, and the steps advance on a timer, not on server events.
+ */
+function ProcessingPanel({ preview }) {
   const [stage, setStage] = useState(0);
+  const [slips, setSlips] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setStage((s) => Math.min(STAGES.length - 1, s + 1)), 7000);
-    return () => clearInterval(t);
+    const u = setInterval(() => setSlips((n) => Math.min(5, n + 1)), 2600);
+    return () => {
+      clearInterval(t);
+      clearInterval(u);
+    };
   }, []);
   return (
-    <div className="rounded-xl border border-line bg-paper p-4" role="status" aria-live="polite">
-      <div className="flex items-center justify-between text-sm">
-        <span className="font-medium">{STAGES[stage]}…</span>
-        <span className="font-mono text-[13px] text-ink-3">step {stage + 1}/4</span>
+    <div
+      className="grid gap-4 rounded-xl border border-line bg-paper p-4 sm:grid-cols-[150px_1fr]"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="relative mx-auto aspect-[3/4] w-[150px] overflow-hidden rounded-lg border border-line bg-card shadow-card">
+        {preview ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a local blob: preview, not a remote image
+          <img src={preview} alt="" className="h-full w-full object-cover opacity-90" />
+        ) : (
+          <div className="ruled h-full w-full" />
+        )}
+        <span
+          aria-hidden="true"
+          className="scan-sweep absolute inset-x-0 top-1/2 h-[3px] bg-pen shadow-[0_0_14px_4px_rgb(255_90_54/0.45)]"
+        />
+        <div className="absolute inset-x-2 bottom-2 flex flex-col-reverse gap-1" aria-hidden="true">
+          {Array.from({ length: slips }, (_, i) => (
+            <span
+              key={i}
+              className="slip-lift block h-3 rounded bg-white/95 shadow-sm"
+              style={{ width: `${62 + ((i * 17) % 34)}%`, "--r": `${i % 2 ? 2.5 : -2.5}deg` }}
+            />
+          ))}
+        </div>
       </div>
-      <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-paper-2">
-        <div className="progress-sweep absolute inset-y-0 w-1/3 rounded-full bg-ink" />
+      <div className="min-w-0 self-center">
+        <ol className="space-y-2">
+          {STAGES.map((label, i) => (
+            <li
+              key={label}
+              className={`flex items-center gap-2.5 text-[14.5px] ${i > stage ? "text-ink-3" : "text-ink"}`}
+            >
+              <span
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] ${i < stage ? "border-moss bg-moss text-white" : i === stage ? "border-pen text-pen" : "border-line-2"}`}
+                aria-hidden="true"
+              >
+                {i < stage ? (
+                  <svg
+                    viewBox="0 0 12 12"
+                    className="h-3 w-3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M2.5 6.5l2.2 2.2L9.5 3.8" />
+                  </svg>
+                ) : (
+                  i + 1
+                )}
+              </span>
+              <span className={i === stage ? "font-medium" : ""}>
+                {label}
+                {i === stage ? "…" : ""}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-[13.5px] text-ink-3">Usually 15–40 seconds. Keep this tab open.</p>
       </div>
-      <p className="mt-2.5 text-[13.5px] text-ink-3">Usually 15–40 seconds. Keep this tab open.</p>
     </div>
   );
 }
@@ -110,6 +175,7 @@ function Uploader({ course, onDone }) {
       const res = await api("/api/papers", { method: "POST", form });
       setResult({ ok: true, paper: res.paper, count: res.questionCount, legibility: res.legibility });
       setFiles([]);
+      celebrate();
     } catch (err) {
       setResult({ ok: false, message: err.message });
     } finally {
@@ -190,7 +256,7 @@ function Uploader({ course, onDone }) {
         </div>
 
         {busy ? (
-          <ProcessingPanel />
+          <ProcessingPanel preview={files[0]?.preview ?? null} />
         ) : (
           <>
             <label
@@ -263,21 +329,24 @@ function Uploader({ course, onDone }) {
         {clientError && <Alert>{clientError}</Alert>}
         {result && !result.ok && <Alert>{result.message}</Alert>}
         {result?.ok && (
-          <Alert tone="success">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span>
-                Found <strong>{result.count}</strong> questions in{" "}
-                {paperTitle(result.paper.term, result.paper.year, result.paper.examType)}.
-                {result.legibility === "fair" && " Some words were hard to read — please review."}
-              </span>
-              <Link
-                href={`/papers/${result.paper.id}`}
-                className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
-              >
-                Review questions <ArrowRightIcon className="h-4 w-4" />
-              </Link>
-            </div>
-          </Alert>
+          <div className="relative">
+            <Burst />
+            <Alert tone="success">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  Found <strong>{result.count}</strong> questions in{" "}
+                  {paperTitle(result.paper.term, result.paper.year, result.paper.examType)}.
+                  {result.legibility === "fair" && " Some words were hard to read — please review."}
+                </span>
+                <Link
+                  href={`/papers/${result.paper.id}`}
+                  className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
+                >
+                  Review questions <ArrowRightIcon className="h-4 w-4" />
+                </Link>
+              </div>
+            </Alert>
+          </div>
         )}
 
         {!busy && (

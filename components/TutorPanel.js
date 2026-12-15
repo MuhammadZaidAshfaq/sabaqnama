@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "@/lib/client";
+import { streamApi } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
 import { Button, Alert, Spinner } from "@/components/ui";
+import { MathText } from "@/components/MathText";
 
 /**
  * "Stuck? Get help": opens a tutor that reveals help one step at a time — three hints that
@@ -21,10 +22,13 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
   async function load() {
     setOpen(true);
     if (state.solution || state.loading) return;
-    setState({ loading: true, error: null, solution: null });
+    setState({ loading: true, error: null, solution: null, partial: null });
     try {
-      const { solution } = await api("/api/solve", { method: "POST", body: { targetType, targetId } });
-      setState({ loading: false, error: null, solution });
+      const { solution } = await streamApi("/api/solve", {
+        body: { targetType, targetId },
+        onPartial: (partial) => setState((st) => ({ ...st, partial })),
+      });
+      setState({ loading: false, error: null, solution, partial: null });
     } catch (err) {
       setState({ loading: false, error: err.message, solution: null });
     } finally {
@@ -68,10 +72,23 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
         </button>
       </div>
 
-      {state.loading && (
+      {state.loading && !state.partial?.concept && (
         <p className="mt-3 flex items-center gap-2 text-sm text-ink-2">
           <Spinner className="h-4 w-4" /> Working through the question…
         </p>
+      )}
+      {state.loading && state.partial?.concept && (
+        <div className="mt-3 space-y-2 text-[15.5px] leading-relaxed">
+          <p className="text-ink-2">
+            <span className="font-medium text-ink">What it tests: </span>
+            <MathText text={state.partial.concept} />
+            <span className="type-caret" aria-hidden="true" />
+          </p>
+          <p className="flex items-center gap-2 text-[13.5px] text-ink-3">
+            <Spinner className="h-3.5 w-3.5" />
+            Writing {state.partial.steps?.length ? `step ${state.partial.steps.length}` : "the hints"}…
+          </p>
+        </div>
       )}
       {state.error && (
         <div className="mt-3 space-y-2">
@@ -93,14 +110,16 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
         <div className="mt-3 space-y-4 text-[15.5px] leading-relaxed">
           <p className="text-ink-2">
             <span className="font-medium text-ink">What it tests: </span>
-            {s.concept}
+            <MathText text={s.concept} />
           </p>
 
           <ol className="space-y-2">
             {s.hints.slice(0, hints).map((h, i) => (
               <li key={i} className="flex gap-2.5 rounded-lg bg-card px-3 py-2.5">
                 <span className="mt-0.5 shrink-0 font-mono text-[13px] text-pen-dark">Hint {i + 1}</span>
-                <span>{h}</span>
+                <span>
+                  <MathText text={h} />
+                </span>
               </li>
             ))}
           </ol>
@@ -131,15 +150,21 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
                       {i + 1}
                     </span>
                     <div className="min-w-0">
-                      <div className="font-medium">{st.title}</div>
-                      <div className="whitespace-pre-line text-ink-2">{st.detail}</div>
+                      <div className="font-medium">
+                        <MathText text={st.title} />
+                      </div>
+                      <div className="whitespace-pre-line text-ink-2">
+                        <MathText text={st.detail} />
+                      </div>
                     </div>
                   </li>
                 ))}
               </ol>
               <div className="rounded-lg border border-moss/25 bg-moss-soft px-3.5 py-2.5">
                 <span className="font-medium text-moss">Answer: </span>
-                <span className="whitespace-pre-line">{s.finalAnswer}</span>
+                <span className="whitespace-pre-line">
+                  <MathText text={s.finalAnswer} />
+                </span>
               </div>
               <div>
                 <div className="text-[13px] font-medium uppercase tracking-wide text-pen-dark">
@@ -153,9 +178,13 @@ export function TutorPanel({ targetType, targetId, compact = false }) {
               </div>
               <div className="rounded-lg bg-card px-3.5 py-3">
                 <div className="font-medium">Check yourself</div>
-                <p className="mt-0.5 text-ink-2">{s.checkYourself.question}</p>
+                <p className="mt-0.5 text-ink-2">
+                  <MathText text={s.checkYourself.question} />
+                </p>
                 {showCheck ? (
-                  <p className="mt-1.5 text-ink">{s.checkYourself.answer}</p>
+                  <p className="mt-1.5 text-ink">
+                    <MathText text={s.checkYourself.answer} />
+                  </p>
                 ) : (
                   <button
                     onClick={() => setShowCheck(true)}

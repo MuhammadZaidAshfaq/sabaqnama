@@ -48,7 +48,7 @@ export default async function AuthLayout({ children }) {
         <div className="lg:hidden">
           <Logo />
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">{children}</div>
+        <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">{children}</main>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useApi, api } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
 import { useToast } from "@/components/Toast";
@@ -19,6 +19,137 @@ import {
   PageHeader,
 } from "@/components/ui";
 import { LogoutIcon } from "@/components/icons";
+import { useT, useLang, saveLang } from "@/components/I18n";
+import { applyTheme, getTheme, onThemeChange } from "@/lib/theme";
+import { getFeel, setFeel, celebrate } from "@/lib/feel";
+import { clearOffline } from "@/lib/offline";
+
+/** A row of pill buttons that behaves as a radio group. */
+function Choice({ label, value, options, onChange }) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-paper p-1"
+    >
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`rounded-lg px-3.5 py-1.5 text-[14.5px] transition-colors ${value === o.value ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2 hover:text-ink"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Toggle({ label, hint, checked, onChange }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3">
+      <input
+        type="checkbox"
+        className="peer sr-only"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span
+        aria-hidden="true"
+        className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-line-2 transition-colors peer-checked:bg-brand peer-focus-visible:outline-2 peer-focus-visible:outline-pen after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
+      />
+      <span>
+        <span className="block text-[15px]">{label}</span>
+        {hint && <span className="block text-[13px] text-ink-3">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+/** Night mode, interface language and feedback effects. All but language stay in this browser. */
+function AppearanceSettings() {
+  const t = useT();
+  const lang = useLang();
+  const router = useRouter();
+  const theme = useSyncExternalStore(onThemeChange, getTheme, () => "light");
+  const feel = useSyncExternalStore(onFeelChange, feelSnapshot, () => FEEL_OFF);
+  return (
+    <div className="max-w-md space-y-5">
+      <div>
+        <div className="mb-1.5 text-[14px] font-medium">{t("Night mode")}</div>
+        <Choice
+          label={t("Night mode")}
+          value={theme}
+          onChange={applyTheme}
+          options={[
+            { value: "light", label: "Day" },
+            { value: "night", label: "Night" },
+            { value: "system", label: "Match my phone" },
+          ]}
+        />
+      </div>
+      <div>
+        <div className="mb-1.5 text-[14px] font-medium">{t("Interface language")}</div>
+        <Choice
+          label={t("Interface language")}
+          value={lang}
+          onChange={(v) => {
+            saveLang(v);
+            router.refresh();
+          }}
+          options={[
+            { value: "en", label: "English" },
+            { value: "ur", label: "اردو" },
+          ]}
+        />
+        <p className="mt-1.5 text-[13px] text-ink-3">
+          Urdu covers the main screens. AI feedback has its own language setting above.
+        </p>
+      </div>
+      <div className="space-y-3">
+        <div className="text-[14px] font-medium">{t("Sound and vibration")}</div>
+        <Toggle
+          label="Chime for full marks and finished scans"
+          checked={feel.sound}
+          onChange={(v) => {
+            setFeel({ sound: v });
+            notifyFeel();
+            if (v) celebrate();
+          }}
+        />
+        <Toggle
+          label="Vibrate on phones"
+          hint="Only on phones that support it."
+          checked={feel.haptics}
+          onChange={(v) => {
+            setFeel({ haptics: v });
+            notifyFeel();
+            if (v) celebrate();
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+const FEEL_OFF = { sound: false, haptics: false };
+let feelCache = null;
+const feelListeners = new Set();
+function onFeelChange(cb) {
+  feelListeners.add(cb);
+  return () => feelListeners.delete(cb);
+}
+function feelSnapshot() {
+  feelCache ??= getFeel();
+  return feelCache;
+}
+function notifyFeel() {
+  feelCache = getFeel();
+  feelListeners.forEach((cb) => cb());
+}
 
 function Section({ title, description, children }) {
   return (
@@ -82,6 +213,7 @@ function ProfileForm({ user, onSaved }) {
 }
 
 export function SettingsView() {
+  const t = useT();
   const router = useRouter();
   const { refreshCredits } = useShell();
   const { data, error, loading, reload } = useApi("/api/auth/me");
@@ -108,6 +240,7 @@ export function SettingsView() {
 
   async function logout() {
     await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+    clearOffline();
     router.replace("/login");
     router.refresh();
   }
@@ -117,7 +250,7 @@ export function SettingsView() {
   return (
     <>
       <PageHeader
-        title="Settings"
+        title={t("Settings")}
         actions={
           <Button variant="secondary" onClick={logout}>
             <LogoutIcon className="h-4 w-4" /> Log out
@@ -127,11 +260,18 @@ export function SettingsView() {
         {data.user.email}
       </PageHeader>
       <div className="space-y-4">
-        <Section title="Profile" description="Your name appears on your dashboard.">
+        <Section
+          title={t("Appearance")}
+          description="Night mode, language, and little rewards for good answers."
+        >
+          <AppearanceSettings />
+        </Section>
+
+        <Section title={t("Profile")} description="Your name appears on your dashboard.">
           <ProfileForm user={data.user} onSaved={refreshCredits} />
         </Section>
 
-        <Section title="AI usage" description="A daily limit keeps the service free for everyone.">
+        <Section title={t("AI usage")} description="A daily limit keeps the service free for everyone.">
           <div className="max-w-md">
             <div className="flex items-baseline justify-between text-sm">
               <span>
@@ -147,13 +287,17 @@ export function SettingsView() {
             </div>
             <ul className="mt-3 space-y-1 text-[14px] text-ink-2">
               <li>Scan a paper — 2 credits</li>
-              <li>Find syllabus topics, re-tag, practice question, marking — 1 credit each</li>
+              <li>
+                Find syllabus topics, re-tag, practice question, marking, reading a handwritten answer — 1
+                credit each
+              </li>
+              <li>Taking a friend’s challenge (three answers marked) — 3 credits</li>
               <li>Failed AI calls don’t count.</li>
             </ul>
           </div>
         </Section>
 
-        <Section title="Password">
+        <Section title={t("Password")}>
           <form onSubmit={savePassword} className="max-w-md space-y-4">
             <Field label="Current password" htmlFor="s-cur">
               <Input
@@ -184,7 +328,7 @@ export function SettingsView() {
         </Section>
 
         <Section
-          title="Delete account"
+          title={t("Delete account")}
           description="Removes your courses, papers, uploaded photos, questions and practice history. This can’t be undone."
         >
           <div className="max-w-md space-y-3">
@@ -206,6 +350,7 @@ export function SettingsView() {
                 setDeleteError(null);
                 try {
                   await api("/api/profile", { method: "DELETE" });
+                  clearOffline();
                   router.replace("/");
                   router.refresh();
                 } catch (err) {

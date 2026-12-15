@@ -18,6 +18,7 @@ import {
 import { ArrowLeftIcon, ClockIcon } from "@/components/icons";
 import { TutorPanel } from "@/components/TutorPanel";
 import { durationLabel } from "@/components/MocksTab";
+import { MathText } from "@/components/MathText";
 
 const pad = (n) => String(n).padStart(2, "0");
 function clock(ms) {
@@ -49,7 +50,9 @@ function PrintablePaper({ mock, items, course }) {
               <span>{it.number}</span>
               <span>[{it.marks}]</span>
             </div>
-            <p className="mt-1 whitespace-pre-line text-[11pt] leading-relaxed">{it.question}</p>
+            <p className="mt-1 whitespace-pre-line text-[11pt] leading-relaxed">
+              <MathText text={it.question} />
+            </p>
           </li>
         ))}
       </ol>
@@ -161,8 +164,56 @@ function ReadyView({ mock, items, course, onStart }) {
   );
 }
 
+/** Time left as a ring that empties, beside the digital clock. */
+function TimerRing({ left, total, urgent }) {
+  const r = 9;
+  const c = 2 * Math.PI * r;
+  const frac = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
+  return (
+    <svg viewBox="0 0 24 24" className="h-7 w-7 -rotate-90" aria-hidden="true">
+      <circle cx="12" cy="12" r={r} fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="3" />
+      <circle
+        cx="12"
+        cy="12"
+        r={r}
+        fill="none"
+        stroke={urgent ? "#ff5a36" : "#0d5c46"}
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - frac)}
+        className="transition-[stroke-dashoffset] duration-1000 ease-linear motion-reduce:transition-none"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Focus mode: the app header and menus disappear, the page goes full screen where allowed, and
+ * every question except the one being answered fades back. Leaving the page always undoes it.
+ */
+function useFocusMode() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!on) return undefined;
+    document.body.classList.add("focus-exam");
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    const onExit = () => {
+      if (!document.fullscreenElement) setOn(false);
+    };
+    document.addEventListener("fullscreenchange", onExit);
+    return () => {
+      document.removeEventListener("fullscreenchange", onExit);
+      document.body.classList.remove("focus-exam");
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    };
+  }, [on]);
+  return [on, setOn];
+}
+
 function TestView({ mock, items, course, onSubmitted }) {
   const { refreshCredits } = useShell();
+  const [focus, setFocus] = useFocusMode();
   const [answers, setAnswers] = useState(() => Object.fromEntries(items.map((it) => [it.id, it.answer])));
   const [now, setNow] = useState(() => Date.now());
   const [save, setSave] = useState({ state: "idle", at: null });
@@ -233,9 +284,9 @@ function TestView({ mock, items, course, onSubmitted }) {
 
   return (
     <>
-      <div className="sticky top-14 z-20 -mx-4 mb-5 border-b border-line bg-paper/95 px-4 py-2.5 backdrop-blur-md">
+      <div className="exam-bar sticky top-14 z-20 -mx-4 mb-5 border-b border-line bg-paper/95 px-4 py-2.5 backdrop-blur-md">
         <div className="flex items-center gap-3">
-          <ClockIcon className={`h-5 w-5 ${urgent ? "text-pen-dark" : "text-ink-2"}`} />
+          <TimerRing left={left} total={mock.durationMinutes * 60_000} urgent={urgent} />
           <span
             className={`font-mono text-[20px] font-medium ${urgent ? "text-pen-dark" : ""}`}
             role="timer"
@@ -254,22 +305,32 @@ function TestView({ mock, items, course, onSubmitted }) {
               <span className="text-pen-dark">Not saved — check your connection</span>
             )}
           </span>
+          <Button
+            size="sm"
+            variant={focus ? "primary" : "secondary"}
+            aria-pressed={focus}
+            onClick={() => setFocus((f) => !f)}
+          >
+            {focus ? "Exit focus" : "Focus mode"}
+          </Button>
         </div>
       </div>
 
       <Header mock={mock} items={items} course={course} />
       {error && <Alert className="mb-4">{error}</Alert>}
 
-      <ol className="space-y-4">
+      <ol className="exam-list space-y-4">
         {items.map((it) => (
-          <li key={it.id}>
+          <li key={it.id} className="exam-q">
             <Card className="p-4 sm:p-5">
               <div className="flex items-center gap-2 text-[13.5px]">
                 <span className="font-mono font-medium">{it.number}</span>
                 <Badge tone="outline">{typeLabel[it.questionType]}</Badge>
                 <span className="ml-auto font-mono text-ink-3">[{it.marks} marks]</span>
               </div>
-              <p className="mt-2 whitespace-pre-line text-[16.5px] leading-relaxed">{it.question}</p>
+              <p className="mt-2 whitespace-pre-line text-[16.5px] leading-relaxed">
+                <MathText text={it.question} />
+              </p>
               <label htmlFor={`a-${it.id}`} className="sr-only">
                 Answer to {it.number}
               </label>
@@ -457,7 +518,9 @@ function ResultsView({ mock, items, course, onReset }) {
                   {it.awarded}/{it.marks}
                 </span>
               </div>
-              <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed">{it.question}</p>
+              <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed">
+                <MathText text={it.question} />
+              </p>
               <div className="mt-3 rounded-lg bg-paper px-3.5 py-2.5 text-[15px]">
                 <div className="text-[13px] font-medium text-ink-3">Your answer</div>
                 <p className="mt-0.5 whitespace-pre-line text-ink-2">{it.answer.trim() || "Not answered."}</p>
@@ -472,7 +535,9 @@ function ResultsView({ mock, items, course, onReset }) {
                       {p.awarded}/{p.max}
                     </span>
                     <span>
-                      <span className="font-medium">{p.point}</span>{" "}
+                      <span className="font-medium">
+                        <MathText text={p.point} />
+                      </span>{" "}
                       <span className="text-ink-2">— {p.comment}</span>
                     </span>
                   </li>
@@ -489,7 +554,7 @@ function ResultsView({ mock, items, course, onReset }) {
               </div>
               {openGuide[it.id] && (
                 <div className="mt-2 rounded-lg bg-paper px-3.5 py-2.5 text-[15px] text-ink-2">
-                  {it.markingGuide.modelAnswer}
+                  <MathText text={it.markingGuide.modelAnswer} />
                 </div>
               )}
               <div className="mt-1">

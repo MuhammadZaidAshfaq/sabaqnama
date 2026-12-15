@@ -3,7 +3,19 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/client";
+import { applyTheme, isNightNow } from "@/lib/theme";
+import { saveLang, useLang } from "@/components/I18n";
 import { SearchIcon } from "@/components/icons";
+
+// Things to do with one course, offered once you type a word like "practise" or a course code.
+const COURSE_COMMANDS = [
+  { verb: "Practise", path: (id) => `/courses/${id}?tab=practice` },
+  { verb: "Take a mock exam", path: (id) => `/courses/${id}?tab=mocks` },
+  { verb: "Exam Radar", path: (id) => `/courses/${id}?tab=radar` },
+  { verb: "Scan a paper", path: (id) => `/courses/${id}?tab=papers` },
+  { verb: "Exam Wrapped", path: (id) => `/courses/${id}/wrapped` },
+  { verb: "Challenge a friend", path: (id) => `/challenges/new?course=${id}` },
+];
 
 const ACTIONS = [
   { label: "Dashboard", hint: "Go to", href: "/dashboard" },
@@ -25,6 +37,7 @@ export function CommandPalette({ open, onClose }) {
   const [courses, setCourses] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [cursor, setCursor] = useState(0);
+  const lang = useLang();
 
   useEffect(() => {
     const d = dialog.current;
@@ -57,8 +70,38 @@ export function CommandPalette({ open, onClose }) {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const match = (text) => !q || text.toLowerCase().includes(q);
+    const settings = [
+      {
+        key: "theme",
+        label: "Night mode on / off",
+        hint: "Setting",
+        run: () => applyTheme(isNightNow() ? "light" : "night"),
+      },
+      {
+        key: "lang",
+        label: lang === "ur" ? "Switch to English" : "اردو میں دکھائیں (Urdu interface)",
+        hint: "Setting",
+        run: () => {
+          saveLang(lang === "ur" ? "en" : "ur");
+          router.refresh();
+        },
+      },
+    ];
+    const commands =
+      q.length >= 2
+        ? courses.flatMap((c) =>
+            COURSE_COMMANDS.filter((cmd) => match(`${cmd.verb} ${c.code} ${c.title}`)).map((cmd) => ({
+              key: `${cmd.verb}-${c.id}`,
+              label: `${cmd.verb} — ${c.code}`,
+              hint: "Do",
+              href: cmd.path(c.id),
+            })),
+          )
+        : [];
     return [
       ...ACTIONS.filter((a) => match(a.label)).map((a) => ({ ...a, key: a.href })),
+      ...commands.slice(0, 8),
+      ...settings.filter((x) => match(x.label)),
       ...courses
         .filter((c) => match(`${c.code} ${c.title}`))
         .map((c) => ({
@@ -74,7 +117,7 @@ export function CommandPalette({ open, onClose }) {
         href: `/papers/${x.paperId}#q-${x.id}`,
       })),
     ];
-  }, [query, courses, questions]);
+  }, [query, courses, questions, lang, router]);
 
   function close() {
     setQuery("");
@@ -85,7 +128,8 @@ export function CommandPalette({ open, onClose }) {
 
   function go(item) {
     close();
-    router.push(item.href);
+    if (item.run) item.run();
+    else router.push(item.href);
   }
 
   function onKeyDown(e) {
@@ -118,7 +162,7 @@ export function CommandPalette({ open, onClose }) {
                 setQuery(e.target.value);
                 setCursor(0);
               }}
-              placeholder="Search courses, questions, pages…"
+              placeholder="Search, or type a command: practise, mock, wrapped…"
               aria-label="Quick jump"
               className="h-12 w-full bg-transparent text-[16px] outline-none! placeholder:text-ink-3"
             />

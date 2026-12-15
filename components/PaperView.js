@@ -18,6 +18,7 @@ import {
   Field,
 } from "@/components/ui";
 import { ArrowLeftIcon, CheckIcon } from "@/components/icons";
+import { MathText } from "@/components/MathText";
 
 function QuestionCard({ q, topics, onUpdated, onDeleted }) {
   const [busy, setBusy] = useState(false);
@@ -130,7 +131,9 @@ function QuestionCard({ q, topics, onUpdated, onDeleted }) {
           </div>
         </form>
       ) : (
-        <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed">{q.text}</p>
+        <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed">
+          <MathText text={q.text} />
+        </p>
       )}
 
       {!editing && (

@@ -1,0 +1,29 @@
+# Runs on every push and pull request: lint, the automated tests, and a production build.
+# The AI is the deterministic stand-in (AI_PROVIDER=mock) and the database is in-memory PGlite,
+# so CI needs no secrets and costs nothing.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AI_PROVIDER: mock
+      DATABASE_URL: pglite:/tmp/ci-db
+      AUTH_SECRET: ci-only-secret-ci-only-secret-0000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

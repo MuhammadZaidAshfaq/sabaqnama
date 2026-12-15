@@ -1,3 +1,4 @@
+import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { route, json, idParam, readJson, ApiError } from "@/lib/http";
 import { AttemptInput } from "@/lib/validators";
@@ -6,10 +7,14 @@ import { getOwnedPractice } from "@/lib/data";
 import { assertCredits, recordUsage } from "@/lib/limits";
 import { gradeAnswer, modelUsed, AiError } from "@/lib/ai";
 import { scoreAttempt } from "@/lib/practice";
+import { nextReview } from "@/lib/review";
 
 export const maxDuration = 60;
 
-/** Grades a typed answer against the stored marking guide; the score feeds topic mastery. */
+/**
+ * Grades an answer against the stored marking guide. The score feeds topic mastery and the
+ * spaced-repetition schedule (lib/review.js).
+ */
 export const POST = route(async (req, ctx) => {
   const user = await requireUser(req);
   const item = await getOwnedPractice(await idParam(ctx), user.id);
@@ -50,5 +55,23 @@ export const POST = route(async (req, ctx) => {
       model: modelUsed(grade, "grade"),
     })
     .returning();
-  return json({ attempt }, 201);
+
+  const review = await scheduleReview(db, user.id, item, score);
+  return json({ attempt, review }, 201);
 });
+
+async function scheduleReview(db, userId, item, score) {
+  const match = and(eq(schema.reviews.userId, userId), eq(schema.reviews.practiceId, item.id));
+  const [existing] = await db.select().from(schema.reviews).where(match);
+  const next = nextReview(existing ?? null, score, item.totalMarks);
+  if (!next) {
+    if (existing) await db.delete(schema.reviews).where(match);
+    return null;
+  }
+  const values = { ...next, lastScore: score, lastTotal: item.totalMarks, updatedAt: new Date() };
+  await db
+    .insert(schema.reviews)
+    .values({ userId, courseId: item.courseId, practiceId: item.id, ...values })
+    .onConflictDoUpdate({ target: [schema.reviews.userId, schema.reviews.practiceId], set: values });
+  return { dueOn: next.dueOn, step: next.step };
+}
