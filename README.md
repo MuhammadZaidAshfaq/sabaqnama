@@ -121,7 +121,7 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 
 ![Sabaqnama system architecture](docs/architecture/architecture.png)
 
-High-level diagram drawn in TikZ, updated for v2 (handwritten answers, LaTeX maths, exam-day plan, mastery rings, spaced review, streaming tutor, challenges, Wrapped, `/status`): [PDF](docs/architecture/Sabaqnama-Architecture.pdf) (page 1 architecture, page 2 tech stack) · [source](docs/architecture/architecture.tex). Rebuild with `pdflatex architecture.tex`.
+High-level diagram drawn in TikZ, updated for v3 (the quick is-it-a-paper check, the WebGL2 liquid-glass frontend with its CSS fallback, Back/Forward scroll memory and the in-memory screen cache): [PDF](docs/architecture/Sabaqnama-Architecture.pdf), source `docs/architecture/architecture.tex`.
 
 The browser never talks to the database, Blob or Gemini directly. Every request goes through the backend, where the keys live and where each query is filtered by the logged-in user.
 
@@ -132,7 +132,7 @@ The core workflow follows the guide's 7-step pipeline (`app/api/papers/route.js`
 1. **Input**: photos/PDF, plus term, year and exam type.
 2. **Validate**: session, course ownership, at least 3 syllabus topics, 1–5 files, under 4 MB, the **real file signature** (magic bytes), no duplicate paper, and daily credits. All of this happens _before_ any money is spent.
 3. **Prepare**: the browser compresses photos to 1600 px JPEG. The server assigns short topic codes (T1…Tn) and loads the student's **past corrections** as examples.
-4. **AI model**: call 1 (vision) copies out the questions. Call 2 (text) tags each question to a topic code.
+4. **AI model**: a quick yes/no check first turns away photos that are not exam papers within seconds. Then call 1 (vision) copies out the questions and call 2 (text) tags each question to a topic code.
 5. **Verify**: Zod schema plus business rules. Not-an-exam and unreadable photos are rejected with a helpful message. Fragments and duplicates are dropped and numbering is de-duplicated. Unknown topic codes become _untagged_. One automatic stricter retry runs on malformed JSON.
 6. **Store**: questions, the AI's original tag (`ai_topic_id`), confidence, model name and prompt version.
 7. **Present**: a review screen with low-confidence flags, "Looks right" and correction buttons. Reviews measure accuracy, and corrections feed step 3 next time.
