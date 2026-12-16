@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { PenTitle } from "@/components/ui";
+import { useLang, useT } from "@/components/I18n";
 
 /**
  * The dashboard's opening pane of glass: a greeting on the left and, on the right, two iOS-style
@@ -48,10 +49,11 @@ function Ring({ value, size = 78, stroke = 9, tone = "brand", children, label })
 
 /** Seven days as capsules: tall and filled for a day with study, short and pale without. */
 function WeekBars({ days }) {
+  const lang = useLang();
   return (
     <div className="flex items-end gap-1.5" aria-hidden="true">
       {days.map((d, i) => {
-        const wd = new Date(`${d.day}T12:00:00Z`).toLocaleDateString("en-GB", {
+        const wd = new Date(`${d.day}T12:00:00Z`).toLocaleDateString(lang === "ur" ? "ur-PK" : "en-GB", {
           weekday: "narrow",
           timeZone: "UTC",
         });
@@ -70,6 +72,7 @@ function WeekBars({ days }) {
 }
 
 export function DashboardHero({ eyebrow, title, subtitle, actions, nextExam, days, extra, setExamHref }) {
+  const t = useT();
   const studied = days.filter((d) => d.active).length;
   // The countdown ring fills as the exam gets closer, over the last eight weeks.
   const closeness = nextExam ? 1 - Math.min(nextExam.daysLeft, 56) / 56 : 0;
@@ -93,18 +96,18 @@ export function DashboardHero({ eyebrow, title, subtitle, actions, nextExam, day
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4">
         {nextExam ? (
           <div className="glass widget rounded-[26px] p-4 sm:p-5" style={{ "--w": 0 }}>
-            <div className="text-[12px] font-semibold uppercase tracking-wide text-pen-dark">Exam</div>
+            <div className="text-[12px] font-semibold uppercase tracking-wide text-pen-dark">{t("Exam")}</div>
             <div className="mt-2 flex items-center gap-3">
               <Ring value={closeness} tone="coral" label={`${nextExam.daysLeft} days to ${nextExam.code}`}>
                 <span className="font-display text-[30px] leading-none">{nextExam.daysLeft}</span>
               </Ring>
               <div className="min-w-0">
                 <div className="text-[15px] font-semibold leading-tight">
-                  day{nextExam.daysLeft === 1 ? "" : "s"} left
+                  {t(nextExam.daysLeft === 1 ? "day left" : "days left")}
                 </div>
                 <div className="mt-0.5 truncate font-mono text-[12.5px] text-ink-3">{nextExam.code}</div>
                 <div className="text-[12.5px] text-ink-3">
-                  {nextExam.examType ? `${nextExam.examType} exam` : "exam"}
+                  {t(nextExam.examType ? `${nextExam.examType} exam` : "exam")}
                 </div>
               </div>
             </div>
@@ -115,15 +118,15 @@ export function DashboardHero({ eyebrow, title, subtitle, actions, nextExam, day
             className="glass widget press flex flex-col justify-between gap-3 rounded-[26px] p-4 sm:p-5"
             style={{ "--w": 0 }}
           >
-            <div className="text-[12px] font-semibold uppercase tracking-wide text-pen-dark">Exam</div>
+            <div className="text-[12px] font-semibold uppercase tracking-wide text-pen-dark">{t("Exam")}</div>
             <div>
-              <div className="font-display text-[24px] leading-tight">When is it?</div>
-              <div className="mt-1 text-[13px] font-medium text-brand">Set your exam date →</div>
+              <div className="font-display text-[24px] leading-tight">{t("When is it?")}</div>
+              <div className="mt-1 text-[13px] font-medium text-brand">{t("Set your exam date →")}</div>
             </div>
           </Link>
         )}
         <div className="glass widget rounded-[26px] p-4 sm:p-5" style={{ "--w": 1 }}>
-          <div className="text-[12px] font-semibold uppercase tracking-wide text-brand">This week</div>
+          <div className="text-[12px] font-semibold uppercase tracking-wide text-brand">{t("This week")}</div>
           <div className="mt-2 flex items-center gap-3">
             <Ring value={studied / 7} label={`Studied on ${studied} of the last 7 days`}>
               <span className="font-display text-[26px] leading-none">
