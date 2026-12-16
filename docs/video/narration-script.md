@@ -1,15 +1,14 @@
 # Sabaqnama — demo video narration script
 
-Read this in your own voice over `Sabaqnama-Demo-Video.mp4` (4:45, 1920×1080). Each block starts at the time shown; the burnt-in captions follow the same words, so you can also read along with the video. `captions.srt` has the same text as subtitles.
+The narration of `Sabaqnama-Demo-Video.mp4` (4:45, 1920×1080) reads this script, written by the author. It is spoken by a synthetic voice (Kokoro text-to-speech, voice `am_michael`), not recorded by the author. Each block starts at the time shown; the burnt-in captions show the same words, and `captions.srt` has them as subtitles.
 
 Structure follows the project guide (Section 16.3): problem and user (0:00–0:28), live walkthrough on sabaqnama.vercel.app (0:28–3:36), under the hood (3:36–4:20), impact, limitations and future work (4:20–4:45).
-
 
 ## 1 · The problem
 
 **0:00** — Hi, I'm Zaid Ashfaq. This is Sabaqnama, an AI study app built on past papers.  
 **0:06** — Before every exam, students in Pakistan collect past papers as blurry WhatsApp photos, then guess by hand which topics will come again. I'm one of those students, studying AI at the University of Lahore.  
-**0:21** — Sabaqnama reads those photos, tags every question to your syllabus, and shows which topics keep coming back.  
+**0:21** — Sabaqnama reads those photos, tags every question to your syllabus, and shows which topics keep coming back.
 
 ## 2 · Live demo
 
@@ -39,15 +38,15 @@ Structure follows the project guide (Section 16.3): problem and user (0:00–0:2
 **3:12** — Now an error case. I upload a sunset photo instead of a paper.  
 **3:18** — Within seconds the app says this doesn't look like an exam paper and what to do instead. Nothing broken is stored.  
 **3:27** — The whole interface also works in Urdu, right to left,  
-**3:32** — and in night mode, with the same liquid-glass design.  
+**3:32** — and in night mode, with the same liquid-glass design.
 
 ## 3 · Under the hood
 
 **3:36** — Under the hood, it's one Next.js app with Node.js route handlers on Vercel. Photos are checked before any AI is spent. Gemini vision extracts the questions, a Groq model tags them, and the Radar is plain statistics over the tagged data.  
 **3:53** — Every model reply is checked against a schema. Bad output is retried once, then the next provider takes over. Prompts are versioned, and paper text is treated as data, never as instructions.  
-**4:07** — The results: thirty out of thirty on a labelled tagging set, one hundred and sixty-four automated tests passing in CI, PageSpeed one hundred on mobile and desktop, and zero accessibility violations.  
+**4:07** — The results: thirty out of thirty on a labelled tagging set, one hundred and sixty-four automated tests passing in CI, PageSpeed one hundred on mobile and desktop, and zero accessibility violations.
 
 ## 4 · Impact and what's next
 
 **4:20** — Sabaqnama turns hours of flipping through papers into a study plan in minutes. Its limits: messy handwriting and blurry photos are harder, and the Radar shows patterns, not promises.  
-**4:32** — Next, I want to grow the shared board-paper library, add feedback in Urdu script, and build a teacher view. Thanks for watching. Try it at sabaqnama dot vercel dot app.  
+**4:32** — Next, I want to grow the shared board-paper library, add feedback in Urdu script, and build a teacher view. Thanks for watching. Try it at sabaqnama dot vercel dot app.
