@@ -18,6 +18,7 @@ export function SlideOverDrawer({ open, onClose, title, children, footer }) {
 
   return (
     <dialog
+      data-lenis-prevent
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()} // a click on the scrim closes it

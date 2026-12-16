@@ -9,6 +9,7 @@ import { Button, Badge, EmptyState, ErrorBlock, LoadingBlock, PageHeader, Tabs }
 import { PlusIcon, BooksIcon } from "@/components/icons";
 import { CourseFormModal } from "@/components/CourseFormModal";
 import { SampleButton } from "@/components/Dashboard";
+import { CourseDot, CourseWash } from "@/components/CourseMark";
 import { spineColor } from "@/lib/spine";
 import { LEVEL_BY_ID, CLASS_NAMES, BOARD_BY_ID, subjectInfo } from "@/lib/catalog";
 import { STUDY_LEVELS } from "@/lib/education";
@@ -139,16 +140,11 @@ export function CoursesList() {
                     href={`/courses/${c.id}`}
                     onClick={() => courseHints.set(c.id, { code: c.code, title: c.title })}
                     max={3}
-                    className={`${anchor ? "surface-anchor" : "glass pl-6"} relative flex w-full flex-col overflow-hidden rounded-xl p-5`}
+                    className={`${anchor ? "surface-anchor" : "glass"} relative flex w-full flex-col overflow-hidden rounded-xl p-5`}
                   >
-                    {!anchor && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-y-0 left-0 w-2"
-                        style={{ background: spineColor(c.code, c.subjectId) }}
-                      />
-                    )}
+                    {!anchor && <CourseWash color={spineColor(c.code, c.subjectId)} />}
                     <div className="flex items-center gap-2">
+                      {!anchor && <CourseDot color={spineColor(c.code, c.subjectId)} />}
                       <span className={`font-mono text-[13px] ${muted}`}>{c.code}</span>
                       {c.isSample && <Badge tone="outline">Sample</Badge>}
                     </div>

@@ -16,6 +16,7 @@ import {
   PageHeader,
   Alert,
 } from "@/components/ui";
+import { CourseDot, CourseWash } from "@/components/CourseMark";
 import { spineColor } from "@/lib/spine";
 import { StreakReward3D } from "@/components/three/StreakReward3D";
 import { PaperFanArt, RadarBarsArt, Ring, ScanArt, TimerArt } from "@/components/TileArt";
@@ -223,18 +224,15 @@ function CourseCard({ c, anchor = false, onTopic }) {
       )}
       <TiltTile
         max={3}
-        className={`${anchor ? "surface-anchor" : "glass"} relative flex w-full flex-col overflow-hidden rounded-xl p-5 ${anchor ? "" : "pl-6"}`}
+        className={`${anchor ? "surface-anchor" : "glass"} relative flex w-full flex-col overflow-hidden rounded-xl p-5`}
       >
-        {!anchor && (
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-2"
-            style={{ background: spineColor(c.code, c.subjectId) }}
-          />
-        )}
+        {!anchor && <CourseWash color={spineColor(c.code, c.subjectId)} />}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className={`font-mono text-[13px] font-medium ${muted}`}>{c.code}</div>
+            <div className={`flex items-center gap-2 font-mono text-[13px] font-medium ${muted}`}>
+              {!anchor && <CourseDot color={spineColor(c.code, c.subjectId)} />}
+              {c.code}
+            </div>
             <div className="mt-0.5 line-clamp-2 font-display text-[22px] leading-tight">
               {cleanTitle(c.title)}
             </div>
@@ -811,10 +809,7 @@ function QuickActions({ course, courses }) {
                 href={`/courses/${c.id}?tab=mocks`}
                 className="flex items-center gap-3 rounded-lg border border-ink/10 bg-white/60 px-3 py-2.5 transition-colors hover:bg-white"
               >
-                <span
-                  className="h-8 w-1.5 rounded-full"
-                  style={{ background: spineColor(c.code, c.subjectId) }}
-                />
+                <CourseDot color={spineColor(c.code, c.subjectId)} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-mono text-[12px] text-ink-3">{c.code}</span>
                   <span className="block truncate font-medium">{cleanTitle(c.title)}</span>

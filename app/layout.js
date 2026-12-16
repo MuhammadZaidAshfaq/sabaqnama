@@ -1,4 +1,5 @@
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
+import { ScrollMemory } from "@/components/ScrollMemory";
 import { GlassScene } from "@/components/GlassScene";
 import { preload } from "react-dom";
 import localFont from "next/font/local";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }) {
         <div className="ambient" aria-hidden="true" />
         <RegisterServiceWorker />
         <GlassScene />
+        <ScrollMemory />
         {children}
       </body>
     </html>

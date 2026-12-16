@@ -22,6 +22,7 @@ export function Button({ variant = "primary", size = "md", loading = false, clas
   };
   return (
     <button
+      type="button"
       className={cx(base, sizes[size], variants[variant], className)}
       disabled={loading || props.disabled}
       {...props}
@@ -253,6 +254,7 @@ export function Modal({ open, onClose, title, children, footer, wide = false }) 
   }, [open]);
   return (
     <dialog
+      data-lenis-prevent
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
@@ -345,8 +347,39 @@ export function ConfirmButton({
 
 export function Tabs({ tabs, value, onChange }) {
   const buttons = useRef({});
+  const scroller = useRef(null);
+  // When the bar is wider than its space it scrolls sideways without a scrollbar: the cut edge
+  // fades out to show there is more, and the chosen tab is brought into view.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      el.dataset.fade =
+        max < 2 ? "none" : el.scrollLeft < 2 ? "end" : el.scrollLeft > max - 2 ? "start" : "both";
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const sizes = new ResizeObserver(update);
+    sizes.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      sizes.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    const el = scroller.current;
+    const btn = buttons.current[value];
+    if (!el || !btn || el.scrollWidth <= el.clientWidth) return;
+    const left = btn.offsetLeft - el.clientWidth / 2 + btn.offsetWidth / 2;
+    el.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, [value]);
   return (
-    <div className="-mx-4 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0" role="tablist">
+    <div
+      ref={scroller}
+      className="tab-scroller -mx-4 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0"
+      role="tablist"
+    >
       {/* A segmented bar of glass; the selected tab sits under a sliding drop of clearer glass. */}
       <div className="chip-glass tab-capsule relative flex w-max min-w-max gap-0.5 rounded-full p-1">
         <GlassLens
@@ -360,6 +393,7 @@ export function Tabs({ tabs, value, onChange }) {
             ref={(el) => {
               buttons.current[t.value] = el;
             }}
+            type="button"
             role="tab"
             aria-selected={value === t.value}
             onClick={() => onChange(t.value)}

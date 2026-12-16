@@ -178,10 +178,10 @@ body {
       135deg,
       var(--rim-hi) 0%,
       var(--rim-mid, rgb(255 255 255 / 0.55)) 14%,
-      var(--rim-mint, rgb(190 240 215 / 0.35)) 30%,
+      var(--rim-mint, rgb(190 240 215 / 0.17)) 30%,
       var(--rim-lo) 46%,
       var(--rim-lo) 60%,
-      var(--rim-coral, rgb(255 190 170 / 0.3)) 76%,
+      var(--rim-coral, rgb(255 190 170 / 0.14)) 76%,
       var(--rim-end, rgb(255 255 255 / 0.7)) 100%
     );
     -webkit-mask:
@@ -1557,8 +1557,8 @@ body {
   --glass-tint: rgb(14 30 24 / 0.6);
   --rim-hi: rgb(190 255 225 / 0.42);
   --rim-mid: rgb(190 255 225 / 0.2);
-  --rim-mint: rgb(120 220 180 / 0.14);
-  --rim-coral: rgb(255 160 130 / 0.1);
+  --rim-mint: rgb(120 220 180 / 0.07);
+  --rim-coral: rgb(255 160 130 / 0.05);
   --rim-end: rgb(190 255 225 / 0.22);
   --rim-lo: rgb(255 255 255 / 0.04);
   --lip-top: rgb(190 255 225 / 0.16);
@@ -1843,6 +1843,31 @@ body.focus-exam .exam-list:focus-within .exam-q:not(:focus-within) {
   --glass-tint: rgb(14 30 24 / 0.82);
 }
 /* Dialogs are sheets of glass over a softly blurred, dimmed page. */
+/* A tab bar that is wider than its space scrolls without a scrollbar; the cut edge fades. */
+.tab-scroller {
+  scrollbar-width: none;
+}
+.tab-scroller::-webkit-scrollbar {
+  display: none;
+}
+.tab-scroller[data-fade="end"] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+}
+.tab-scroller[data-fade="start"] {
+  mask-image: linear-gradient(90deg, transparent, #000 40px);
+}
+.tab-scroller[data-fade="both"] {
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+/* Pop-ups scroll their own body, never the dialog box: the browser's default would add a second
+   pair of scrollbars whenever the spring or the glass rim pokes a pixel past the edge. */
+dialog.glass-sheet,
+dialog.drawer {
+  overflow: hidden;
+}
+dialog .overflow-y-auto {
+  overscroll-behavior: contain;
+}
 dialog.glass-sheet {
   --glass-tint: rgb(250 251 248 / 0.84);
   --glass-blur: 30px;
@@ -1881,8 +1906,13 @@ html.lenis,
 html.lenis body {
   height: auto;
 }
+/* Stopped while a pop-up is open. "hidden" (not Lenis's "clip") keeps the reserved scrollbar
+   gutter, so the page does not shift sideways when a pop-up opens. */
+html {
+  scrollbar-gutter: stable;
+}
 .lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
+  overflow: hidden;
 }
 .lenis [data-lenis-prevent],
 .lenis [data-lenis-prevent-wheel] {

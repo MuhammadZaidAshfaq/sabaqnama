@@ -136,6 +136,12 @@ export function GlassScene() {
     // The page changed: re-find the panes, and follow whatever moves next.
     const onMutate = (records) => {
       if (records.some((r) => r.type === "childList")) scene.refreshPanes();
+      // While a pop-up is open the page behind it holds still; the pop-up scrolls natively.
+      if (lenis) {
+        const modal = !!document.querySelector("dialog[open]");
+        if (modal && !lenis.isStopped) lenis.stop();
+        else if (!modal && lenis.isStopped) lenis.start();
+      }
       onActivity();
     };
     const onLayout = () => wake(400);

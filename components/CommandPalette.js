@@ -146,6 +146,7 @@ export function CommandPalette({ open, onClose }) {
 
   return (
     <dialog
+      data-lenis-prevent
       ref={dialog}
       onClose={close}
       onClick={(e) => e.target === dialog.current && close()}

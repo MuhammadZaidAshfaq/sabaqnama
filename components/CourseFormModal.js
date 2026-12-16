@@ -186,7 +186,11 @@ function CourseForm({ course, onClose, onSaved }) {
 
       <div>
         <span className="mb-1.5 block text-[14px] font-medium text-ink">Level</span>
-        <Tabs tabs={STUDY_LEVELS.map((l) => ({ value: l.id, label: l.name }))} value={values.level} onChange={pickLevel} />
+        <Tabs
+          tabs={STUDY_LEVELS.map((l) => ({ value: l.id, label: l.short ?? l.name }))}
+          value={values.level}
+          onChange={pickLevel}
+        />
       </div>
 
       {isUniversity && <UniversityFields values={values} set={set} uol={uol} />}
@@ -194,7 +198,14 @@ function CourseForm({ course, onClose, onSaved }) {
       {hasPicker &&
         (editingSubject ? (
           isBoardLevel ? (
-            <BoardFields values={values} set={set} lvl={lvl} groups={groups} subjects={subjects} pickSubject={pickSubject} />
+            <BoardFields
+              values={values}
+              set={set}
+              lvl={lvl}
+              groups={groups}
+              subjects={subjects}
+              pickSubject={pickSubject}
+            />
           ) : (
             <CambridgeFields values={values} subjects={subjects} pickSubject={pickSubject} />
           )
@@ -235,7 +246,13 @@ function CourseForm({ course, onClose, onSaved }) {
               <span className="font-mono text-ink-3">{values.code}</span>{" "}
               <span className="font-medium">{values.title}</span>
             </div>
-            <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={() => setEditingCode(true)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="shrink-0"
+              onClick={() => setEditingCode(true)}
+            >
               Edit code & title
             </Button>
           </div>
@@ -310,7 +327,11 @@ function UniversityFields({ values, set, uol }) {
         />
       </Field>
       {uol ? (
-        <Field label="Degree" htmlFor="degree" hint="University of Lahore's own faculties and degree programs.">
+        <Field
+          label="Degree"
+          htmlFor="degree"
+          hint="University of Lahore's own faculties and degree programs."
+        >
           <Select id="degree" value={values.degree} onChange={(e) => set({ degree: e.target.value })}>
             <option value="">Choose your degree</option>
             {UOL_FACULTIES.map((f) => (
@@ -363,7 +384,11 @@ function BoardFields({ values, set, lvl, groups, subjects, pickSubject }) {
             ))}
           </Select>
         </Field>
-        <Field label="Board" htmlFor="boardId" hint="Optional — narrows the subject list to your board's region.">
+        <Field
+          label="Board"
+          htmlFor="boardId"
+          hint="Optional — narrows the subject list to your board's region."
+        >
           <Select
             id="boardId"
             value={values.boardId ?? ""}
@@ -408,7 +433,11 @@ function BoardFields({ values, set, lvl, groups, subjects, pickSubject }) {
         </div>
       </div>
       <Field label="Subject" htmlFor="subjectId" hint="Fills in the course code and title for you.">
-        <Select id="subjectId" value={values.subjectId ?? ""} onChange={(e) => pickSubject(e.target.value || null)}>
+        <Select
+          id="subjectId"
+          value={values.subjectId ?? ""}
+          onChange={(e) => pickSubject(e.target.value || null)}
+        >
           <option value="">Choose a subject</option>
           {subjects.map((s) => (
             <option key={s.id} value={s.id}>
@@ -425,7 +454,11 @@ function CambridgeFields({ values, subjects, pickSubject }) {
   return (
     <div className="rounded-xl border border-line bg-paper-2 p-3">
       <Field label="Subject" htmlFor="subjectId" hint="Fills in the course code and title for you.">
-        <Select id="subjectId" value={values.subjectId ?? ""} onChange={(e) => pickSubject(e.target.value || null)}>
+        <Select
+          id="subjectId"
+          value={values.subjectId ?? ""}
+          onChange={(e) => pickSubject(e.target.value || null)}
+        >
           <option value="">Choose a subject</option>
           {subjects.map((s) => (
             <option key={s.id} value={s.id}>
