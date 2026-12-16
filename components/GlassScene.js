@@ -59,6 +59,9 @@ export function GlassScene() {
         if (tooSlow(intervals)) return handOver();
       }
       lastTick = time;
+      // Lenis eases by the time since its last tick. After the loop has slept, that gap is
+      // seconds long and the first wheel notch would land in one jump, so cap it to one frame.
+      if (lenis && (!lenis.time || time - lenis.time > 34)) lenis.time = time - 1000 / 60;
       lenis?.raf(time);
       const moving = scene.frame({ animating: performance.now() < animatingUntil });
       if (moving || lenis?.isScrolling || performance.now() < awakeUntil) frame = requestAnimationFrame(tick);
