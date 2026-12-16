@@ -1891,3 +1891,8 @@ html.lenis body {
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
+/* With the GPU glass on, tiles lift instead of tilting in 3D: the glass under them is flat, and
+   a tilted tile would part from its own glass mid-hover. */
+html.gl-glass .interactive-tile {
+  transform: none;
+}

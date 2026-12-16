@@ -36,6 +36,7 @@ export function GlassScene() {
     let lenis = null;
     let frame = 0;
     let awakeUntil = 0;
+    let animatingUntil = 0;
     let disposed = false;
 
     // If this device cannot keep the glass above ~25 fps, it hands over to the CSS glass for the
@@ -59,7 +60,7 @@ export function GlassScene() {
       }
       lastTick = time;
       lenis?.raf(time);
-      const moving = scene.frame();
+      const moving = scene.frame({ animating: performance.now() < animatingUntil });
       if (moving || lenis?.isScrolling || performance.now() < awakeUntil) frame = requestAnimationFrame(tick);
       else lastTick = 0; // sleeping is not a slow frame
     };
@@ -68,6 +69,9 @@ export function GlassScene() {
       if (!frame) frame = requestAnimationFrame(tick);
     };
 
+    // Both wallpapers load up front, so switching day and night swaps instantly, in step with
+    // the CSS wallpaper. The first frame is drawn before the page hands its panes over to the
+    // canvas, so the glass never flashes during the switch.
     const show = (key) =>
       scene
         .load(key, WALLPAPER[key])
@@ -75,11 +79,15 @@ export function GlassScene() {
           if (disposed) return;
           scene.use(key);
           scene.invalidate();
+          scene.frame({ animating: true });
           root.classList.add("gl-glass");
           wake(1600);
         })
         .catch(() => {});
-    show(themeNow());
+    show(themeNow()).then(() => {
+      const other = themeNow() === "night" ? "day" : "night";
+      if (!disposed) scene.load(other, WALLPAPER[other]).catch(() => {});
+    });
     const stopTheme = onThemeChange(() => show(themeNow()));
 
     // Smooth, synced scrolling for mouse and trackpad. Touch keeps the phone's own scrolling.
@@ -95,22 +103,27 @@ export function GlassScene() {
     }
 
     const paneAt = (target) => (target instanceof Element ? target.closest("[data-gl]") : null);
-    let hovered = null;
     const onMove = (e) => {
       scene.setLight(e.clientX, e.clientY);
-      const pane = paneAt(e.target);
-      if (pane !== hovered) {
-        if (pane) scene.addRipple(pane, e.clientX, e.clientY, 0.28);
-        hovered = pane;
-      }
       wake(500);
     };
+    // Pressing a pane gives only a faint shimmer through the glass.
     const onDown = (e) => {
       const pane = paneAt(e.target);
-      if (pane) scene.addRipple(pane, e.clientX, e.clientY, 1.25);
+      if (pane) scene.addRipple(pane, e.clientX, e.clientY, 0.16);
       wake(600);
     };
-    const onActivity = () => wake(1400);
+    // Animations and transitions move panes: follow them every frame, opacity included.
+    const onActivity = () => {
+      animatingUntil = performance.now() + 1200;
+      wake(1400);
+    };
+    // The page changed: re-find the panes, and follow whatever moves next.
+    const onMutate = (records) => {
+      if (records.some((r) => r.type === "childList")) scene.refreshPanes();
+      onActivity();
+    };
+    const onLayout = () => wake(400);
     const onScroll = () => wake(300);
     const onResize = () => {
       scene.invalidate();
@@ -133,8 +146,17 @@ export function GlassScene() {
     document.addEventListener("transitionrun", onActivity, true);
     document.addEventListener("visibilitychange", onVisible);
     canvas.addEventListener("webglcontextlost", onLost);
-    const mutations = new MutationObserver(onActivity);
-    mutations.observe(document.body, { childList: true, subtree: true });
+    const mutations = new MutationObserver(onMutate);
+    mutations.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "open", "hidden", "aria-expanded"],
+    });
+    // Size changes with no DOM change (fonts arriving, images loading) also move panes.
+    const sizes = new ResizeObserver(onLayout);
+    sizes.observe(document.body);
+    document.fonts?.ready.then(onLayout);
 
     return () => {
       disposed = true;
@@ -142,6 +164,7 @@ export function GlassScene() {
       stopTheme?.();
       lenis?.destroy();
       mutations.disconnect();
+      sizes.disconnect();
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
