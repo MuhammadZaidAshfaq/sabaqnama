@@ -15,7 +15,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | 4   | Persistent database          | ✅      | PostgreSQL (Neon) with Drizzle ORM, schema in `db/schema.js`, migrations in `db/migrations`.                                                                                                                                                                                                                                 |
 | 5   | Authentication               | ✅      | bcrypt (cost 12), signed httpOnly cookie, 7-day sessions, protected pages, login rate limit (`lib/auth.js`). Tests TC-01…TC-10.                                                                                                                                                                                              |
 | 6   | Live on Vercel               | ✅      | Live at https://sabaqnama.vercel.app. Neon Postgres (Singapore), private Blob storage, auth secret and Gemini key set in Vercel; functions run in Singapore; `/api/health` reports database up and AI configured. Every push to `main` deploys automatically.                                                                |
-| 7   | All features working live    | ✅      | All 149 automated tests pass locally and in GitHub Actions CI. Checked live in Chrome on 16 Dec 2026: scanning, live Groq practice generation and red-pen marking, streaming tutor, exam-day plan, mastery rings, `/status`, `/api/eval` 30/30. PageSpeed on the live URL: 100 in all four categories on mobile and desktop. |
+| 7   | All features working live    | ✅      | All 164 automated tests pass locally and in GitHub Actions CI. Checked live in Chrome on 16 Dec 2026: scanning, live Groq practice generation and red-pen marking, streaming tutor, exam-day plan, mastery rings, `/status`, `/api/eval` 30/30. PageSpeed on the live URL: 100 in all four categories on mobile and desktop. |
 | 8   | Source on GitHub, no secrets | ✅ / ⏳ | No keys in the code, `.env.example` lists names only, `.gitignore` excludes `.env*`. ⏳ The guide expects commits spread across the semester. This repo is new, so its history starts now. Don't fake dates; commit each change from now on and explain it in the viva.                                                      |
 | 9   | Documentation and demo       | ✅ / ⏳ | README, design, test report, AI evaluation harness, deployment guide, AI-tool declaration and viva guide are in `docs/`. Final report (PDF) and slides (PowerPoint + PDF) are in `docs/report/` and `docs/presentation/`, updated for v2. ⏳ The demo video is recorded by you on the live URL.                              |
 
@@ -78,14 +78,14 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | Safe errors              | ✅     | Friendly messages; details only in server logs.                                                      |
 | Rate limiting            | ✅     | Login lock after 5 failures; daily AI credits.                                                       |
 | `npm audit`              | ✅     | 0 vulnerabilities.                                                                                   |
-| Lighthouse ≥ 80          | ✅     | Live URL (PageSpeed Insights): mobile 97/100/100/100, desktop 100/100/100/100.                       |
+| Lighthouse ≥ 80          | ✅     | Live URL (PageSpeed Insights, 16 Dec 2026 after v3): mobile 100/100/100/100, desktop 100/100/100/100.                       |
 | Prettier + ESLint        | ✅     | 0 lint problems.                                                                                     |
 
 ## 7. Testing (§14)
 
 | Type                   | Status  | Evidence                                                                                                                                            |
 | ---------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Functional + API       | ✅      | 149 automated tests (Vitest, 21 files), all passing, run by GitHub Actions on every push; axe-core 0 violations; table in `docs/04-test-report.md`. |
+| Functional + API       | ✅      | 164 automated tests (Vitest, 23 files), all passing, run by GitHub Actions on every push; axe-core 0 violations; table in `docs/04-test-report.md`. |
 | AI evaluation          | ✅      | Tagging 30/30 on the live model; extraction from photos not measured.                                                                               |
 | User testing (5 users) | ⏳      | Template in `docs/04-test-report.md`. Must be real students on the live URL.                                                                        |
 | Device / browser       | ✅ / ⏳ | Chrome at 1366 px and 360 px. ⏳ A real phone on mobile data and a second browser, after deploy.                                                    |

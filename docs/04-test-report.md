@@ -2,11 +2,11 @@
 
 | Evidence                                                       | Status                                                                                                                                                            |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Functional + API tests (automated, Vitest)                     | ✅ **149 / 149 passing** in 21 files (`npm test`, also on every push via GitHub Actions)                                                                          |
+| Functional + API tests (automated, Vitest)                     | ✅ **164 / 164 passing** in 23 files (`npm test`, also on every push via GitHub Actions)                                                                          |
 | End-to-end UI run (Playwright, real browser, production build) | ✅ Every main flow passes, no JavaScript errors                                                                                                                   |
 | Live demo account (12 Dec 2026)                                | ✅ `demo@sabaqnama.app`: register, sample course (Radar, question bank, practice) checked on the live site; log out and log back in confirmed by the author       |
 | Device / browser                                               | ✅ Chrome at 1366 px and at 360 px (mobile emulation). ✅ Installed and run on a real phone (author-confirmed, 12 Dec 2026). ⏳ Second desktop browser not tested |
-| Lighthouse (production build)                                  | ✅ Live URL (PageSpeed Insights, 16 Dec 2026): mobile 100 / 100 / 100 / 100 (LCP 1.1 s, TBT 10 ms, CLS 0), desktop 100 / 100 / 100 / 100 (LCP 0.3 s)              |
+| Lighthouse (production build)                                  | ✅ Live URL (PageSpeed Insights, 16 Dec 2026): mobile 100 / 100 / 100 / 100 (LCP 1.1 s, TBT 20 ms, CLS 0), desktop 100 / 100 / 100 / 100 (LCP 0.3 s, TBT 0 ms) — re-run after the v3 design              |
 | AI evaluation                                                  | ✅ Live model, prompt v4: 30/30 (100%) topic tagging in 3.0 s → [05-ai-evaluation.md](05-ai-evaluation.md)                                                        |
 | User testing with 5 students                                   | ⏳ Plan and template below. Must be done with real users on the live URL                                                                                          |
 
@@ -98,6 +98,16 @@ Run: `npm test`, on 11 Dec 2026. "Actual" is the observed result of that run.
 | TC-71  | Answer a challenge               | Friend submits 3 answers, then tries again                                                                                                                                                        | 200, each marked, 3 credits; second try 409; scoreboard shows only names and scores                                        | As expected | Pass   |
 | TC-72  | Unknown challenge                | Open a made-up code                                                                                                                                                                               | 404                                                                                                                        | As expected | Pass   |
 | TC-73  | List counts (regression)         | List papers and practice after adding questions and attempts                                                                                                                                      | Counts match the rows (subqueries name the outer table)                                                                    | As expected | Pass   |
+| TC-74  | Question bank includes AI practice | A course with only practice items; another user | The practice item is listed; counts {papers 0, practice 1}; the other user sees none | As expected | Pass   |
+| TC-75  | Question bank source filter | `source=papers`, `source=practice`, `source=all`, `source=bogus` | Only that kind each time; mixed list for all; 400 for an invalid source | As expected | Pass   |
+| TC-76  | Schema sent to the model | Convert the extraction schema for the model | Fields, types and allowed values kept; length, range and count limits removed | As expected | Pass   |
+| TC-77  | Field named like a limit | A field called `format` or `pattern` | The field is kept; only its limits are removed | As expected | Pass   |
+| TC-78  | Full limits still checked | An extraction reply with no questions | Rejected by the full schema | As expected | Pass   |
+| TC-79  | Light schema through the AI SDK | A valid reply from a mock model | Accepted; the model was sent no `maxLength` | As expected | Pass   |
+| TC-80  | Reply breaking a limit | A reply longer than the field allows | Rejected (so the stricter retry runs) | As expected | Pass   |
+| TC-81  | Other maths delimiters | `\(A\)` and `\[H = -\sum p\log p\]` | Inline and display maths | As expected | Pass   |
+| TC-82  | Model text tidy-up | "(numerical, 5 marks) …" with line-end backslashes; a LaTeX matrix | Label and backslashes removed; matrix row breaks kept | As expected | Pass   |
+| TC-83  | Number between dollar signs | "$0.971$", "$5 and $10" | 0.971 renders as maths; money stays text | As expected | Pass   |
 
 **Unit tests** (all passing): spaced-review steps and Pakistan dates, the exam-day plan (study / mock / light days), maths splitting for KaTeX (money like $5 left alone), Urdu dictionary and RTL detection, Wrapped streaks and best topic, safe `?next=` redirects, library similarity (shingles, Jaccard 0.6), status summary, AI providers (Groq first for text and Gemini for images, chosen provider first with the rest as fallbacks, a clear message when no provider can read papers, automatic fallback to the next provider with the answering model recorded, a friendly error when all fail), education data (285 HEC universities, short names, degrees), catalog (29 boards by region with websites, Karachi's split boards, subjects per group, Sindhi only on Sindh boards, Cambridge codes, 2020/2021 exceptions, slot validation and labels), mock blueprint (copies the real paper's structure, ranks topics by focus, gives the biggest questions to the top topics with real examples), mock verification (missing rows, copies, guide totals), mock scoring (blanks 0, clamping), Radar maths (recency weights, likelihood, heat bands, mastery lowers priority, empty course), marking-guide normalisation, mark clamping, copy detection, median, extraction cleaning (non-paper, blurry, duplicates, numbering), file-signature sniffing, Pakistan-midnight credit reset.
 
@@ -114,6 +124,13 @@ Run: `npm test`, on 11 Dec 2026. "Actual" is the observed result of that run.
 | Lighthouse | Landing page mobile performance 57 (TBT 1.8 s) from the Three.js hero                                                                                                      | Hero loads only on large screens with a mouse, after the first interaction → live 100, TBT 10 ms           |
 | axe-core   | Prohibited `aria-label` on a paragraph, no `<main>` on sign-in pages, skipped heading levels, practice page without `<h1>`                                                 | Fixed each one → 0 violations on 17 screens (day) and 6 (night)                                            |
 | Urdu run   | English words inside right-to-left text showed punctuation on the wrong side                                                                                               | `unicode-bidi: plaintext` on text elements                                                                 |
+| Live scan (v3) | Paper scans failed with "the AI's free daily limit is used up": Gemini rejected the extraction schema as having too many states, and the last fallback's billing error was reported as a quota | Models get the schema without limits; Zod checks the reply (TC-76 to TC-80) |
+| Live scan (v3) | A photo that isn't a paper took about 50 s to fail: Gemini 3.5 Flash stalled on it | Quick yes/no paper check with 7 s per model, so the backup model answers |
+| Live practice (v3) | Generated questions showed raw `\(A\)`, line-end backslashes and a copied "(numerical, 5 marks)" label | Renderer reads `\(…\)`/`\[…\]`; model text tidied (TC-81 to TC-83) |
+| Live mocks (v3) | Custom-paper picker listed AI practice as "null null Final" | Picker and topic pop-up ask for past-paper questions only |
+| Live check (v3) | Mouse-wheel scrolling jumped a whole notch, then froze the page (each frame queued two more ticks) | First step after a pause capped to one frame; exactly one tick per frame |
+| Live check (v3) | New course pop-up: double scrollbars, cut-off level options, level buttons submitted the form | Dialog body scrolls alone; shorter labels; buttons default to `type="button"` |
+| Live check (v3) | Header overflowed the window between about 1000 and 1100 px | Compact spacing from 1024 to 1280 px |
 | Night mode | Wordmark invisible and two greens too dark on the night background                                                                                                         | Night overrides for the wordmark and both colours (contrast checked by axe)                                |
 
 ## 3. End-to-end UI run (Playwright, production build)
@@ -129,7 +146,7 @@ Result: **every step passed in all three scripts.** The only console messages we
 ## 3b. Accessibility and CI
 
 - **axe-core 4** (WCAG 2.1 AA rules) was run with Playwright on 17 screens in day mode (landing, sign-in, register, dashboard, every course tab, practice, mock, Wrapped, challenge, settings, library, status) and 6 in night mode, plus Urdu. Result: **0 violations**.
-- **GitHub Actions** (`.github/workflows/ci.yml`) runs `npm ci`, ESLint, the 149 tests and a production build with the stand-in AI on every push and pull request.
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs `npm ci`, ESLint, the 164 tests and a production build with the stand-in AI on every push and pull request.
 
 ## 4. Device / browser testing
 

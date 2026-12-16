@@ -6,6 +6,7 @@ import { api } from "@/lib/client";
 import { applyTheme, isNightNow } from "@/lib/theme";
 import { saveLang, useLang } from "@/components/I18n";
 import { SearchIcon } from "@/components/icons";
+import { tidyModelText } from "@/lib/math-text";
 
 // Things to do with one course, offered once you type a word like "practise" or a course code.
 const COURSE_COMMANDS = [
@@ -30,6 +31,14 @@ const ACTIONS = [
  * Quick Jump: Ctrl+K (or ⌘K) opens a search over actions, your courses and your questions.
  * Built on a native <dialog>, so Escape and focus handling come from the browser.
  */
+/** A one-line, plain-text label: the model's tidy-up, without maths delimiters. */
+function plainLabel(text) {
+  return tidyModelText(String(text ?? ""))
+    .replace(/\$\$?|\\[()[\]]/g, "")
+    .replace(/\s+/g, " ")
+    .slice(0, 80);
+}
+
 export function CommandPalette({ open, onClose }) {
   const router = useRouter();
   const dialog = useRef(null);
@@ -112,7 +121,7 @@ export function CommandPalette({ open, onClose }) {
         })),
       ...(q.length >= 3 ? questions : []).map((x) => ({
         key: x.id,
-        label: x.text.slice(0, 80),
+        label: plainLabel(x.text),
         hint: x.kind === "practice" ? "AI practice" : `Question ${x.number}`,
         href: x.kind === "practice" ? `/practice/${x.id}` : `/papers/${x.paperId}#q-${x.id}`,
       })),

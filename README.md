@@ -63,22 +63,23 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 - **Shared library de-duplication**: a paper whose questions overlap 60%+ (word-shingle Jaccard) with one already in the library is refused, with a link to the existing one.
 - **Challenge a friend**: snapshot 3 practice questions into an 8-character link; friends sign up, answer, get marked by AI and land on a scoreboard.
 - **Exam Wrapped**: a share card (1080×1350 PNG, `next/og`) with your questions practised, best topic, longest streak and Radar accuracy.
-- **Maths formatting**: extraction, practice, marking and the tutor write maths as LaTeX between `$…$`; it renders with KaTeX (loaded only when a page has maths).
+- **Maths formatting**: extraction, practice, marking and the tutor write maths as LaTeX (`$…$`, `\(…\)` or `\[…\]`); it renders with KaTeX (loaded only when a page has maths).
 
-**Design language: "Ink & Paper"**
+**Design language: liquid glass (v3)**
 
-- One motion system (`--ease-ink`, 150/250/500 ms, 55 ms stagger). Every course tab opens differently: Radar focuses in from blur, Papers deal like cards, Practice writes on line by line, Mocks flip up, Syllabus inks in. Direction follows the tab you came from.
-- Marking appears as **red-pen ticks** drawn point by point, a score ring that fills, and confetti plus an optional chime/vibration on fresh full marks.
-- Scanning shows the photo with a **scan sweep** while question slips lift out; loading states are **ruled-paper lines**, not spinners.
-- Course cards **grow into the course page** (React `<ViewTransition>` shared-element morph); page titles get a hand-drawn coral underline; numbers count up.
-- **Night mode** (day / night / match phone), **Urdu interface** (Naskh body, Nastaliq headings, right-to-left), **focus mode** for mocks (full screen, chrome hidden, other questions dimmed), **Ctrl+K command bar** with course actions, a 3-step **first-time tour**, and **offline practice** (the last 30 questions work with no signal; drafts are kept and offered back).
-- Everything respects `prefers-reduced-motion`.
+- Every card, button and bar is a sheet of iOS-style **liquid glass** over a light, study-themed wallpaper (graph paper with faint formulas and doodles; a chalkboard at night).
+- A custom **WebGL2 renderer** (`lib/glass-gl.js`) draws all panes in one canvas behind the page: refraction through a bevel at the rim with a slight colour split, a pointer-following highlight, a soft caustic, and a faint ripple on press. It reads pane positions every frame, so the glass never lags while scrolling.
+- **Lenis smooth scrolling** runs on the same frame as the glass; Back and Forward return to where you were.
+- **Fallbacks:** phones and tablets, software renderers, slow devices and `prefers-reduced-transparency` get CSS glass; `prefers-reduced-motion` turns off ripples and smooth scrolling.
+- **Spring motion** like iOS (`linear()` spring curves), a sliding glass lens under the active tab, springy pop-ups.
+- Course tabs switch without a server round trip and reopen instantly from an in-memory cache. Measured live on a 120 Hz laptop: scrolling at a median 8.3 ms per frame (about 120 fps) with no dropped frames.
+- Kept from v2: **red-pen marking** ticks, the **scan sweep**, course cards that **grow into the course page**, **night mode**, the **Urdu interface**, **focus mode** for mocks, the **Ctrl+K command bar**, a first-time tour and **offline practice**.
 
 **Quality and speed**
 
-- **PageSpeed Insights on the live site (16 Dec 2026):** 100 Performance, 100 Accessibility, 100 Best Practices, 100 SEO on both mobile (LCP 1.1 s, TBT 10 ms, CLS 0) and desktop (LCP 0.3 s, TBT 0 ms). The 3D hero only loads on large screens with a mouse, after the first interaction.
+- **PageSpeed Insights on the live site (16 Dec 2026, after the v3 design):** 100 Performance, 100 Accessibility, 100 Best Practices, 100 SEO on both mobile (LCP 1.1 s, TBT 20 ms, CLS 0) and desktop (LCP 0.3 s, TBT 0 ms, CLS 0). The 3D hero only loads on large screens with a mouse, after the first interaction.
 - **axe-core**: 0 violations across 17 screens in day mode and 6 in night mode.
-- **GitHub Actions CI** runs lint, 149 tests and a production build on every push.
+- **GitHub Actions CI** runs lint, 164 tests and a production build on every push.
 - **AI evaluation on prompt v4:** 30/30 topic tagging, 3.0 s, live model `groq:openai/gpt-oss-120b`.
 
 ## Key features
@@ -113,7 +114,7 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 | AI                 | **Google Gemini** + **Groq** or **NVIDIA NIM** (optional text providers) through the **Vercel AI SDK** (`ai`, `@ai-sdk/google`, `@ai-sdk/openai-compatible`) | Gemini reads photos and PDFs; text tasks try Groq (GPT-OSS 120B) first, then NVIDIA, Gemini and Vercel AI Gateway, within a 52-second budget per request. Structured output validated against Zod schemas. All provider code is in `lib/ai.js`. |
 | Validation         | **Zod**                                                                                                                                                      | Every request body and every AI response is validated.                                                                                                                                                                                          |
 | Charts             | Recharts                                                                                                                                                     | Practice-score chart on the dashboard.                                                                                                                                                                                                          |
-| Tests              | Vitest (149 tests) + Playwright end-to-end run                                                                                                               | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                         |
+| Tests              | Vitest (164 tests) + Playwright end-to-end run                                                                                                               | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                         |
 
 ## Architecture
 
@@ -156,7 +157,7 @@ npm run dev                     # http://localhost:3000
 
 - Leave `DATABASE_URL` empty and a local Postgres (PGlite) is created in `.data/` automatically.
 - No AI key yet? Set `AI_PROVIDER=mock` to click through every screen with a deterministic stand-in.
-- `npm test` runs the 149 automated tests (21 files). `npm run lint` runs ESLint (0 problems). `npm run eval` runs the AI evaluation.
+- `npm test` runs the 164 automated tests (23 files). `npm run lint` runs ESLint (0 problems). `npm run eval` runs the AI evaluation.
 
 ## Test account
 

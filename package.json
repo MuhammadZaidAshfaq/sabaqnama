@@ -41,6 +41,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "globals": "^16.4.0",
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
     "vitest": "^5.1.2"
