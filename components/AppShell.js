@@ -54,7 +54,7 @@ function Credits({ credits }) {
       title="AI credits reset at midnight (Pakistan time)"
       aria-label={`${left} of ${credits.limit} AI credits left today`}
     >
-      <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-ink/10 sm:block">
+      <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-ink/10 sm:block lg:hidden xl:block">
         <div
           className={`bar-grow h-full rounded-full transition-[width] duration-700 ease-out ${left <= 3 ? "bg-pen" : "bg-brand"}`}
           style={{ width: `${pct}%` }}
@@ -270,7 +270,7 @@ export function AppShell({ user: initialUser, children }) {
       <RouteProgress />
       <CommandPalette open={searching} onClose={() => setSearching(false)} />
       <header className="app-header sticky top-0 z-30 px-2.5 pt-2.5 sm:px-4 sm:pt-3 print:hidden">
-        <div className="glass nav-capsule mx-auto flex h-14 max-w-6xl items-center gap-2 rounded-full pl-4 pr-2 sm:gap-4 lg:gap-5">
+        <div className="glass nav-capsule mx-auto flex h-14 max-w-6xl items-center gap-2 rounded-full pl-4 pr-2 sm:gap-4 lg:gap-3 xl:gap-5">
           <Logo href="/dashboard" />
           <nav className="relative hidden items-center gap-0.5 lg:flex" aria-label="Main">
             <GlassLens
@@ -286,7 +286,7 @@ export function AppShell({ user: initialUser, children }) {
                   topLinks.current[i] = el;
                 }}
                 aria-current={active(n.href) ? "page" : undefined}
-                className={`relative z-10 inline-flex h-10 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${
+                className={`relative z-10 inline-flex h-10 items-center whitespace-nowrap rounded-full px-2.5 text-sm font-medium transition-colors xl:px-3.5 ${
                   active(n.href) ? "text-ink" : "text-ink-2 hover:text-ink"
                 }`}
               >
@@ -294,7 +294,7 @@ export function AppShell({ user: initialUser, children }) {
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2 sm:gap-4">
+          <div className="ml-auto flex items-center gap-2 sm:gap-4 lg:gap-2.5 xl:gap-4">
             <button
               type="button"
               onClick={() => setSearching(true)}

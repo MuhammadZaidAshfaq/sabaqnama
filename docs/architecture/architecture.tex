@@ -109,13 +109,17 @@
 \node[sub, minimum width=7.4cm, below=of b1] (b2) {Data: Neon PostgreSQL + Drizzle ORM (reviews, challenges),\\[-2pt]Vercel Blob (private paper photos)};
 \node[sub, minimum width=7.4cm, below=of b2] (b3) {Security: bcrypt, signed httpOnly cookie,\\[-2pt]env-var secrets, per-user data, 30 credits / day};
 \node[sub, minimum width=7.4cm, below=of b3] (b4) {Observability: model + latency per AI call,\\[-2pt]public \texttt{/status} page \textperiodcentered{} GitHub Actions CI};
+\node[sub, minimum width=4.6cm, text width=4.4cm, below=4mm of fe] (f1) {WebGL2 liquid glass:\\[-2pt]one canvas, instanced panes};
+\node[sub, minimum width=4.6cm, text width=4.4cm, below=of f1] (f2) {Lenis smooth scroll +\\[-2pt]Back / Forward memory};
+\node[sub, minimum width=4.6cm, text width=4.4cm, below=of f2] (f3) {In-memory API cache:\\[-2pt]screens reopen instantly};
+\node[sub, minimum width=4.6cm, text width=4.4cm, below=of f3] (f4) {CSS glass fallback:\\[-2pt]phones \& slow GPUs};
 \draw[flow] (fe) -- node[above, font=\small] {HTTPS /api} (be);
 \foreach \b in {b1,b2,b3,b4} \draw[api] (be.east) -- (\b.west);
 
 \begin{scope}[on background layer]
-  \node[group, fit=(fe)(be)(b1)(b4), inner sep=9pt] (G6) {};
+  \node[group, fit=(fe)(f4)(be)(b1)(b4), inner sep=9pt] (G6) {};
 \end{scope}
-\node[font=\scshape\small, text=ink, anchor=south] at ($(G6.south)+(0,0.12)$) {Backend Infrastructure \textperiodcentered{} Vercel};
+\node[font=\scshape\small, text=ink, anchor=south] at ($(G6.south)+(0,0.12)$) {Browser \& Backend Infrastructure \textperiodcentered{} Vercel};
 
 % calls from infrastructure up to the pipeline
 \draw[api] (fe.north) -- (fe.north |- G1.south);
@@ -160,8 +164,8 @@
 \row{3}{AI}{\ai{Vercel AI SDK}\ai{Gemini (vision + text)}\ai{Groq GPT-OSS 120B / 20B}\ai{NVIDIA NIM}\ai{Vercel AI Gateway}}
 \row{4}{Data \& Storage}{\cc{Neon PostgreSQL}\cc{Drizzle ORM + migrations}\cc{Vercel Blob (private)}\cc{PGlite for local dev \& tests}}
 \row{5}{Auth \& Security}{\cc{bcrypt (cost 12)}\cc{Signed JWT in httpOnly cookie (jose)}\cc{Per-user access checks}\cc{Login rate limit}}
-\row{6}{Experience}{\cc{Ink \& Paper motion system}\cc{View Transitions}\cc{KaTeX maths}\cc{Night mode}\cc{Urdu (RTL)}\cc{Offline practice (PWA)}}
-\row{7}{Quality \& Ops}{\cc{Vitest (149 tests)}\cc{Playwright end-to-end}\cc{axe-core (0 violations)}\cc{Lighthouse 100}\cc{AI evaluation (30/30)}\cc{GitHub Actions CI $\rightarrow$ Vercel}}
+\row{6}{Experience}{\cc{Liquid glass (WebGL2, CSS fallback)}\cc{Spring motion + View Transitions}\cc{Lenis smooth scroll}\cc{KaTeX maths}\cc{Night mode \textperiodcentered{} Urdu (RTL)}\cc{Offline practice (PWA)}}
+\row{7}{Quality \& Ops}{\cc{Vitest (156 tests)}\cc{Playwright end-to-end}\cc{axe-core (0 violations)}\cc{Lighthouse 100}\cc{AI evaluation (30/30)}\cc{GitHub Actions CI $\rightarrow$ Vercel}}
 
 \node[anchor=north west, font=\small\itshape, text=ink!75, align=left] at (0,-17.45)
   {Green chips are AI components. All provider code lives in \textup{\texttt{lib/ai.js}} and all prompts in \textup{\texttt{lib/prompts.js}} (versioned).};

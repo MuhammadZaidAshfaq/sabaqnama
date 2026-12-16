@@ -1867,6 +1867,8 @@ dialog.drawer {
 }
 dialog .overflow-y-auto {
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(20 40 32 / 0.22) transparent;
 }
 dialog.glass-sheet {
   --glass-tint: rgb(250 251 248 / 0.84);
