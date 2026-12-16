@@ -1,104 +1,176 @@
-"""Sabaqnama wallpaper: glossy, layered colour ribbons in the manner of an iOS wallpaper.
-Each ribbon is a thick curved band with a soft shadow beneath it, shading across its width and a
-bright highlight along its upper edge, so glass tiles above it have depth and colour to bend.
-Usage: python3 wallpaper.py day|night out.webp"""
+"""Sabaqnama study wallpaper: graph paper, soft light washes and hand-drawn study doodles
+(formulas, an atom, a DNA helix, a sine wave, a benzene ring, a lightbulb, a book and pencil,
+a compass construction, a paper plane). Kept faint and clear in the middle, so content on top
+stays easy to read and glass panes have lines to bend.
+Usage: python3 study_wall.py day|night out.webp"""
 import sys, math
 import numpy as np, cv2, cairocffi as cairo
 
-W, H = 2400, 1500
+W, H = 2560, 1600
 mode, out = sys.argv[1], sys.argv[2]
+rng = np.random.default_rng(11)
+day = mode == "day"
 
-def hexrgb(h):
-    h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+c = cairo.Context(surf)
 
-def bez(p, t):
-    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = p
-    u = 1 - t
-    return (u**3 * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t**3 * x3,
-            u**3 * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t**3 * y3)
+def rgb(h, a=1.0):
+    h = h.lstrip("#"); return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255, a)
 
-def band(ctrl, w0, w1, bulge=0.0, n=240):
-    """Outline (top edge, bottom edge) of a ribbon around a cubic centre line."""
-    pts = [bez(ctrl, i / n) for i in range(n + 1)]
-    top, bot = [], []
-    for i, (x, y) in enumerate(pts):
-        a = pts[max(0, i - 1)]; b = pts[min(n, i + 1)]
-        dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy) or 1
-        nx, ny = -dy / l, dx / l
-        t = i / n
-        w = (w0 + (w1 - w0) * t) * (1 + bulge * math.sin(math.pi * t))
-        top.append((x - nx * w / 2, y - ny * w / 2)); bot.append((x + nx * w / 2, y + ny * w / 2))
-    return top, bot
-
-def surface():
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); return s, cairo.Context(s)
-
-def to_np(s):
-    a = np.frombuffer(s.get_data(), np.uint8).reshape(H, W, 4).astype(np.float32) / 255
-    return a  # BGRA, premultiplied
-
-def over(dst, src):
-    a = src[..., 3:4]; dst[...] = src + dst * (1 - a)
-
-def path(ctx, top, bot):
-    ctx.move_to(*top[0])
-    for p in top[1:]: ctx.line_to(*p)
-    for p in reversed(bot): ctx.line_to(*p)
-    ctx.close_path()
-
-def ribbon(canvas, ctrl, w0, w1, c_from, c_to, shade=0.18, gloss=0.55, shadow=0.22, bulge=0.15):
-    top, bot = band(ctrl, w0, w1, bulge)
-    # 1. soft shadow under the ribbon (depth)
-    s, c = surface(); path(c, top, bot); c.set_source_rgba(0, 0, 0, 1); c.fill()
-    sh = to_np(s); sh = cv2.GaussianBlur(sh, (0, 0), 38)
-    M = np.float32([[1, 0, 0], [0, 1, 26]]); sh = cv2.warpAffine(sh, M, (W, H))
-    over(canvas, sh * shadow)
-    # 2. body: colour along the ribbon, then light-to-dark across its width
-    s, c = surface(); path(c, top, bot); c.clip()
-    (x0, y0), (x3, y3) = ctrl[0], ctrl[3]
-    g = cairo.LinearGradient(x0, y0, x3, y3)
-    g.add_color_stop_rgb(0, *c_from); g.add_color_stop_rgb(1, c_to[0], c_to[1], c_to[2])
-    c.set_source(g); c.paint()
-    mx, my = bez(ctrl, 0.5); i = len(top) // 2
-    across = cairo.LinearGradient(top[i][0], top[i][1], bot[i][0], bot[i][1])
-    across.add_color_stop_rgba(0, 1, 1, 1, 0.32); across.add_color_stop_rgba(0.45, 1, 1, 1, 0.0)
-    across.add_color_stop_rgba(1, 0, 0, 0, shade)
-    c.set_source(across); c.paint()
-    body = to_np(s)
-    # 3. gloss along the top edge, blurred so it reads as light on a curved surface
-    s, c = surface(); c.set_line_width(10)
-    c.move_to(*top[0]); [c.line_to(*p) for p in top[1:]]
-    c.set_source_rgba(1, 1, 1, 1); c.stroke()
-    gl = cv2.GaussianBlur(to_np(s), (0, 0), 7) * gloss
-    gl *= (body[..., 3:4] > 0.5)            # keep the gloss on the ribbon
-    over(canvas, body); over(canvas, gl)
-
-canvas = np.zeros((H, W, 4), np.float32)
-if mode == "day":
-    base_top, base_bot = hexrgb("#f6faf7"), hexrgb("#e6f0eb")
-    ribbons = [
-        (((-200, 1120), (600, 760), (1300, 1500), (2700, 900)), 520, 760, "#bfead6", "#6fcfa5", 0.12, 0.6, 0.16),
-        (((-300, 1500), (700, 1050), (1500, 1650), (2700, 1250)), 420, 520, "#2fae7f", "#0f6a4c", 0.22, 0.5, 0.24),
-        (((1500, -250), (1850, 250), (2250, 150), (2700, 520)), 300, 520, "#ffd6c2", "#ff8a65", 0.14, 0.6, 0.18),
-        (((-300, 80), (300, -60), (700, 260), (1150, -120)), 260, 200, "#e3f4ec", "#bfe7d6", 0.08, 0.7, 0.1),
-    ]
+# ---- base and light washes ------------------------------------------------------------------
+if day:
+    c.set_source_rgb(*rgb("#f8faf6")[:3]); c.paint()
+    washes = [((0.08, 0.05), 0.42, "#cdeedd", 0.75), ((0.95, 0.06), 0.34, "#ffe1d2", 0.7),
+              ((0.9, 0.98), 0.4, "#d8e8f6", 0.65), ((0.05, 0.95), 0.36, "#f7efcf", 0.6),
+              ((0.5, 0.5), 0.5, "#ffffff", 0.55)]
+    INK, ACCENT, GRID = "#0f5c46", "#ff6a45", "#3c8f72"
+    ink_a, acc_a, grid_a, major_a = 0.26, 0.34, 0.075, 0.12
 else:
-    base_top, base_bot = hexrgb("#08140f"), hexrgb("#0c1f18")
-    ribbons = [
-        (((-200, 1120), (600, 760), (1300, 1500), (2700, 900)), 520, 760, "#134d3a", "#1f8a64", 0.3, 0.32, 0.5),
-        (((-300, 1500), (700, 1050), (1500, 1650), (2700, 1250)), 420, 520, "#0f3a2c", "#0a6b4b", 0.35, 0.28, 0.55),
-        (((1500, -250), (1850, 250), (2250, 150), (2700, 520)), 300, 520, "#5a2d2a", "#c8573c", 0.3, 0.3, 0.5),
-        (((-300, 80), (300, -60), (700, 260), (1150, -120)), 260, 200, "#123427", "#1b4a39", 0.3, 0.25, 0.4),
-    ]
-# background gradient
-yy = np.linspace(0, 1, H)[:, None]
+    c.set_source_rgb(*rgb("#0b1813")[:3]); c.paint()
+    washes = [((0.08, 0.05), 0.45, "#16493a", 0.55), ((0.95, 0.06), 0.34, "#4a2620", 0.45),
+              ((0.9, 0.98), 0.4, "#13324a", 0.45), ((0.05, 0.95), 0.36, "#2e3a1c", 0.35)]
+    INK, ACCENT, GRID = "#e8f4ee", "#ff8a6a", "#9fe0c4"
+    ink_a, acc_a, grid_a, major_a = 0.2, 0.32, 0.04, 0.07
+for (x, y), r, col, a in washes:
+    g = cairo.RadialGradient(x * W, y * H, 0, x * W, y * H, r * W)
+    cr, cg, cb, _ = rgb(col)
+    g.add_color_stop_rgba(0, cr, cg, cb, a); g.add_color_stop_rgba(1, cr, cg, cb, 0)
+    c.set_source(g); c.paint()
+
+# ---- graph paper ------------------------------------------------------------------------------
+step = 32
+c.set_line_width(1)
+for i, x in enumerate(range(0, W + 1, step)):
+    c.set_source_rgba(*rgb(GRID, major_a if i % 5 == 0 else grid_a)[:3], major_a if i % 5 == 0 else grid_a)
+    c.move_to(x + 0.5, 0); c.line_to(x + 0.5, H); c.stroke()
+for i, y in enumerate(range(0, H + 1, step)):
+    c.set_source_rgba(*rgb(GRID)[:3], major_a if i % 5 == 0 else grid_a)
+    c.move_to(0, y + 0.5); c.line_to(W, y + 0.5); c.stroke()
+
+# ---- hand-drawn helpers ---------------------------------------------------------------------
+def wobble(pts, amp=1.4):
+    """Jitter a polyline gently so it reads as drawn by hand."""
+    out = []; ph = rng.uniform(0, 6.28)
+    for k, (x, y) in enumerate(pts):
+        n = math.sin(k * 0.35 + ph) * amp + rng.normal(0, amp * 0.25)
+        out.append((x + n * 0.6, y + n))
+    return out
+
+def poly(pts, col=None, a=None, w=2.2, close=False, passes=2):
+    col = col or INK; a = ink_a if a is None else a
+    for p in range(passes):
+        q = wobble(pts, 1.1 + p * 0.4)
+        c.move_to(*q[0]); [c.line_to(*pt) for pt in q[1:]]
+        if close: c.close_path()
+        c.set_source_rgba(*rgb(col)[:3], a * (1 if p == 0 else 0.45)); c.set_line_width(w if p == 0 else w * 0.6)
+        c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+
+def arc_pts(cx, cy, rx, ry, a0, a1, n=80, rot=0):
+    pts = []
+    for i in range(n + 1):
+        t = a0 + (a1 - a0) * i / n
+        x, y = rx * math.cos(t), ry * math.sin(t)
+        pts.append((cx + x * math.cos(rot) - y * math.sin(rot), cy + x * math.sin(rot) + y * math.cos(rot)))
+    return pts
+
+def line(x0, y0, x1, y1, **k):
+    n = max(2, int(math.hypot(x1 - x0, y1 - y0) / 12))
+    poly([(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(n + 1)], **k)
+
+def text(s, x, y, size, col=None, a=None, font="DejaVu Serif", italic=True, rot=0):
+    col = col or INK; a = ink_a if a is None else a
+    c.save(); c.translate(x, y); c.rotate(rot)
+    c.select_font_face(font, cairo.FONT_SLANT_ITALIC if italic else cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(size); c.set_source_rgba(*rgb(col)[:3], a); c.move_to(0, 0); c.show_text(s); c.restore()
+
+def arrow(x0, y0, x1, y1, **k):
+    line(x0, y0, x1, y1, **k)
+    ang = math.atan2(y1 - y0, x1 - x0)
+    for s in (2.6, -2.6):
+        line(x1, y1, x1 - 16 * math.cos(ang + s * 0.18), y1 - 16 * math.sin(ang + s * 0.18), **k)
+
+def sparkle(x, y, r, **k):
+    line(x - r, y, x + r, y, **k); line(x, y - r, x, y + r, **k)
+
+# ---- doodles: kept to the edges, the middle stays calm ------------------------------------
+# Top left: a compass construction and a right triangle
+poly(arc_pts(250, 250, 150, 150, 0, 2 * math.pi), close=True)
+poly(arc_pts(250, 250, 4, 4, 0, 2 * math.pi, 12), close=True)
+line(250, 250, 385, 182)
+poly([(140, 520), (430, 520), (140, 330)], close=True)
+poly(arc_pts(140, 520, 40, 40, -math.pi / 2, -math.pi * 0.31, 20))
+poly([(140, 498), (162, 498), (162, 520)], w=1.8)
+text("a² + b² = c²", 470, 430, 46, rot=-0.05)
+text("θ", 186, 488, 30)
+# Top centre-left: E = mc² with a little underline
+text("E = mc²", 760, 150, 64, col=ACCENT, a=acc_a, rot=-0.04)
+poly([(760, 172), (820, 168), (900, 170), (990, 162)], col=ACCENT, a=acc_a * 0.8, w=2.4)
+# Top right: an atom and the uncertainty principle
+ax, ay = 2240, 260
 for k in range(3):
-    canvas[..., 2 - k] = base_top[k] * (1 - yy) + base_bot[k] * yy
-canvas[..., 3] = 1
-for ctrl, w0, w1, a, b, shade, gloss, shadow in ribbons:
-    ribbon(canvas, ctrl, w0, w1, hexrgb(a), hexrgb(b), shade, gloss, shadow)
-# a whisper of noise prevents banding in the smooth gradients
-canvas[..., :3] += (np.random.default_rng(3).random((H, W, 1)) - 0.5) / 255 * 2.2
-img = (np.clip(canvas[..., :3], 0, 1) * 255).astype(np.uint8)
-img = cv2.resize(img, (1920, 1200), interpolation=cv2.INTER_AREA)
-cv2.imwrite(out, img, [cv2.IMWRITE_WEBP_QUALITY, 82])
+    poly(arc_pts(ax, ay, 170, 58, 0, 2 * math.pi, 120, rot=k * math.pi / 3), close=True)
+poly(arc_pts(ax, ay, 14, 14, 0, 2 * math.pi, 20), close=True, col=ACCENT, a=acc_a)
+text("Δx · Δp ≥ ħ/2", 1650, 140, 40, rot=0.03)
+sparkle(1960, 420, 16); sparkle(2470, 520, 11, col=ACCENT, a=acc_a)
+# Right middle: axes with a sine wave, and a DNA helix down the edge
+line(1960, 900, 2460, 900); line(1980, 760, 1980, 1040)
+poly([(1980 + x, 900 - 90 * math.sin(x / 60)) for x in range(0, 470, 6)], col=ACCENT, a=acc_a)
+text("sin²θ + cos²θ = 1", 1990, 720, 38)
+for side in (0, math.pi):
+    poly([(2500 + 34 * math.sin(y / 34 + side), 560 + y) for y in range(0, 900, 6)], w=2)
+for y in range(0, 900, 34):
+    x1, x2 = 2500 + 34 * math.sin(y / 34), 2500 + 34 * math.sin(y / 34 + math.pi)
+    line(x1, 560 + y, x2, 560 + y, w=1.4, a=ink_a * 0.7)
+# Bottom right: benzene ring, H₂O and a small bar chart
+bx, by, br = 1850, 1330, 80
+hexp = [(bx + br * math.cos(math.pi / 6 + k * math.pi / 3), by + br * math.sin(math.pi / 6 + k * math.pi / 3)) for k in range(6)]
+poly(hexp, close=True); poly(arc_pts(bx, by, 48, 48, 0, 2 * math.pi), close=True)
+text("H₂O", 2010, 1260, 44)
+for i, hgt in enumerate([90, 150, 120, 210, 170]):
+    poly([(2120 + i * 56, 1520), (2120 + i * 56, 1520 - hgt), (2160 + i * 56, 1520 - hgt), (2160 + i * 56, 1520)],
+         col=ACCENT if i == 3 else INK, a=acc_a if i == 3 else ink_a)
+line(2100, 1520, 2420, 1520)
+# Bottom centre: open book, pencil and an integral
+ox, oy = 1120, 1420
+poly([(ox - 170, oy), (ox - 170, oy - 120), (ox, oy - 100), (ox + 170, oy - 120), (ox + 170, oy), (ox, oy + 18), (ox - 170, oy)], close=True)
+line(ox, oy - 100, ox, oy + 18)
+for k in range(4):
+    line(ox - 140, oy - 86 + k * 22, ox - 30, oy - 76 + k * 22, w=1.4, a=ink_a * 0.6)
+    line(ox + 30, oy - 76 + k * 22, ox + 140, oy - 86 + k * 22, w=1.4, a=ink_a * 0.6)
+poly([(1380, 1500), (1560, 1360), (1580, 1384), (1400, 1524), (1380, 1500)], close=True)
+poly([(1380, 1500), (1366, 1536), (1400, 1524)], col=ACCENT, a=acc_a)
+text("∫₀¹ x² dx = ⅓", 640, 1250, 50, rot=0.03)
+# Bottom left: a parabola on axes, a lightbulb and a line of code
+line(120, 1480, 560, 1480); line(340, 1560, 340, 1160)
+poly([(340 + x, 1480 - (x * x) / 260) for x in range(-200, 201, 6)], col=ACCENT, a=acc_a)
+text("f(x) = ax² + bx + c", 120, 1120, 40)
+lx, ly = 720, 980
+poly(arc_pts(lx, ly, 62, 62, math.pi * 0.78, math.pi * 2.22, 60))
+poly([(lx - 36, ly + 48), (lx - 30, ly + 92), (lx + 30, ly + 92), (lx + 36, ly + 48)])
+line(lx - 28, ly + 106, lx + 28, ly + 106)
+for k in range(5):
+    t = -math.pi / 2 + (k - 2) * 0.5
+    line(lx + 84 * math.cos(t), ly + 84 * math.sin(t), lx + 108 * math.cos(t), ly + 108 * math.sin(t), col=ACCENT, a=acc_a)
+text("if (study) { pass(); }", 80, 860, 34, font="DejaVu Sans Mono", italic=False)
+# Left middle: the quadratic formula and a sum, and a paper plane with its dashed trail
+text("x = (−b ± √(b² − 4ac)) / 2a", 70, 690, 38)
+text("Σ k = n(n+1)/2", 330, 790, 40, col=ACCENT, a=acc_a)
+px, py = 1450, 330
+poly([(px, py), (px + 140, py - 50), (px + 40, py + 50), (px, py)], close=True)
+line(px + 140, py - 50, px + 60, py + 12)
+for k in range(7):
+    line(px - 40 - k * 46, py + 28 + k * 16, px - 66 - k * 46, py + 38 + k * 16, w=1.8, a=ink_a * 0.7)
+sparkle(1240, 230, 12, col=ACCENT, a=acc_a); sparkle(80, 120, 10)
+text("π ≈ 3.14159", 1180, 1560, 34, a=ink_a * 0.85)
+text("F = ma", 2300, 1100, 44, rot=-0.06)
+text("λ", 1720, 560, 56, col=ACCENT, a=acc_a)
+text("P(A | B)", 1620, 1520, 36)
+
+# ---- keep the middle calm: a soft veil of the base colour --------------------------------------
+img = np.frombuffer(surf.get_data(), np.uint8).reshape(H, W, 4)[..., :3].astype(np.float32)
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+veil = np.exp(-(((xx / W - 0.5) / 0.3) ** 2 + ((yy / H - 0.5) / 0.32) ** 2))[..., None]
+base = np.array(rgb("#f8faf6" if day else "#0b1813")[:3][::-1], np.float32) * 255
+img = img * (1 - 0.55 * veil) + base * 0.55 * veil
+img += (rng.random((H, W, 1)) - 0.5) * 2.0   # a whisper of grain against banding
+cv2.imwrite(out, np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 84])

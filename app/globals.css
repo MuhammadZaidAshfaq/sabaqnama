@@ -70,16 +70,16 @@ body {
   border-radius: 6px;
 }
 
-/* The wallpaper behind everything: glossy layered ribbons of mint, forest green and coral, in
-   the manner of an iOS wallpaper (scripts/make-wallpaper.py). One ~16 KB image on a fixed layer,
-   painted once; the glass tiles above it have colour and edges to blur and bend. */
+/* The wallpaper: a study desk in light: graph paper, soft washes and faint hand-drawn formulas
+   and sketches around the edges, calm in the middle (scripts/make-wallpaper.py; a chalkboard at
+   night). This image is the fallback; with WebGL2 the glass canvas draws it (lib/glass-gl.js). */
 .ambient {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
-    url("/art/wall-day.webp") center / cover no-repeat,
+    url("/art/study-day.webp") center / cover no-repeat,
     radial-gradient(60rem 38rem at 6% -8%, rgb(16 185 129 / 0.13), transparent 60%),
     radial-gradient(46rem 34rem at 98% 4%, rgb(255 90 54 / 0.1), transparent 60%),
     var(--color-paper);
@@ -132,9 +132,10 @@ body {
      2. thickness: inner shading, a bright lip along the top edge and a darker one at the bottom;
      3. the rim (::after): a 1.25 px ring where light catches the polished edge, brightest at the
         top-left and again at the bottom-right, with a faint mint/coral split like real dispersion;
-     4. a specular sheen (::before) that follows the pointer (lib/liquid-glass.js sets --lx/--ly).
-     In Chromium on desktop, lib/liquid-glass.js also bends the backdrop at the edges with an SVG
-     displacement filter sized for each tile, so colour behind the rim refracts like a lens. */
+     4. a soft specular sheen (::before).
+     This CSS glass is what menus, dialogs and the header use, and what every pane falls back to.
+     With WebGL2, in-page panes are drawn by the GPU glass instead (lib/glass-gl.js): real
+     refraction, a rainbow fringe, a caustic and liquid ripples; they then keep only 2 and 3. */
   .glass,
   .surface-mint,
   .surface-ivory,
@@ -153,7 +154,7 @@ body {
     isolation: isolate;
     background-color: var(--glass-tint);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.03);
-    backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.03) var(--lg-refract,);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.03);
     border: 1px solid transparent;
     box-shadow:
       inset 0 1px 0 var(--lip-top),
@@ -207,9 +208,6 @@ body {
       linear-gradient(168deg, rgb(255 255 255 / 0.32), transparent 34%);
     opacity: 0.55;
     transition: opacity var(--t-slow) var(--ease-ink);
-  }
-  :is(.glass, .surface-mint, .surface-ivory, .surface-anchor, .chip-glass, .glass-btn).lg-hot::before {
-    opacity: 1;
   }
 
   /* Dark emerald anchor surface (CTA cards, featured highlights). */
@@ -538,7 +536,7 @@ body {
   .glass-field {
     background-color: rgb(255 255 255 / 0.56);
     -webkit-backdrop-filter: blur(8px) saturate(1.6);
-    backdrop-filter: blur(8px) saturate(1.6) var(--lg-refract,);
+    backdrop-filter: blur(8px) saturate(1.6);
     border: 1px solid rgb(255 255 255 / 0.7);
     box-shadow:
       inset 0 1px 2px rgb(14 52 38 / 0.08),
@@ -813,12 +811,21 @@ body {
   /* Press feedback: things you tap give a little, then spring back. */
   .interactive-tile,
   .press {
-    transition: scale var(--d-bouncy) var(--spring-bouncy);
+    transition:
+      scale var(--d-bouncy) var(--spring-bouncy),
+      translate var(--d-bouncy) var(--spring-bouncy);
   }
+  /* A tile you can open rises a little towards the pointer, like glass lifted off the page. */
+  .interactive-tile:hover {
+    translate: 0 -3px;
+  }
+  /* Pressed, it gives like a soft block of glass, then springs back past its size and settles
+     (the bouncy spring), while the GPU glass sends a ripple through it. */
   .interactive-tile:active,
   .press:active {
-    scale: 0.96;
-    transition-duration: 120ms;
+    scale: 0.965;
+    translate: 0 0;
+    transition-duration: 110ms;
     transition-timing-function: ease-out;
   }
 }
@@ -1541,7 +1548,7 @@ body {
 }
 [data-theme="night"] .ambient {
   background:
-    url("/art/wall-night.webp") center / cover no-repeat,
+    url("/art/study-night.webp") center / cover no-repeat,
     radial-gradient(60rem 38rem at 6% -8%, rgb(16 185 129 / 0.12), transparent 60%),
     var(--color-paper);
 }
@@ -1849,8 +1856,38 @@ dialog.glass-sheet::backdrop {
   --glass-tint: rgb(14 28 23 / 0.86);
 }
 
-/* While a slower device scrolls, panes keep their frosted glass and rims but stop bending the
-   page behind them (lib/liquid-glass.js decides, from measured frame times). */
-html.lg-scrolling :is(.glass, .surface-mint, .surface-ivory, .surface-anchor, .chip-glass) {
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.03);
+/* ───────── GPU glass (components/GlassScene.js) ───────── */
+/* The canvas sits behind everything and draws the wallpaper and every in-page glass pane. */
+.glass-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+/* While it runs, panes it draws drop their own CSS glass (it would double the effect); they
+   keep their text, outline, lips and shadow. */
+html.gl-glass [data-gl] {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.gl-glass [data-gl]::before {
+  display: none;
+}
+/* Smooth scrolling (Lenis) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
