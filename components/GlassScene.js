@@ -87,6 +87,9 @@ export function GlassScene() {
       import("lenis").then(({ default: Lenis }) => {
         if (disposed) return;
         lenis = new Lenis({ lerp: 0.11, autoRaf: false, allowNestedScroll: true, anchors: true });
+        // Lenis takes over the wheel and moves the page only when ticked, so any wheel or
+        // keyboard input must wake the loop, not just the scroll it causes.
+        lenis.on("virtual-scroll", () => wake(300));
         lenis.on("scroll", () => wake(200));
       });
     }
@@ -120,6 +123,8 @@ export function GlassScene() {
       disposed = true;
     };
 
+    const onWheel = () => wake(300);
+    window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -137,6 +142,7 @@ export function GlassScene() {
       stopTheme?.();
       lenis?.destroy();
       mutations.disconnect();
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("scroll", onScroll);
