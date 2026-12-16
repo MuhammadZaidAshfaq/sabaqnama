@@ -9,7 +9,7 @@
 **Status page:** https://sabaqnama.vercel.app/status (AI calls, success rate and latency per model, refreshed every minute)  
 **Demo video:** [`docs/video/Sabaqnama-Demo-Video.mp4`](docs/video/Sabaqnama-Demo-Video.mp4) (4:45, narrated and captioned; the narration is a synthetic voice reading the [script](docs/video/narration-script.md))
 
-**Test accounts:** student `demo@sabaqnama.app` / `12345678`, admin `admin@sabaqnama.app` / `12345678` (see "Test accounts" below)
+**Test accounts:** student `demo@sabaqnama.app` / `12345678`, admin `admin@sabaqnama.app` / `012345678` (see "Test accounts" below)
 
 | Dashboard                                        | Exam Radar                                    | Phone                                               |
 | ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------- |
@@ -163,10 +163,10 @@ npm run dev                     # http://localhost:3000
 
 ## Test accounts
 
-| Role                | Email                 | Password   | What it shows                                                                                                                                                                                    |
-| ------------------- | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Student (evaluator) | `demo@sabaqnama.app`  | `12345678` | The sample course (AI-101): 5 papers, 30 questions and practice history. Add a course and scan a real paper to see live AI output (30 AI credits a day).                                         |
-| Admin               | `admin@sabaqnama.app` | `12345678` | Everything a student sees, plus **Admin** in the account menu (`/admin`): site-wide numbers, AI use by task, the student list with search, and the moderation queue for reported library papers. |
+| Role                | Email                 | Password    | What it shows                                                                                                                                                                                    |
+| ------------------- | --------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Student (evaluator) | `demo@sabaqnama.app`  | `12345678`  | The sample course (AI-101): 5 papers, 30 questions and practice history. Add a course and scan a real paper to see live AI output (30 AI credits a day).                                         |
+| Admin               | `admin@sabaqnama.app` | `012345678` | Everything a student sees, plus **Admin** in the account menu (`/admin`): site-wide numbers, AI use by task, the student list with search, and the moderation queue for reported library papers. |
 
 Admin accounts are the emails listed in `ADMIN_EMAILS` (default `admin@sabaqnama.app`). Every admin endpoint checks this on the server; anyone else gets a 404 (TC-84 to TC-87).
 
