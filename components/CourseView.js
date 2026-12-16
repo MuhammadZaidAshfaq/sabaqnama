@@ -54,7 +54,9 @@ export function CourseView({ id, initialTab, initialTopic }) {
   const setTab = (t) => {
     setDir(TABS.indexOf(t) < TABS.indexOf(current) ? "back" : "fwd");
     setTabState(t);
-    router.replace(`/courses/${id}?tab=${t}`, { scroll: false });
+    // The browser's own history API keeps the address in step without asking the server to
+    // render the page again (router.replace did, and its answer landed mid-animation).
+    window.history.replaceState(null, "", `/courses/${id}?tab=${t}`);
   };
   const changed = () => reload();
   const tabLabels = {
