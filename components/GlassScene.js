@@ -52,7 +52,10 @@ export function GlassScene() {
     };
 
     const tick = (time) => {
-      frame = 0;
+      // -1 marks "inside a tick": anything this tick sets off (Lenis's scroll event, say) only
+      // pushes the deadline back, and the tick schedules the next frame itself, exactly once.
+      // Without it each frame queued two ticks, then four, and the page froze while scrolling.
+      frame = -1;
       if (disposed) return;
       if (lastTick && !force && intervals.length < 30) {
         intervals.push(time - lastTick);
@@ -62,10 +65,19 @@ export function GlassScene() {
       // Lenis eases by the time since its last tick. After the loop has slept, that gap is
       // seconds long and the first wheel notch would land in one jump, so cap it to one frame.
       if (lenis && (!lenis.time || time - lenis.time > 34)) lenis.time = time - 1000 / 60;
-      lenis?.raf(time);
-      const moving = scene.frame({ animating: performance.now() < animatingUntil });
-      if (moving || lenis?.isScrolling || performance.now() < awakeUntil) frame = requestAnimationFrame(tick);
-      else lastTick = 0; // sleeping is not a slow frame
+      let moving = false;
+      try {
+        lenis?.raf(time);
+        moving = scene.frame({ animating: performance.now() < animatingUntil });
+      } finally {
+        if (disposed) frame = 0;
+        else if (moving || lenis?.isScrolling || performance.now() < awakeUntil)
+          frame = requestAnimationFrame(tick);
+        else {
+          frame = 0;
+          lastTick = 0; // sleeping is not a slow frame
+        }
+      }
     };
     const wake = (ms = 400) => {
       awakeUntil = Math.max(awakeUntil, performance.now() + ms);
@@ -163,7 +175,7 @@ export function GlassScene() {
 
     return () => {
       disposed = true;
-      if (frame) cancelAnimationFrame(frame);
+      if (frame > 0) cancelAnimationFrame(frame);
       stopTheme?.();
       lenis?.destroy();
       mutations.disconnect();
