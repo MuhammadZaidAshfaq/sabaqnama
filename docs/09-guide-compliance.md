@@ -7,17 +7,17 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 
 ## 1. The nine non-negotiable requirements (guide §2)
 
-| #   | Requirement                  | Status  | Evidence                                                                                                                                                                                                                                                                                                                     |
-| --- | ---------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Real, daily-life problem     | ✅ / ⏳ | Problem, persona and scoring in `docs/01-idea-pitch.md`. ⏳ Formal interviews with 5 students were not completed before submission; stated as a limitation in the report (§8.2). Interview script: `docs/10-interview-kit.md`.                                                                                               |
-| 2   | AI is the core               | ✅      | Remove the AI and nothing works: no question extraction, tagging, Radar input, practice, mocks, marking or tutor. Passes the remove-the-AI test (`docs/01-idea-pitch.md`).                                                                                                                                                   |
-| 3   | Full-stack Node.js           | ✅      | Next.js 16 App Router (Path A): React pages plus Node.js route handlers in `app/api/*`. All AI calls, database access and business rules run on the server.                                                                                                                                                                  |
-| 4   | Persistent database          | ✅      | PostgreSQL (Neon) with Drizzle ORM, schema in `db/schema.js`, migrations in `db/migrations`.                                                                                                                                                                                                                                 |
-| 5   | Authentication               | ✅      | bcrypt (cost 12), signed httpOnly cookie, 7-day sessions, protected pages, login rate limit (`lib/auth.js`). Tests TC-01…TC-10.                                                                                                                                                                                              |
-| 6   | Live on Vercel               | ✅      | Live at https://sabaqnama.vercel.app. Neon Postgres (Singapore), private Blob storage, auth secret and Gemini key set in Vercel; functions run in Singapore; `/api/health` reports database up and AI configured. Every push to `main` deploys automatically.                                                                |
-| 7   | All features working live    | ✅      | All 164 automated tests pass locally and in GitHub Actions CI. Checked live in Chrome on 16 Dec 2026: scanning, live Groq practice generation and red-pen marking, streaming tutor, exam-day plan, mastery rings, `/status`, `/api/eval` 30/30. PageSpeed on the live URL: 100 in all four categories on mobile and desktop. |
-| 8   | Source on GitHub, no secrets | ✅ / ⏳ | No keys in the code, `.env.example` lists names only, `.gitignore` excludes `.env*`. ⏳ The guide expects commits spread across the semester. This repo is new, so its history starts now. Don't fake dates; commit each change from now on and explain it in the viva.                                                      |
-| 9   | Documentation and demo       | ✅      | README, design, test report, AI evaluation harness, deployment guide, AI-tool declaration and viva guide are in `docs/`. Final report (PDF) and slides (PowerPoint + PDF) are in `docs/report/` and `docs/presentation/`, updated for v3. The demo video (4:45, captioned, filmed on the live URL) is in `docs/video/` with its narration script.                              |
+| #   | Requirement                  | Status  | Evidence                                                                                                                                                                                                                                                                                                                                          |
+| --- | ---------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Real, daily-life problem     | ✅ / ⏳ | Problem, persona and scoring in `docs/01-idea-pitch.md`. ⏳ Formal interviews with 5 students were not completed before submission; stated as a limitation in the report (§8.2). Interview script: `docs/10-interview-kit.md`.                                                                                                                    |
+| 2   | AI is the core               | ✅      | Remove the AI and nothing works: no question extraction, tagging, Radar input, practice, mocks, marking or tutor. Passes the remove-the-AI test (`docs/01-idea-pitch.md`).                                                                                                                                                                        |
+| 3   | Full-stack Node.js           | ✅      | Next.js 16 App Router (Path A): React pages plus Node.js route handlers in `app/api/*`. All AI calls, database access and business rules run on the server.                                                                                                                                                                                       |
+| 4   | Persistent database          | ✅      | PostgreSQL (Neon) with Drizzle ORM, schema in `db/schema.js`, migrations in `db/migrations`.                                                                                                                                                                                                                                                      |
+| 5   | Authentication               | ✅      | bcrypt (cost 12), signed httpOnly cookie, 7-day sessions, protected pages, login rate limit (`lib/auth.js`). Tests TC-01…TC-10.                                                                                                                                                                                                                   |
+| 6   | Live on Vercel               | ✅      | Live at https://sabaqnama.vercel.app. Neon Postgres (Singapore), private Blob storage, auth secret and Gemini key set in Vercel; functions run in Singapore; `/api/health` reports database up and AI configured. Every push to `main` deploys automatically.                                                                                     |
+| 7   | All features working live    | ✅      | All 168 automated tests pass locally and in GitHub Actions CI. Checked live in Chrome on 16 Dec 2026: scanning, live Groq practice generation and red-pen marking, streaming tutor, exam-day plan, mastery rings, `/status`, `/api/eval` 30/30. PageSpeed on the live URL: 100 in all four categories on mobile and desktop.                      |
+| 8   | Source on GitHub, no secrets | ✅ / ⏳ | No keys in the code, `.env.example` lists names only, `.gitignore` excludes `.env*`. ⏳ The guide expects commits spread across the semester. This repo is new, so its history starts now. Don't fake dates; commit each change from now on and explain it in the viva.                                                                           |
+| 9   | Documentation and demo       | ✅      | README, design, test report, AI evaluation harness, deployment guide, AI-tool declaration and viva guide are in `docs/`. Final report (PDF) and slides (PowerPoint + PDF) are in `docs/report/` and `docs/presentation/`, updated for v3. The demo video (4:45, captioned, filmed on the live URL) is in `docs/video/` with its narration script. |
 
 ## 2. Idea quality (§3–4)
 
@@ -70,37 +70,37 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 
 ## 6. Security, performance, quality (§13)
 
-| Item                     | Status | Evidence                                                                                             |
-| ------------------------ | ------ | ---------------------------------------------------------------------------------------------------- |
-| Secrets in env vars only | ✅     | Keys go into Vercel env vars, never into code or chat. The AI Gateway on Vercel needs no stored key. |
-| Passwords                | ✅     | bcrypt cost 12, never logged.                                                                        |
-| File uploads             | ✅     | Real file signature checked, 4 MB limit, private Vercel Blob storage, served only to allowed users.  |
-| Safe errors              | ✅     | Friendly messages; details only in server logs.                                                      |
-| Rate limiting            | ✅     | Login lock after 5 failures; daily AI credits.                                                       |
-| `npm audit`              | ✅     | 0 vulnerabilities.                                                                                   |
-| Lighthouse ≥ 80          | ✅     | Live URL (PageSpeed Insights, 16 Dec 2026 after v3): mobile 100/100/100/100, desktop 100/100/100/100.                       |
-| Prettier + ESLint        | ✅     | 0 lint problems.                                                                                     |
+| Item                     | Status | Evidence                                                                                              |
+| ------------------------ | ------ | ----------------------------------------------------------------------------------------------------- |
+| Secrets in env vars only | ✅     | Keys go into Vercel env vars, never into code or chat. The AI Gateway on Vercel needs no stored key.  |
+| Passwords                | ✅     | bcrypt cost 12, never logged.                                                                         |
+| File uploads             | ✅     | Real file signature checked, 4 MB limit, private Vercel Blob storage, served only to allowed users.   |
+| Safe errors              | ✅     | Friendly messages; details only in server logs.                                                       |
+| Rate limiting            | ✅     | Login lock after 5 failures; daily AI credits.                                                        |
+| `npm audit`              | ✅     | 0 vulnerabilities.                                                                                    |
+| Lighthouse ≥ 80          | ✅     | Live URL (PageSpeed Insights, 16 Dec 2026 after v3): mobile 100/100/100/100, desktop 100/100/100/100. |
+| Prettier + ESLint        | ✅     | 0 lint problems.                                                                                      |
 
 ## 7. Testing (§14)
 
-| Type                   | Status  | Evidence                                                                                                                                            |
-| ---------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Functional + API       | ✅      | 164 automated tests (Vitest, 23 files), all passing, run by GitHub Actions on every push; axe-core 0 violations; table in `docs/04-test-report.md`. |
-| AI evaluation          | ✅      | Tagging 30/30 on the live model; extraction from photos not measured.                                                                               |
-| User testing (5 users) | ⏳      | Template in `docs/04-test-report.md`. Must be real students on the live URL.                                                                        |
-| Device / browser       | ✅      | Chrome at 1366 px and 360 px; the live URL checked by the author on a real phone on mobile data (a different device and network).                                                    |
+| Type                   | Status | Evidence                                                                                                                                            |
+| ---------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Functional + API       | ✅     | 168 automated tests (Vitest, 24 files), all passing, run by GitHub Actions on every push; axe-core 0 violations; table in `docs/04-test-report.md`. |
+| AI evaluation          | ✅     | Tagging 30/30 on the live model; extraction from photos not measured.                                                                               |
+| User testing (5 users) | ⏳     | Template in `docs/04-test-report.md`. Must be real students on the live URL.                                                                        |
+| Device / browser       | ✅     | Chrome at 1366 px and 360 px; the live URL checked by the author on a real phone on mobile data (a different device and network).                   |
 
 ## 8. Submission (§16, Appendix B)
 
-| Item                       | Status                                                                 |
-| -------------------------- | ---------------------------------------------------------------------- |
-| Live URL                   | ✅ https://sabaqnama.vercel.app                                        |
-| GitHub repository          | ✅ https://github.com/MuhammadZaidAshfaq/sabaqnama                     |
-| Test account + sample data | ✅ `demo@sabaqnama.app` / `12345678`, sample course already loaded (README) |
-| Final report (PDF)         | ✅ `docs/report/Sabaqnama-Final-Report.pdf` (32 pages)                 |
-| Demo video (3–5 min)       | ✅ [Sabaqnama-Demo-Video.mp4](https://github.com/MuhammadZaidAshfaq/sabaqnama/blob/main/docs/video/Sabaqnama-Demo-Video.mp4) (4:45, filmed on the live URL; narration script and captions beside it) |
-| Presentation slides        | ✅ `docs/presentation/` (PowerPoint and PDF, 16 slides)                |
-| AI-tool declaration        | ✅ `docs/07-ai-tool-declaration.md`                                    |
+| Item                        | Status                                                                                                                                                                                               |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live URL                    | ✅ https://sabaqnama.vercel.app                                                                                                                                                                      |
+| GitHub repository           | ✅ https://github.com/MuhammadZaidAshfaq/sabaqnama                                                                                                                                                   |
+| Test accounts + sample data | ✅ Student `demo@sabaqnama.app` / `12345678` (sample course loaded) and admin `admin@sabaqnama.app` / `12345678` (README)                                                                            |
+| Final report (PDF)          | ✅ `docs/report/Sabaqnama-Final-Report.pdf` (32 pages)                                                                                                                                               |
+| Demo video (3–5 min)        | ✅ [Sabaqnama-Demo-Video.mp4](https://github.com/MuhammadZaidAshfaq/sabaqnama/blob/main/docs/video/Sabaqnama-Demo-Video.mp4) (4:45, filmed on the live URL; narration script and captions beside it) |
+| Presentation slides         | ✅ `docs/presentation/` (PowerPoint and PDF, 16 slides)                                                                                                                                              |
+| AI-tool declaration         | ✅ `docs/07-ai-tool-declaration.md`                                                                                                                                                                  |
 
 ## What only you can do
 

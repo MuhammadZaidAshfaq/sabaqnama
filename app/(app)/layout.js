@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
+import { isAdmin } from "@/lib/admin";
 import { AppShell } from "@/components/AppShell";
 import { I18nProvider } from "@/components/I18n";
 import { LANG_COOKIE, isRtl } from "@/lib/i18n";
@@ -17,7 +18,9 @@ export default async function AppLayout({ children }) {
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       <I18nProvider lang={lang}>
         <div lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={lang === "ur" ? "lang-ur" : undefined}>
-          <AppShell user={{ id: user.id, name: user.name, email: user.email }}>{children}</AppShell>
+          <AppShell user={{ id: user.id, name: user.name, email: user.email, isAdmin: isAdmin(user) }}>
+            {children}
+          </AppShell>
         </div>
       </I18nProvider>
     </>

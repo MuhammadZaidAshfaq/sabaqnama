@@ -9,7 +9,7 @@
 **Status page:** https://sabaqnama.vercel.app/status (AI calls, success rate and latency per model, refreshed every minute)  
 **Demo video:** [`docs/video/Sabaqnama-Demo-Video.mp4`](docs/video/Sabaqnama-Demo-Video.mp4) (4:45, captioned; [narration script](docs/video/narration-script.md))
 
-**Test account:** `demo@sabaqnama.app` / `12345678` (already set up with the sample course; see "Test account" below)
+**Test accounts:** student `demo@sabaqnama.app` / `12345678`, admin `admin@sabaqnama.app` / `12345678` (see "Test accounts" below)
 
 | Dashboard                                        | Exam Radar                                    | Phone                                               |
 | ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------- |
@@ -80,7 +80,7 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 
 - **PageSpeed Insights on the live site (16 Dec 2026, after the v3 design):** 100 Performance, 100 Accessibility, 100 Best Practices, 100 SEO on both mobile (LCP 1.1 s, TBT 20 ms, CLS 0) and desktop (LCP 0.3 s, TBT 0 ms, CLS 0). The 3D hero only loads on large screens with a mouse, after the first interaction.
 - **axe-core**: 0 violations across 17 screens in day mode and 6 in night mode.
-- **GitHub Actions CI** runs lint, 164 tests and a production build on every push.
+- **GitHub Actions CI** runs lint, 168 tests and a production build on every push.
 - **AI evaluation on prompt v4:** 30/30 topic tagging, 3.0 s, live model `groq:openai/gpt-oss-120b`.
 
 ## Key features
@@ -98,6 +98,7 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 | 🧑‍🏫  | **Stuck? Get help**: a step-by-step tutor on any question. You get the concept, then 3 hints one at a time, then the worked steps, final answer, common mistakes and a check question. It's locked during a running mock test.                                                                                                                                                                                                                                                                                                                                                                                                 |
 | 🔁  | **Feedback loop**: confirm or correct tags. Corrections become examples for the next paper, and accuracy is measured from your reviews.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | 🗂️  | **Question bank**: every question you've scanned, searchable, filterable and paginated.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 🛡️  | **Admin panel** (`/admin`, admin accounts only): site-wide counts, AI use and success rate by task, measured tagging accuracy, a searchable student list, and a moderation queue to hide or restore reported library papers.                                                                                                                                                                                                                                                                                                                                                                                                   |
 | 👤  | Accounts, profile settings, daily AI credit limit, account deletion, and a sample course for exploring the app.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | 📲  | **Installable**: "Add to Home screen" on a phone gives Sabaqnama its own icon and a full-screen window (web app manifest).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
@@ -115,7 +116,7 @@ BS students at Pakistani universities (first persona: a BS AI / Robotics student
 | AI                 | **Google Gemini** + **Groq** or **NVIDIA NIM** (optional text providers) through the **Vercel AI SDK** (`ai`, `@ai-sdk/google`, `@ai-sdk/openai-compatible`) | Gemini reads photos and PDFs; text tasks try Groq (GPT-OSS 120B) first, then NVIDIA, Gemini and Vercel AI Gateway, within a 52-second budget per request. Structured output validated against Zod schemas. All provider code is in `lib/ai.js`. |
 | Validation         | **Zod**                                                                                                                                                      | Every request body and every AI response is validated.                                                                                                                                                                                          |
 | Charts             | Recharts                                                                                                                                                     | Practice-score chart on the dashboard.                                                                                                                                                                                                          |
-| Tests              | Vitest (164 tests) + Playwright end-to-end run                                                                                                               | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                         |
+| Tests              | Vitest (168 tests) + Playwright end-to-end run                                                                                                               | Real route handlers against a real Postgres (PGlite), with a deterministic stand-in AI.                                                                                                                                                         |
 
 ## Architecture
 
@@ -158,11 +159,16 @@ npm run dev                     # http://localhost:3000
 
 - Leave `DATABASE_URL` empty and a local Postgres (PGlite) is created in `.data/` automatically.
 - No AI key yet? Set `AI_PROVIDER=mock` to click through every screen with a deterministic stand-in.
-- `npm test` runs the 164 automated tests (23 files). `npm run lint` runs ESLint (0 problems). `npm run eval` runs the AI evaluation.
+- `npm test` runs the 168 automated tests (24 files). `npm run lint` runs ESLint (0 problems). `npm run eval` runs the AI evaluation.
 
-## Test account
+## Test accounts
 
-Log in on the live site with `demo@sabaqnama.app` and password `12345678`. The account already has the sample course (AI-101), which gives the evaluator 5 papers, 30 questions and practice history immediately. The sample course is clearly labelled and uses no AI credits. To see genuine AI output, add a course and scan a real paper; this account has 30 AI credits a day.
+| Role                | Email                 | Password   | What it shows                                                                                                                                                                                    |
+| ------------------- | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Student (evaluator) | `demo@sabaqnama.app`  | `12345678` | The sample course (AI-101): 5 papers, 30 questions and practice history. Add a course and scan a real paper to see live AI output (30 AI credits a day).                                         |
+| Admin               | `admin@sabaqnama.app` | `12345678` | Everything a student sees, plus **Admin** in the account menu (`/admin`): site-wide numbers, AI use by task, the student list with search, and the moderation queue for reported library papers. |
+
+Admin accounts are the emails listed in `ADMIN_EMAILS` (default `admin@sabaqnama.app`). Every admin endpoint checks this on the server; anyone else gets a 404 (TC-84 to TC-87).
 
 ## Project documents
 

@@ -24,6 +24,7 @@ import {
   LogoutIcon,
   FileIcon,
   SearchIcon,
+  RadarIcon,
 } from "@/components/icons";
 import { api } from "@/lib/client";
 import { useT, useLang } from "@/components/I18n";
@@ -117,6 +118,16 @@ function AccountMenu({ user, onLogout }) {
           >
             <GearIcon className="h-4 w-4" /> Settings
           </Link>
+          {user?.isAdmin && (
+            <Link
+              href="/admin"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-[14px] px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink"
+            >
+              <RadarIcon className="h-4 w-4" /> Admin
+            </Link>
+          )}
           <NightMenuItem onDone={() => setOpen(false)} />
           <button
             type="button"
