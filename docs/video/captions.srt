@@ -1,0 +1,251 @@
+1
+00:00:00,350 --> 00:00:06,419
+Hi, I'm Zaid Ashfaq. This is Sabaqnama, an AI study app built on past papers.
+
+2
+00:00:07,219 --> 00:00:12,334
+Before every exam, students in Pakistan collect past papers as blurry WhatsApp photos,
+
+3
+00:00:12,334 --> 00:00:17,842
+then guess by hand which topics will come again. I'm one of those students,
+
+4
+00:00:17,842 --> 00:00:20,596
+studying AI at the University of Lahore.
+
+5
+00:00:21,396 --> 00:00:25,419
+Sabaqnama reads those photos, tags every question to your syllabus,
+
+6
+00:00:25,419 --> 00:00:28,235
+and shows which topics keep coming back.
+
+7
+00:00:29,035 --> 00:00:33,485
+Everything here is the live site. Signing up takes a name,
+
+8
+00:00:33,485 --> 00:00:35,104
+an email, a password,
+
+9
+00:00:35,904 --> 00:00:40,435
+and where you study: university, college, school, O or A Level.
+
+10
+00:00:41,235 --> 00:00:46,535
+The dashboard shows the exam countdown, this week's study days and today's plan.
+
+11
+00:00:47,335 --> 00:00:53,404
+I'll add a real course, Artificial Intelligence, with the university, course code and exam date.
+
+12
+00:00:54,204 --> 00:00:57,965
+Then I paste the course outline from my syllabus,
+
+13
+00:00:58,765 --> 00:01:02,377
+and the AI splits it into eight syllabus topics.
+
+14
+00:01:02,377 --> 00:01:05,988
+Every question will be tagged to one of these.
+
+15
+00:01:06,788 --> 00:01:12,373
+Now the core workflow. I upload a photo of a real typeset mid-term paper,
+
+16
+00:01:12,373 --> 00:01:15,165
+with its term, year and exam type.
+
+17
+00:01:15,965 --> 00:01:19,115
+The scan shows each step as it runs:
+
+18
+00:01:19,115 --> 00:01:25,021
+a quick check that this really is an exam paper, Gemini vision copying every question,
+
+19
+00:01:25,021 --> 00:01:28,958
+then a language model tagging each one to a topic.
+
+20
+00:01:29,758 --> 00:01:33,519
+A little later, the paper is ready to review.
+
+21
+00:01:34,319 --> 00:01:38,770
+All six questions came out with their marks, forty in total,
+
+22
+00:01:38,770 --> 00:01:40,388
+and their question types.
+
+23
+00:01:41,188 --> 00:01:42,781
+Maths is typeset properly,
+
+24
+00:01:42,781 --> 00:01:47,959
+and every question has a topic tag I can confirm with Looks right,
+
+25
+00:01:47,959 --> 00:01:49,950
+or change with Fix topic.
+
+26
+00:01:50,750 --> 00:01:56,724
+I've checked all six. Every review is stored, so the app measures its own accuracy,
+
+27
+00:01:56,724 --> 00:01:59,512
+and corrections feed the next tagging prompt.
+
+28
+00:02:00,312 --> 00:02:03,112
+The Exam Radar updates straight away.
+
+29
+00:02:03,912 --> 00:02:07,074
+With more papers, as in the sample course,
+
+30
+00:02:07,074 --> 00:02:12,213
+the heatmap shows marks per topic in every paper, newest on the right,
+
+31
+00:02:12,213 --> 00:02:14,981
+with a recency-weighted chance for each topic.
+
+32
+00:02:15,781 --> 00:02:21,081
+Study next ranks topics by likely marks, minus how well I already score.
+
+33
+00:02:21,881 --> 00:02:27,565
+From there I practise. The AI writes a fresh question in my examiner's style.
+
+34
+00:02:28,365 --> 00:02:32,127
+I type my answer, or photograph a handwritten sheet.
+
+35
+00:02:32,927 --> 00:02:37,714
+It's marked point by point in red pen against a marking guide,
+
+36
+00:02:37,714 --> 00:02:41,304
+and anything I miss comes back for spaced review.
+
+37
+00:02:42,104 --> 00:02:46,555
+Stuck on a real past question? The tutor gives hints first,
+
+38
+00:02:46,555 --> 00:02:48,173
+then the worked steps.
+
+39
+00:02:48,973 --> 00:02:53,424
+Every question I've scanned or practised lives in the question bank,
+
+40
+00:02:53,424 --> 00:02:55,042
+with search and filters.
+
+41
+00:02:55,842 --> 00:02:58,642
+Quick search finds anything.
+
+42
+00:02:59,442 --> 00:03:05,512
+Mock exams are generated, or built from real past questions, with a timer and autosave.
+
+43
+00:03:06,312 --> 00:03:11,612
+And the dashboard keeps my history: papers, questions, AI credits and measured accuracy.
+
+44
+00:03:12,412 --> 00:03:17,712
+Now an error case. I upload a sunset photo instead of a paper.
+
+45
+00:03:18,512 --> 00:03:25,293
+Within seconds the app says this doesn't look like an exam paper and what to do instead.
+
+46
+00:03:25,293 --> 00:03:26,888
+Nothing broken is stored.
+
+47
+00:03:27,688 --> 00:03:31,835
+The whole interface also works in Urdu, right to left,
+
+48
+00:03:32,635 --> 00:03:36,396
+and in night mode, with the same liquid-glass design.
+
+49
+00:03:37,196 --> 00:03:42,291
+Under the hood, it's one Next.js app with Node.js route handlers on Vercel.
+
+50
+00:03:42,291 --> 00:03:47,386
+Photos are checked before any AI is spent. Gemini vision extracts the questions,
+
+51
+00:03:47,386 --> 00:03:53,265
+a Groq model tags them, and the Radar is plain statistics over the tagged data.
+
+52
+00:03:54,065 --> 00:03:59,187
+Every model reply is checked against a schema. Bad output is retried once,
+
+53
+00:03:59,187 --> 00:04:02,733
+then the next provider takes over. Prompts are versioned,
+
+54
+00:04:02,733 --> 00:04:06,673
+and paper text is treated as data, never as instructions.
+
+55
+00:04:07,473 --> 00:04:11,810
+The results: thirty out of thirty on a labelled tagging set,
+
+56
+00:04:11,810 --> 00:04:15,359
+one hundred and sixty-four automated tests passing in CI,
+
+57
+00:04:15,359 --> 00:04:19,696
+PageSpeed one hundred on mobile and desktop, and zero accessibility violations.
+
+58
+00:04:20,496 --> 00:04:25,631
+Sabaqnama turns hours of flipping through papers into a study plan in minutes.
+
+59
+00:04:25,631 --> 00:04:31,160
+Its limits: messy handwriting and blurry photos are harder, and the Radar shows patterns,
+
+60
+00:04:31,160 --> 00:04:31,950
+not promises.
+
+61
+00:04:32,750 --> 00:04:38,275
+Next, I want to grow the shared board-paper library, add feedback in Urdu script,
+
+62
+00:04:38,275 --> 00:04:41,432
+and build a teacher view. Thanks for watching.
+
+63
+00:04:41,432 --> 00:04:44,588
+Try it at sabaqnama dot vercel dot app.

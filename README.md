@@ -6,7 +6,8 @@
 
 **Live app:** https://sabaqnama.vercel.app  
 **Source:** https://github.com/MuhammadZaidAshfaq/sabaqnama  
-**Status page:** https://sabaqnama.vercel.app/status (AI calls, success rate and latency per model, refreshed every minute)
+**Status page:** https://sabaqnama.vercel.app/status (AI calls, success rate and latency per model, refreshed every minute)  
+**Demo video:** [`docs/video/Sabaqnama-Demo-Video.mp4`](docs/video/Sabaqnama-Demo-Video.mp4) (4:45, captioned; [narration script](docs/video/narration-script.md))
 
 **Test account:** `demo@sabaqnama.app` / `Sabaqnama-demo-2026` (register it on the live site, then open the sample course; see "Test account" below)
 

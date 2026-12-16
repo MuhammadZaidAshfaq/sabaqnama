@@ -13,13 +13,13 @@ arch = img("architecture.png", "Figure 1. System architecture. Solid arrows are 
 stack = img("tech-stack.png", "Figure 2. Technology stack by layer. Green chips are AI components.")
 steps = [("1 Input","photos + term/year/exam"),("2 Validate","auth · ownership · ≥3 topics · size · magic bytes · duplicate · credits"),("3 Prepare","store in Blob · topic codes · past corrections"),("4a Model","Gemini vision: transcribe"),("5a Verify","schema · not-a-paper · blur · dedupe"),("4b Model","LLM text (Groq GPT-OSS): tag to codes"),("5b Verify","schema · unknown code → untagged"),("6 Store","questions + AI tag + model + prompt version"),("7 Present","review screen · Radar · feedback")]
 pipe = '<div class="diag"><div class="pipe">' + '<span class="parrow">→</span>'.join(f'<div class="pbox {"m" if "Model" in a else ""}"><b>{a}</b><small>{b}</small></div>' for a,b in steps) + '</div><p class="figcap">Figure 3. The seven-step pipeline for a paper scan (two model calls, each verified).</p></div>'
-screens = img("s03-radar.png","Figure 4. Exam Radar: Study next and the topic × paper heatmap (sample course).") + \
+screens = img("s03-radar.png","Figure 4. Exam Radar on the liquid-glass interface: Study next and the topic × paper heatmap.") + \
   img("s02-dashboard.png","Figure 5. Dashboard: exam countdown, study days, quick actions and numbers.") + \
   img("s04-paper-review.png","Figure 6. Reviewing a scanned paper: every question with its type, marks and AI topic tag.") + \
-  '<div class="two">' + img("s05-question-drawer.png","Figure 7. Question drawer: “Was this topic tag right?” and step-by-step help.") + img("s09-quick-search.png","Figure 8. Quick search across courses and questions.") + '</div>' + \
+  '<div class="two">' + img("s05-question-drawer-panel.png","Figure 7. Question drawer: “Was this topic tag right?” and step-by-step help.") + img("s09-quick-search-panel.png","Figure 8. Quick search across courses and questions.") + '</div>' + \
   img("s06-question-bank.png","Figure 9. Question bank: search and filter every scanned question.") + \
-  img("s07-mocks.png","Figure 10. Mock exams: generate a paper or build one from real past questions.") + \
-  img("n03-tutor-on-paper.png","Figure 11. Step-by-step help: hints first, then the worked steps (earlier interface).") + \
+  img("s07-mocks.png","Figure 10. Mock exams: generate a paper or build one from real past questions (each labelled with its paper).") + \
+  img("n03-tutor-panel.png","Figure 11. Step-by-step tutor on a real scanned question: hints first, then the worked steps with typeset maths.", "48%") + \
   img("s08-library.png","Figure 12. Past-paper library: every board in Pakistan by level, class and group.") + \
   img("s13-syllabus.png","Figure 13. Syllabus topics for a course.") + \
   img("s12-settings.png","Figure 14. Settings: profile, where you study, feedback language.") + \
@@ -28,7 +28,9 @@ screens = img("s03-radar.png","Figure 4. Exam Radar: Study next and the topic ×
 v2 = img("v2-red-pen-marking.png","Figure 18. Red-pen marking on the live site (Groq): ticks per marking point, a score ring and the spaced-review chip.") + \
   img("v2-plan-mastery.png","Figure 19. Exam Radar in v2: exam-day plan and mastery rings.") + \
   '<div class="two">' + img("v2-night-radar.png","Figure 20. Night mode.") + img("v2-urdu-dashboard.png","Figure 21. Urdu interface, right to left.") + '</div>' + \
-  img("v2-welcome-tour.png","Figure 22. First-time tour on a new account.")
+  img("v2-welcome-tour.png","Figure 22. First-time tour on a new account.") + \
+  '<div class="two">' + img("v3-scan-progress.png","Figure 23. A live scan in progress: each step shows as it runs.") + img("v3-not-a-paper.png","Figure 24. A photo that is not an exam paper is caught within seconds with a clear message.") + '</div>' + \
+  img("v3-night-dashboard.png","Figure 25. v3 dashboard in night mode: the glass panes keep their edge light in the dark.")
 
 html_body = markdown.markdown(md, extensions=["tables", "fenced_code"])
 html_body = html_body.replace("<p>{{ARCH}}</p>", arch).replace("<p>{{STACK}}</p>", stack).replace("<p>{{PIPE}}</p>", pipe).replace("<p>{{SCREENS}}</p>", screens).replace("<p>{{V2}}</p>", v2)
@@ -42,7 +44,7 @@ def ff(name, file, weight):
     d = base64.b64encode((fonts / file).read_bytes()).decode()
     return f"@font-face{{font-family:'{name}';src:url(data:font/woff2;base64,{d}) format('woff2');font-weight:{weight};}}"
 css = ff("Serif","InstrumentSerif-Regular.woff2","400") + ff("SerifI","InstrumentSerif-Italic.woff2","400") + ff("Sans","AtkinsonHyperlegibleNext-400.woff2","400") + ff("Sans","AtkinsonHyperlegibleNext-600.woff2","600") + ff("Mono","ibm-plex-mono-latin-400-normal.woff2","400") + '''
-@page { size: A4; margin: 22mm 20mm 20mm; @bottom-center { content: counter(page); } }
+@page { size: A4; margin: 22mm 20mm 20mm; }
 body { font-family: 'Sans', sans-serif; font-size: 11pt; line-height: 1.6; color: #111; }
 h1,h2,h3 { font-family: 'Serif', serif; font-weight: 400; color: #000; }
 h1.chapter { margin-top: 28px !important; break-after: avoid; font-size: 21pt; border-bottom: 1.2px solid #000; padding-bottom: 6px; margin-top: 0; }
@@ -90,7 +92,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     pg = b.new_page(); pg.goto((here / "report.html").as_uri()); pg.wait_for_timeout(500)
     pg.pdf(path=str(here / "Sabaqnama-Final-Report.pdf"), format="A4", print_background=True, display_header_footer=True,
-           header_template="<span></span>", footer_template="<div style='font-size:8px;width:100%;text-align:center;color:#666'><span class='pageNumber'></span></div>",
+           header_template="<span></span>", footer_template="<div style='font-size:9px;width:100%;text-align:center;color:#666'><span class='pageNumber'></span></div>",
            margin={"top":"20mm","bottom":"18mm","left":"18mm","right":"18mm"})
     b.close()
 (here / "report.html").unlink()

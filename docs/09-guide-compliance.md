@@ -17,7 +17,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | 6   | Live on Vercel               | ✅      | Live at https://sabaqnama.vercel.app. Neon Postgres (Singapore), private Blob storage, auth secret and Gemini key set in Vercel; functions run in Singapore; `/api/health` reports database up and AI configured. Every push to `main` deploys automatically.                                                                |
 | 7   | All features working live    | ✅      | All 164 automated tests pass locally and in GitHub Actions CI. Checked live in Chrome on 16 Dec 2026: scanning, live Groq practice generation and red-pen marking, streaming tutor, exam-day plan, mastery rings, `/status`, `/api/eval` 30/30. PageSpeed on the live URL: 100 in all four categories on mobile and desktop. |
 | 8   | Source on GitHub, no secrets | ✅ / ⏳ | No keys in the code, `.env.example` lists names only, `.gitignore` excludes `.env*`. ⏳ The guide expects commits spread across the semester. This repo is new, so its history starts now. Don't fake dates; commit each change from now on and explain it in the viva.                                                      |
-| 9   | Documentation and demo       | ✅ / ⏳ | README, design, test report, AI evaluation harness, deployment guide, AI-tool declaration and viva guide are in `docs/`. Final report (PDF) and slides (PowerPoint + PDF) are in `docs/report/` and `docs/presentation/`, updated for v2. ⏳ The demo video is recorded by you on the live URL.                              |
+| 9   | Documentation and demo       | ✅      | README, design, test report, AI evaluation harness, deployment guide, AI-tool declaration and viva guide are in `docs/`. Final report (PDF) and slides (PowerPoint + PDF) are in `docs/report/` and `docs/presentation/`, updated for v3. The demo video (4:45, captioned, filmed on the live URL) is in `docs/video/` with its narration script.                              |
 
 ## 2. Idea quality (§3–4)
 
@@ -97,9 +97,9 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | Live URL                   | ✅ https://sabaqnama.vercel.app                                        |
 | GitHub repository          | ✅ https://github.com/MuhammadZaidAshfaq/sabaqnama                     |
 | Test account + sample data | ✅ Credentials are in the README; the sample course loads with one tap |
-| Final report (PDF)         | ✅ `docs/report/Sabaqnama-Final-Report.pdf` (22 pages)                 |
-| Demo video (3–5 min)       | ⏳ You record it on the live URL                                       |
-| Presentation slides        | ✅ `docs/presentation/` (PowerPoint and PDF, 13 slides)                |
+| Final report (PDF)         | ✅ `docs/report/Sabaqnama-Final-Report.pdf` (32 pages)                 |
+| Demo video (3–5 min)       | ✅ `docs/video/Sabaqnama-Demo-Video.mp4` (4:45, captions; narration script and `.srt` beside it) |
+| Presentation slides        | ✅ `docs/presentation/` (PowerPoint and PDF, 16 slides)                |
 | AI-tool declaration        | ✅ `docs/07-ai-tool-declaration.md`                                    |
 
 ## What only you can do
@@ -107,7 +107,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 1. Interview 5 real students and paste their words (with permission) into the idea pitch and report.
 2. Add `GOOGLE_GENERATIVE_AI_API_KEY` and `NVIDIA_API_KEY` in Vercel → Settings → Environment Variables.
 3. Watch 5 students use the live app; write down where they get stuck and what changed.
-4. Record the demo video on the live URL.
+4. Record your own voice over the demo video, reading `docs/video/narration-script.md` (the guide asks for the student's voice).
 
 Nothing in these documents is filled in with invented interviews, test users or accuracy numbers. The guide calls fabricated evidence academic misconduct, so those places are marked for you to fill.
 
@@ -115,6 +115,6 @@ Nothing in these documents is filled in with invented interviews, test users or 
 
 Done: everything above marked ✅. The repository is public, so no instructor collaborator is needed.
 
-Left out on purpose (the student chose not to include them, and nothing was invented): demo video, interviews with 5 students, user testing with 5 users. The report states these as limitations.
+Left out on purpose (the student chose not to include them, and nothing was invented): interviews with 5 students, user testing with 5 users. The report states these as limitations.
 
 AI evaluation: done on the live app, 30/30 topic tagging (Groq GPT-OSS 120B). Phone check: done by the student (installed and running on a phone).
