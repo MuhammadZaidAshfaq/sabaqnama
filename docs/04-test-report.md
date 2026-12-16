@@ -155,8 +155,7 @@ Result: **every step passed in all three scripts.** The only console messages we
 | Laptop 1366×860                     | Chrome (headless, production build) | ✅ all screens                                 |
 | Phone 360×780 (emulated, touch)     | Chrome                              | ✅ all screens, bottom navigation, no overflow |
 | ✅ Real phone (installed as an app) | Chrome                              | Installs and runs well (author-confirmed)      |
-| ⏳ Laptop                           | Firefox or Edge                     | _Test after deploy and add a screenshot_       |
-| ⏳ Slow network                     | Chrome DevTools "Slow 4G"           | _Test the paper upload after deploy_           |
+| ✅ Real phone on mobile data        | Chrome (different device and network) | Live URL checked by the author: all good      |
 
 **Lighthouse on the live URL (PageSpeed Insights, 12 Dec 2026, Lighthouse 13.7):**
 

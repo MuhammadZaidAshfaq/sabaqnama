@@ -36,7 +36,7 @@ Never paste these into chat, code or GitHub. They go only into Vercel's Environm
 
 6. **Deploy.** The build runs `scripts/migrate.js` first, which creates all tables in Neon, then `next build`.
 7. **Check it works.** Open `https://<project>.vercel.app/api/health`. You should see `{"ok":true,"database":"up","ai":"configured"}`.
-8. **Create the test account.** Register `demo@sabaqnama.app` / `Sabaqnama-demo-2026` → **Explore the sample course**. Then create one real course and scan 2–3 real papers.
+8. **Create the test account.** Register `demo@sabaqnama.app` / `12345678` → **Explore the sample course** (done on the live site). Then create one real course and scan 2–3 real papers.
 9. **Test from your phone on mobile data** (Appendix B). Put the live URL at the top of `README.md`.
 
 After changing any environment variable: **Deployments → ⋯ → Redeploy** (running deployments don't pick up new values).

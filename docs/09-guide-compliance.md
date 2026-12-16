@@ -88,7 +88,7 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | Functional + API       | ✅      | 164 automated tests (Vitest, 23 files), all passing, run by GitHub Actions on every push; axe-core 0 violations; table in `docs/04-test-report.md`. |
 | AI evaluation          | ✅      | Tagging 30/30 on the live model; extraction from photos not measured.                                                                               |
 | User testing (5 users) | ⏳      | Template in `docs/04-test-report.md`. Must be real students on the live URL.                                                                        |
-| Device / browser       | ✅ / ⏳ | Chrome at 1366 px and 360 px. ⏳ A real phone on mobile data and a second browser, after deploy.                                                    |
+| Device / browser       | ✅      | Chrome at 1366 px and 360 px; the live URL checked by the author on a real phone on mobile data (a different device and network).                                                    |
 
 ## 8. Submission (§16, Appendix B)
 
@@ -96,9 +96,9 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 | -------------------------- | ---------------------------------------------------------------------- |
 | Live URL                   | ✅ https://sabaqnama.vercel.app                                        |
 | GitHub repository          | ✅ https://github.com/MuhammadZaidAshfaq/sabaqnama                     |
-| Test account + sample data | ✅ Credentials are in the README; the sample course loads with one tap |
+| Test account + sample data | ✅ `demo@sabaqnama.app` / `12345678`, sample course already loaded (README) |
 | Final report (PDF)         | ✅ `docs/report/Sabaqnama-Final-Report.pdf` (32 pages)                 |
-| Demo video (3–5 min)       | ✅ `docs/video/Sabaqnama-Demo-Video.mp4` (4:45, captions; narration script and `.srt` beside it) |
+| Demo video (3–5 min)       | ✅ [Sabaqnama-Demo-Video.mp4](https://github.com/MuhammadZaidAshfaq/sabaqnama/blob/main/docs/video/Sabaqnama-Demo-Video.mp4) (4:45, filmed on the live URL; narration script and captions beside it) |
 | Presentation slides        | ✅ `docs/presentation/` (PowerPoint and PDF, 16 slides)                |
 | AI-tool declaration        | ✅ `docs/07-ai-tool-declaration.md`                                    |
 
@@ -107,11 +107,11 @@ Every requirement in the _AI Full-Stack Project Guide_, checked against this rep
 1. Interview 5 real students and paste their words (with permission) into the idea pitch and report.
 2. Add `GOOGLE_GENERATIVE_AI_API_KEY` and `NVIDIA_API_KEY` in Vercel → Settings → Environment Variables.
 3. Watch 5 students use the live app; write down where they get stuck and what changed.
-4. Record your own voice over the demo video, reading `docs/video/narration-script.md` (the guide asks for the student's voice).
+4. ✅ Demo video done.
 
 Nothing in these documents is filled in with invented interviews, test users or accuracy numbers. The guide calls fabricated evidence academic misconduct, so those places are marked for you to fill.
 
-## Status on 12 December 2026 (final day)
+## Status on 16 December 2026
 
 Done: everything above marked ✅. The repository is public, so no instructor collaborator is needed.
 

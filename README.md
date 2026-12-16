@@ -9,7 +9,7 @@
 **Status page:** https://sabaqnama.vercel.app/status (AI calls, success rate and latency per model, refreshed every minute)  
 **Demo video:** [`docs/video/Sabaqnama-Demo-Video.mp4`](docs/video/Sabaqnama-Demo-Video.mp4) (4:45, captioned; [narration script](docs/video/narration-script.md))
 
-**Test account:** `demo@sabaqnama.app` / `Sabaqnama-demo-2026` (register it on the live site, then open the sample course; see "Test account" below)
+**Test account:** `demo@sabaqnama.app` / `12345678` (already set up with the sample course; see "Test account" below)
 
 | Dashboard                                        | Exam Radar                                    | Phone                                               |
 | ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------- |
@@ -162,7 +162,7 @@ npm run dev                     # http://localhost:3000
 
 ## Test account
 
-After deploying, register `demo@sabaqnama.app` with password `Sabaqnama-demo-2026` on the live site, then click **Explore the sample course** on the dashboard. That gives the evaluator 5 papers, 30 questions and practice history immediately. The sample course is clearly labelled and uses no AI credits. Also add one real course with 2–3 real papers so the evaluator sees genuine AI output.
+Log in on the live site with `demo@sabaqnama.app` and password `12345678`. The account already has the sample course (AI-101), which gives the evaluator 5 papers, 30 questions and practice history immediately. The sample course is clearly labelled and uses no AI credits. To see genuine AI output, add a course and scan a real paper; this account has 30 AI credits a day.
 
 ## Project documents
 
