@@ -205,7 +205,9 @@ function CourseCard({ c, anchor = false, onTopic }) {
   const muted = anchor ? "text-white/70" : "text-ink-3";
   const body = anchor ? "text-white/85" : "text-ink-2";
   return (
-    <div className="group relative flex min-w-0 pb-3">
+    // A card with paper sheets behind it keeps the CSS glass: the GPU glass is drawn behind the
+    // page, where the sheets would cover it.
+    <div className="group relative flex min-w-0 pb-3" data-gl-skip={hasPapers ? "" : undefined}>
       {hasPapers && (
         <>
           {/* Two back sheets peek out from behind the card and fan apart on hover. */}

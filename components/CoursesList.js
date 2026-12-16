@@ -115,7 +115,12 @@ export function CoursesList() {
               const anchor = c.id === anchorId;
               const muted = anchor ? "text-white/70" : "text-ink-3";
               return (
-                <div key={c.id} className="group relative flex pb-3">
+                <div
+                  key={c.id}
+                  className="group relative flex pb-3"
+                  // Sheets sit behind this card, so it keeps the CSS glass (see GlassScene).
+                  data-gl-skip={anchor ? "" : undefined}
+                >
                   {anchor && (
                     <>
                       {/* Real papers sit behind this card; the sheets fan out on hover. */}

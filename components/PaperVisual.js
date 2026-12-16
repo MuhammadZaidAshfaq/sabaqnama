@@ -209,7 +209,7 @@ export default function PaperVisual() {
         ))}
       </div>
 
-      <div ref={sceneRef} className="deck-scene relative">
+      <div ref={sceneRef} className="deck-scene relative" data-gl-skip="">
         <div className="deck-card relative">
           {/* Two echo sheets stepped back in depth, each with its own soft shadow. The tilt and the
               step-back share one `transform` value; a separate rotate-[] class would overwrite it. */}
