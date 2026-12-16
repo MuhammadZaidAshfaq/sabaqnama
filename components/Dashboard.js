@@ -341,7 +341,9 @@ function Streak({ days }) {
 /** Pop-up for a "Study next" topic: a few real questions on it, and a way into practice. */
 function TopicPreview({ preview, onClose }) {
   const { data, error, loading } = useApi(
-    preview ? `/api/questions?courseId=${preview.course.id}&topicId=${preview.topic.topicId}` : null,
+    preview
+      ? `/api/questions?courseId=${preview.course.id}&topicId=${preview.topic.topicId}&source=papers`
+      : null,
   );
   return (
     <Modal open={Boolean(preview)} onClose={onClose} title={preview?.topic.name ?? ""}>

@@ -131,7 +131,8 @@ function BuildCard({ course, topics, onCreated }) {
   const [error, setError] = useState(null);
 
   const path = useMemo(() => {
-    const p = new URLSearchParams({ courseId: course.id, page: String(page) });
+    // A custom paper is built from real past questions only, not AI practice.
+    const p = new URLSearchParams({ courseId: course.id, page: String(page), source: "papers" });
     if (topicId) p.set("topicId", topicId);
     if (search.trim().length >= 2) p.set("q", search.trim());
     return `/api/questions?${p}`;

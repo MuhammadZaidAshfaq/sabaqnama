@@ -113,8 +113,8 @@ export function CommandPalette({ open, onClose }) {
       ...(q.length >= 3 ? questions : []).map((x) => ({
         key: x.id,
         label: x.text.slice(0, 80),
-        hint: `Question ${x.number}`,
-        href: `/papers/${x.paperId}#q-${x.id}`,
+        hint: x.kind === "practice" ? "AI practice" : `Question ${x.number}`,
+        href: x.kind === "practice" ? `/practice/${x.id}` : `/papers/${x.paperId}#q-${x.id}`,
       })),
     ];
   }, [query, courses, questions, lang, router]);
