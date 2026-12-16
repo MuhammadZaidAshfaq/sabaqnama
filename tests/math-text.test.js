@@ -43,3 +43,12 @@ describe("other LaTeX delimiters and model tidy-up", () => {
     expect(tidyModelText(matrix)).toBe(matrix);
   });
 });
+
+describe("numbers in dollar signs", () => {
+  it("TC-83 $0.971$ is maths, but money stays text", async () => {
+    const { splitMath } = await import("@/lib/math-text");
+    expect(splitMath("entropy $0.971$ bits")[1]).toEqual({ type: "math", value: "0.971", display: false });
+    expect(splitMath("costs $5 and $10 later").every((p) => p.type === "text")).toBe(true);
+    expect(splitMath("fee $5$ each").filter((p) => p.type === "math")).toHaveLength(1);
+  });
+});
