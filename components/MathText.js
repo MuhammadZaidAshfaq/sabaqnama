@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import "katex/dist/katex.min.css";
-import { splitMath } from "@/lib/math-text";
+import { splitMath, tidyModelText } from "@/lib/math-text";
 
 let katexLoad;
 const loadKatex = () => (katexLoad ??= import("katex").then((m) => m.default));
@@ -11,7 +11,8 @@ const loadKatex = () => (katexLoad ??= import("katex").then((m) => m.default));
  * Text that may contain maths written as LaTeX between $ signs. Plain text renders as is; KaTeX
  * is only downloaded when the text really contains maths. Until it arrives the LaTeX shows raw.
  */
-export function MathText({ text }) {
+export function MathText({ text: raw }) {
+  const text = tidyModelText(raw);
   const parts = splitMath(text);
   const needsMath = parts.some((p) => p.type === "math");
   const [katex, setKatex] = useState(null);
