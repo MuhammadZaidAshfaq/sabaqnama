@@ -172,20 +172,21 @@ Admin accounts are the emails listed in `ADMIN_EMAILS` (default `admin@sabaqnama
 
 ## Project documents
 
-| Doc                                                           | Contents                                                              |
-| ------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [01 Idea pitch](docs/01-idea-pitch.md)                        | Shortlist, scoring, pitch, MoSCoW, Idea Quality Test                  |
-| [02 Proposal](docs/02-proposal.md)                            | Appendix A template, filled in                                        |
-| [03 Design](docs/03-design.md)                                | User stories, wireframes, architecture, schema, API                   |
-| [04 Test report](docs/04-test-report.md)                      | Test cases with results, API tests, device tests, user-testing plan   |
-| [05 AI evaluation](docs/05-ai-evaluation.md)                  | Evaluation set, method, results                                       |
-| [06 Deployment](docs/06-deployment.md)                        | Vercel + Neon + Blob + Gemini, step by step                           |
-| [07 AI-tool declaration](docs/07-ai-tool-declaration.md)      | How AI tools were used                                                |
-| [08 Viva guide](docs/08-viva-guide.md)                        | Answers to the guide's viva questions, with file and line pointers    |
-| [09 Guide compliance](docs/09-guide-compliance.md)            | Every requirement in the project guide, with evidence and what's left |
-| [10 Interview kit](docs/10-interview-kit.md)                  | Interview and observed-testing script for the next round              |
-| [Final report](docs/report/Sabaqnama-Final-Report.pdf)        | The submitted report (PDF, built from `docs/report/report.md`)        |
-| [Presentation](docs/presentation/Sabaqnama-Presentation.pptx) | 16-slide deck (PowerPoint and PDF)                                    |
+| Doc                                                                              | Contents                                                              |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`docs/report/Sabaqnama-IEEE-Report.pdf`](docs/report/Sabaqnama-IEEE-Report.pdf) | Final report in IEEE two-column format (source: `docs/report/ieee/`)  |
+| [01 Idea pitch](docs/01-idea-pitch.md)                                           | Shortlist, scoring, pitch, MoSCoW, Idea Quality Test                  |
+| [02 Proposal](docs/02-proposal.md)                                               | Appendix A template, filled in                                        |
+| [03 Design](docs/03-design.md)                                                   | User stories, wireframes, architecture, schema, API                   |
+| [04 Test report](docs/04-test-report.md)                                         | Test cases with results, API tests, device tests, user-testing plan   |
+| [05 AI evaluation](docs/05-ai-evaluation.md)                                     | Evaluation set, method, results                                       |
+| [06 Deployment](docs/06-deployment.md)                                           | Vercel + Neon + Blob + Gemini, step by step                           |
+| [07 AI-tool declaration](docs/07-ai-tool-declaration.md)                         | How AI tools were used                                                |
+| [08 Viva guide](docs/08-viva-guide.md)                                           | Answers to the guide's viva questions, with file and line pointers    |
+| [09 Guide compliance](docs/09-guide-compliance.md)                               | Every requirement in the project guide, with evidence and what's left |
+| [10 Interview kit](docs/10-interview-kit.md)                                     | Interview and observed-testing script for the next round              |
+| [Final report](docs/report/Sabaqnama-Final-Report.pdf)                           | The submitted report (PDF, built from `docs/report/report.md`)        |
+| [Presentation](docs/presentation/Sabaqnama-Presentation.pptx)                    | 16-slide deck (PowerPoint and PDF)                                    |
 
 ## Credits
 

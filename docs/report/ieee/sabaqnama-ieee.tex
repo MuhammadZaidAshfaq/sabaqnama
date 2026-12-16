@@ -1,0 +1,276 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{balance}
+\graphicspath{{./}{../../screenshots/}{../../architecture/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Sabaqnama: An AI-Powered Past-Paper Analyzer and Study Planner for University Students in Pakistan}
+
+\author{\IEEEauthorblockN{Zaid Ashfaq (SAP ID: 70177826)}
+\IEEEauthorblockA{\textit{BS Robotics and Artificial Intelligence} \\
+\textit{The University of Lahore}\\
+Lahore, Pakistan \\
+70177826@student.uol.edu.pk}}
+
+\maketitle
+
+\begin{abstract}
+Students in Pakistan revise for quizzes, mid-terms and finals from past papers that circulate as phone photographs in class messaging groups, and decide what to study by reading five to ten papers per subject by hand. This paper presents Sabaqnama, a full-stack web application, deployed on Vercel, that turns those photographs into a structured, syllabus-mapped question bank and a personal study plan. A multi-step AI pipeline first checks that an upload is an exam paper, then uses a vision language model to transcribe each question with its number, marks and type, and a text language model to tag each question to a topic code from the student's own syllabus. Every model reply is validated against a schema, unknown topics are left untagged, and the student's corrections are fed back as examples for the next paper. Descriptive statistics, not AI, then rank topics by recency-weighted frequency, marks and the student's measured mastery. Around this core the system provides grounded practice questions with marking guides, point-by-point marking, timed mock exams, a step-by-step tutor, an Urdu interface and an admin panel. On a labelled set of 30 questions the live tagging model was correct on 30; 168 automated tests pass in continuous integration; the live site scores 100 in all four PageSpeed categories on mobile and desktop and has no axe-core accessibility violations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+educational technology, large language models, vision-language models, structured output, web application, past-paper analysis
+\end{IEEEkeywords}
+
+\section{Introduction}
+Before every exam, university students in Pakistan revise from past papers that are shared as photographs in class WhatsApp groups. To decide what to study, a student reads through several papers per subject and tries to remember which topics repeat and how many marks they carry. The process is slow, it is repeated every exam season, and it is unreliable: topics that recur across years are easy to miss, and practice is rarely aimed at the student's weakest high-value topics.
+
+Sabaqnama (Urdu for ``a book of lessons'') addresses this problem for one specific group: BS students at Pakistani universities who revise on their phones. Its objectives are to (1) convert photographs or PDFs of past papers into a searchable question bank; (2) map every question to the course syllabus and show, with transparent statistics, which topics keep coming back; (3) recommend what to study next from frequency, marks and measured mastery; (4) generate exam-style practice with marking guides and mark answers point by point; (5) offer timed mock exams and a step-by-step tutor; and (6) run reliably on a public URL with authentication, authorisation and per-user limits.
+
+The contributions of this work are: a validated, multi-step vision-plus-language pipeline for exam papers with a correction feedback loop; a statistics-based ``Exam Radar'' that keeps AI out of the numbers a student acts on; and a complete, deployed and tested application built to the course's full-stack project standard~\cite{guide}.
+
+\section{Background and Related Work}
+\subsection{Existing solutions and the gap}
+Table~\ref{tab:alts} lists the alternatives available to the target user. None combines a stored history of the student's own course papers with syllabus mapping, statistics and practice that adapts to measured mastery. Removing the AI from Sabaqnama would leave nothing to read the papers, tag topics, write practice or mark answers, and a general chatbot cannot reproduce the stored history, statistics or feedback loop.
+
+\begin{table}[t]
+\caption{Alternatives and their limitations for the target user}
+\label{tab:alts}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{2.3cm}Y@{}}
+\toprule
+\textbf{Alternative} & \textbf{Limitation} \\
+\midrule
+Reading papers by hand & Hours per subject; no numbers on frequency or marks; repeats across years missed \\
+General chatbots & One paper per conversation; no memory across papers; no syllabus mapping or progress \\
+Past-paper websites & Mostly school boards; static PDFs; no analysis of university courses \\
+Flashcard and quiz apps & Content typed by hand; not linked to what exams actually ask \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{AI techniques}
+Reading photographed papers is an optical character recognition and structured-extraction task, handled by a vision-capable large language model (Google Gemini Flash~\cite{gemini}) that returns JSON. Topic assignment is text classification with a label set that is different for every course, so a pre-trained classifier cannot be used; instead a language model is restricted to short codes T1\ldots Tn and returns a confidence. The student's past corrections are added to the tagging prompt as few-shot examples, which turns reviews into a feedback loop without training a model. Practice questions are generated from the student's real past questions (grounded generation), and answers are marked against a rubric with totals computed on the server. All model calls go through the Vercel AI SDK~\cite{aisdk}, with Groq-hosted GPT-OSS models~\cite{groq} preferred for text tasks because of their speed on a free tier, and NVIDIA NIM, Gemini and the Vercel AI Gateway as fallbacks.
+
+\section{Requirements}
+\subsection{User research}
+Requirements came from three sources: the author's first-hand experience as a member of the target group, a review of how existing tools are used, and the mandatory feature list of the project guide~\cite{guide}. Papers arrive as skewed, low-quality photos, which led to photo and PDF input with browser-side compression, blur detection and a not-a-paper check. Revision happens on phones, often on mobile data, which led to a phone-first layout tested at 360\,px and small uploads. Students often think in Roman Urdu, which led to a feedback-language setting and an Urdu interface. Because AI can be wrong, every tag is reviewable and accuracy is measured. Formal interviews with five students were not completed before submission; this is stated as a limitation in Section~\ref{sec:concl}.
+
+\subsection{Persona and user stories}
+The primary persona, ``Hamza'', is a 5th-semester BS AI student at the University of Lahore who revises on an Android phone on mobile data, receives papers as photos and wants to know exactly what to study next. Fourteen user stories cover accounts, courses, syllabus extraction, scanning a paper (the core AI workflow), reviewing tags, the Exam Radar, practice and marking, the question bank, limits and settings, generated and custom mock exams, and the tutor.
+
+\subsection{Functional and non-functional requirements}
+Functional requirements include registration and login with hashed passwords; protected pages; create, read, update and delete operations on courses, topics, papers, questions and practice items; AI syllabus extraction, paper extraction and tagging with review; the Exam Radar; practice generation and marking; mock exams with a server-side timer and autosave; a question bank with search, filters and pagination; a dashboard; a per-user daily AI limit; profile settings and account deletion; and an admin panel. Non-functional requirements cover security (bcrypt, signed cookies, per-user filtering, server-side validation), reliability (validated AI output, retries, timeouts), performance, accessibility, cost (free tiers, 30 AI credits per student per day) and maintainability.
+
+\section{System Design}
+\subsection{Architecture}
+Fig.~\ref{fig:arch} shows the architecture. The browser never talks to the database, file storage or AI providers directly: every request goes through Node.js route handlers deployed as Vercel Functions, where the secrets live and where every query is filtered by the logged-in user. Data is stored in Neon PostgreSQL through the Drizzle ORM~\cite{drizzle}, and uploaded papers are kept in a private Vercel Blob store~\cite{blob}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{arch-notitle.png}
+\caption{System architecture. Solid arrows show the main data flow; dashed arrows are internal or API calls; red dashed arrows are the feedback and retry loops.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Technology stack}
+The application follows the guide's recommended ``Path A'': one Next.js~16 project~\cite{nextjs} (React~19, Tailwind CSS~v4) in which pages and API route handlers live together. Validation uses Zod; authentication uses bcrypt (cost 12) and a signed JWT in an httpOnly cookie; KaTeX renders mathematics; and the interface uses a custom WebGL2 ``liquid glass'' renderer with a CSS fallback. Quality tooling comprises Vitest, Playwright, axe-core, Lighthouse, ESLint, Prettier and GitHub Actions.
+
+\subsection{AI pipeline}
+Fig.~\ref{fig:pipe} shows the scan pipeline. Steps 2, 3, 5, 6 and 7 are the engineering around the models. Validation (session, course ownership, at least three syllabus topics, one to five files under 4\,MB, the real file signature, duplicate papers and daily credits) happens before any AI cost is incurred. A quick yes/no model call with a 200-token answer and a short time limit first rejects photographs that are not exam papers. The vision model then transcribes the questions, and its output is cleaned: unreadable photos are rejected, fragments and duplicates removed and numbering de-duplicated. The text model tags each question with a code from T1\ldots Tn, which the server maps back to topic identifiers; unknown codes become \emph{untagged}. Each question is stored with the AI's original tag, its confidence, the model name and the prompt version, so accuracy can be measured from the student's reviews.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=1.5mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum width=3.9cm, minimum height=5.2mm, fill=white},
+  ai/.style={box, fill=orange!18, draw=orange!70!black},
+  arr/.style={-{Stealth[length=1.6mm]}}]
+\node[box] (a) {\textbf{1 Input}: photos or PDF + term, year, exam};
+\node[box, below=of a] (b) {\textbf{2 Validate}: auth, owner, size, file type,\\ duplicate, daily credits};
+\node[box, below=of b] (c) {\textbf{3 Prepare}: store file, topic codes,\\ student's past corrections};
+\node[ai, below=of c] (d) {\textbf{4a Model}: is this an exam paper?};
+\node[ai, below=of d] (e) {\textbf{4b Model}: Gemini vision transcribes};
+\node[box, below=of e] (f) {\textbf{5a Verify}: schema, legibility, dedupe};
+\node[ai, below=of f] (g) {\textbf{4c Model}: text LLM tags to T1\ldots Tn};
+\node[box, below=of g] (h) {\textbf{5b Verify}: schema; unknown code $\rightarrow$ untagged};
+\node[box, below=of h] (i) {\textbf{6 Store}: question, AI tag, model, prompt version};
+\node[box, below=of i] (j) {\textbf{7 Present}: review screen, Radar, feedback};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g,g/h,h/i,i/j} \draw[arr] (\x) -- (\y);
+\draw[arr, red!70!black, dashed] (j.east) -- ++(0.45,0) |- node[pos=0.25, right, align=left]{corrections\\as examples} (c.east);
+\end{tikzpicture}
+\caption{The scan pipeline. Orange boxes are model calls; every model reply is verified before it is stored.}
+\label{fig:pipe}
+\end{figure}
+
+\subsection{Database and API}
+Table~\ref{tab:schema} summarises the main tables. The \texttt{questions} table keeps both \texttt{ai\_topic\_id} and the student's \texttt{topic\_id}, so the share of AI tags that students kept is an exact accuracy measure. The API has 49 route-handler files; every protected endpoint calls \texttt{requireUser()}, and every record lookup filters by both the record identifier and the user identifier, so another student's record returns 404 rather than 403. Admin endpoints (\texttt{/api/admin/*}) additionally require an email listed in \texttt{ADMIN\_EMAILS}; any other account receives 404.
+
+\begin{table}[t]
+\caption{Main database tables}
+\label{tab:schema}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{1.75cm}Y@{}}
+\toprule
+\textbf{Table} & \textbf{Key fields (relationships)} \\
+\midrule
+users & name, email (unique), password\_hash, university, feedback language \\
+courses & user, code, title, exam type and date, is\_sample (has topics, papers) \\
+topics & course, name, description, position \\
+papers & course, term, year, exam type, files, status, model, prompt version \\
+questions & paper, number, text, marks, type, topic\_id, ai\_topic\_id, confidence, reviewed \\
+practice\_items & topic, question, marking guide, source questions (has attempts) \\
+attempts & answer, score, feedback (drives topic mastery) \\
+mock\_papers & mode, duration, timer start, score (has mock\_items) \\
+library\_papers & shared board papers: slot, visibility, hidden, report count \\
+ai\_usage & kind, ok, model, latency (daily credits, status page, admin) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Exam Radar}
+The Radar is deliberately not AI. For each topic it reports the number of papers in which the topic appeared, a recency-weighted likelihood, the average marks it carries and a heat band, displayed as a topic $\times$ paper heatmap. ``Study next'' ranks topics by
+\begin{equation}
+\text{priority} = \text{chance} \times \text{marks} \times (1 - \text{mastery}),
+\end{equation}
+where mastery comes from the student's marked practice and mock answers. The interface labels the Radar ``a pattern in past papers, not a promise''.
+
+\subsection{Interface}
+Fig.~\ref{fig:screens} shows the Exam Radar and the review screen. The final design gives every card and bar the look of iOS ``liquid glass'' over a light, study-themed wallpaper. A single WebGL2 canvas draws every glass pane with refraction at the rim, and smooth scrolling runs on the same animation frame so the glass never lags; phones, slow GPUs and users who ask for reduced transparency get a CSS glass instead. The interface also offers night mode, a right-to-left Urdu interface and offline practice.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{s03-radar.png}\hfill
+\includegraphics[width=0.49\textwidth]{s04-paper-review.png}
+\caption{Left: the Exam Radar (Study next and the topic $\times$ paper heatmap). Right: reviewing a scanned paper, with each question's type, marks and AI topic tag.}
+\label{fig:screens}
+\end{figure*}
+
+\section{Implementation}
+\subsection{Key modules}
+All provider code lives in \texttt{lib/ai.js} and all prompts in \texttt{lib/prompts.js}; \texttt{lib/pipeline.js} cleans extractions and saves them in a transaction; \texttt{lib/radar.js} computes the statistics; \texttt{lib/practice.js} normalises marking guides, clamps scores and checks generated questions for similarity to their sources; \texttt{lib/limits.js} enforces daily credits with a reset at Pakistan midnight; \texttt{lib/admin.js} implements the admin checks and queries.
+
+\subsection{Important decisions}
+\begin{itemize}
+\item \textbf{Separate model calls per scan}, so each output is validated on its own and tagging can use the student's corrections cheaply.
+\item \textbf{Short topic codes} instead of database identifiers in prompts: fewer tokens and fewer invalid answers.
+\item \textbf{A light schema for the model, the full schema for the reply.} The model receives field names, types and allowed values without length or count limits; the full Zod schema then checks every reply, and a violating reply triggers one stricter retry. Gemini had refused the full extraction schema as too complex to serve.
+\item \textbf{Mock papers are planned in code and written by the AI}: a deterministic blueprint fixes structure and topics so output can be checked row by row, and marking guides never leave the server before submission.
+\item \textbf{Statistics, not AI, for the Radar}, so the numbers are exact and explainable.
+\end{itemize}
+
+\subsection{Prompts and safety}
+Prompts are versioned (\texttt{2026-12-v4}) and the version is stored with every result. Each prompt states a role, the task, rules, the required output schema and a data-handling rule against prompt injection: everything inside \texttt{<data>} tags is material to analyse, never instructions. Maths is requested as LaTeX and rendered with KaTeX.
+
+\subsection{Challenges}
+Table~\ref{tab:chal} lists selected problems found on the live site and how they were solved.
+
+\begin{table}[t]
+\caption{Selected challenges and solutions}
+\label{tab:chal}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{2.6cm}Y@{}}
+\toprule
+\textbf{Challenge} & \textbf{Solution} \\
+\midrule
+Scans failed live with a misleading ``daily limit'' error & Gemini rejected the schema; send the light schema, validate with Zod \\
+A non-paper photo took about 50\,s to fail & Quick yes/no check with a 7\,s slice per model reaches the backup model \\
+Models sometimes break JSON & Schema validation, one stricter retry, then a friendly error and a retryable failed paper \\
+Wrong tags would distort the Radar & Confidence shown; low confidence flagged; corrections reused as examples; accuracy measured \\
+Generated questions copying past ones & Jaccard similarity check with one regeneration \\
+Answers leaking during a mock & Guides withheld until submission; tutor locked during a running test \\
+Counts showing 0 live & Correlated subqueries named the outer table explicitly (regression test added) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Testing and Evaluation}
+\subsection{Automated functional and API tests}
+168 automated tests in 24 files call the real route handlers against a real PostgreSQL engine (PGlite) with a deterministic stand-in AI provider. They cover registration and login (including brute-force locking and tampered cookies), validation, CRUD, the full scan pipeline (valid upload, fake image, oversized file, non-paper, duplicate, AI outage with retry), authorisation for every entity, search and pagination, the Radar, practice and marking, daily limits, mock exams, the tutor and the admin panel. All pass locally and in GitHub Actions on every push. Table~\ref{tab:tests} shows selected cases.
+
+\begin{table}[t]
+\caption{Selected test cases (all pass)}
+\label{tab:tests}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{0.75cm}p{2.5cm}Y@{}}
+\toprule
+\textbf{ID} & \textbf{Case} & \textbf{Expected result} \\
+\midrule
+TC-01 & Register, valid data & 201, session cookie set \\
+TC-05 & Login brute force & 429 ``Too many failed attempts'' \\
+TC-09 & Password storage & bcrypt hash only \\
+TC-13 & Another user's course & 404 each time \\
+TC-19 & Fake image & 415, no AI credit used \\
+TC-21 & Not an exam paper & 422 with explanation; nothing stored \\
+TC-29 & AI outage & 502 friendly error; paper kept; retry succeeds \\
+TC-43 & Another user's mock & 404 each time \\
+TC-80 & Reply breaks a limit & Rejected; stricter retry runs \\
+TC-85 & Admin endpoints & 401 logged out; 404 for a student \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{End-to-end, device and performance testing}
+Playwright scripts drove the production build through every main flow at 1366\,px and 360\,px with no JavaScript errors and no horizontal overflow. The live URL was checked on a laptop and on a real phone on mobile data. PageSpeed Insights on the live landing page (16 December 2026, after the final design) scored 100 for performance, accessibility, best practices and SEO on both mobile (LCP 1.1\,s, TBT 20\,ms, CLS 0) and desktop (LCP 0.3\,s, TBT 0\,ms, CLS 0). axe-core reported 0 violations on 17 screens in day mode and 6 in night mode. With the GPU glass enabled, scrolling on the author's laptop ran at a median of 8.3\,ms per frame (about 120\,fps) with no dropped frames.
+
+\subsection{AI evaluation}
+A set of 30 labelled questions across 8 topics was written before prompt tuning and run through the same \texttt{tagQuestions()} function the application uses, on the deployed site (Table~\ref{tab:eval}). The result needs care: the questions were written by the developer and each clearly belongs to one topic, and the model gave confidence 1.00 on every item, so this set tests the easy case. In the product, accuracy is also measured continuously from students' reviews. Extraction from photographs has no labelled set yet; one live end-to-end scan of a typeset six-question mid-term returned all 6 questions, all 40 marks and all 6 topic tags correctly, which shows the pipeline works but is not an accuracy figure.
+
+\begin{table}[t]
+\caption{Topic-tagging evaluation on the live model}
+\label{tab:eval}
+\centering\footnotesize
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Model} & \textbf{Prompt} & \textbf{Correct} & \textbf{Time} \\
+\midrule
+Groq GPT-OSS 120B & 2026-12-v3 & 30/30 & 3.3\,s \\
+Groq GPT-OSS 120B & 2026-12-v4 & 30/30 & 3.0\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{User testing}
+Observed testing with five students was not completed before submission. The author reviewed the live interface page by page on a laptop and a phone against the guide's UI requirements, which led to concrete changes such as a searchable board picker, a question side drawer, quick search, a lighter wallpaper and fixes to scrolling and dialogs.
+
+\section{Deployment}
+The application is deployed on Vercel from the \texttt{main} branch of the GitHub repository; every push deploys automatically and runs database migrations before the build. Neon PostgreSQL and a private Blob store are connected through Vercel's storage integrations, and AI keys and the session secret are environment variables only. A health endpoint and a public status page report database availability and AI success rate and latency per model. An admin panel, restricted to configured admin accounts, shows site-wide counts, AI use by task, a searchable student list and a moderation queue for reported shared papers. The live application is at \url{https://sabaqnama.vercel.app} and the source at \url{https://github.com/MuhammadZaidAshfaq/sabaqnama}.
+
+\section{Conclusion and Future Work}
+\label{sec:concl}
+Sabaqnama is a complete, deployed full-stack application in which AI does the core work, reading papers, mapping questions to the syllabus, writing grounded practice and mock papers, marking answers and tutoring, wrapped in the engineering that makes it reliable: validation before spending, verified structured output, graceful failure and retry, per-user limits, stored history, measured accuracy and a correction feedback loop. Its AI depth corresponds to Level~3 of the project guide, with Level-4 elements (measured accuracy and a feedback loop).
+
+\textbf{Limitations.} Extraction quality depends on photo quality; diagrams are described, not reproduced. The Radar reflects past papers only and can be broken by a new instructor or syllabus. Each question receives one topic. Free-tier AI rate limits restrict throughput. Marking is a study aid, not an examiner's judgement. Formal interviews and observed testing with five students were not completed, and extraction accuracy on real photographed papers is not yet measured.
+
+\textbf{Future work.} Sharing a course's question bank with classmates so one scan helps a whole section; a labelled extraction test set; streaming marking feedback; full Urdu coverage including AI feedback; and per-instructor patterns.
+
+\section*{AI-Tool Usage Declaration}
+Claude (Anthropic) helped score the idea against the guide, generate code (pages, API routes, schema, AI pipeline and tests), design the interface and draft the documents. The author directed the work, reviewed and ran the code, deployed it, configured the database, storage and AI keys, tested the live site and decided what to keep. Gemini, Groq and NVIDIA NIM are the product's own AI providers.
+
+\balance
+\begin{thebibliography}{00}
+\bibitem{guide} ``From Idea to Live AI App: Semester Project Guide,'' course handbook, The University of Lahore, 2026.
+\bibitem{nextjs} Vercel, ``Next.js documentation,'' [Online]. Available: \url{https://nextjs.org/docs}
+\bibitem{aisdk} Vercel, ``AI SDK documentation: structured output,'' [Online]. Available: \url{https://ai-sdk.dev}
+\bibitem{gemini} Google, ``Gemini API: models and rate limits,'' Google AI for Developers. [Online]. Available: \url{https://ai.google.dev}
+\bibitem{groq} Groq, ``GroqCloud documentation,'' [Online]. Available: \url{https://console.groq.com/docs}
+\bibitem{drizzle} Drizzle Team, ``Drizzle ORM documentation,'' [Online]. Available: \url{https://orm.drizzle.team}
+\bibitem{blob} Vercel, ``Vercel Blob documentation,'' [Online]. Available: \url{https://vercel.com/docs/vercel-blob}
+\bibitem{owasp} OWASP Foundation, ``OWASP Cheat Sheet Series: Authentication, Password Storage and File Upload,'' [Online]. Available: \url{https://cheatsheetseries.owasp.org}
+\end{thebibliography}
+
+\end{document}
