@@ -149,11 +149,11 @@ export function CommandPalette({ open, onClose }) {
       ref={dialog}
       onClose={close}
       onClick={(e) => e.target === dialog.current && close()}
-      className="modal-pop m-auto mt-[12vh] w-[calc(100%-24px)] max-w-lg rounded-2xl border border-ink/10 bg-card/95 p-0 text-ink shadow-lift backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
+      className="glass glass-sheet modal-pop fixed m-auto mt-[12vh] w-[calc(100%-24px)] max-w-lg rounded-[28px] p-0 text-ink"
     >
       {open && (
         <div onKeyDown={onKeyDown}>
-          <div className="flex items-center gap-2 border-b border-line px-4">
+          <div className="flex items-center gap-2 border-b border-ink/10 px-5">
             <SearchIcon className="h-4 w-4 text-ink-3" />
             <input
               autoFocus
@@ -178,7 +178,7 @@ export function CommandPalette({ open, onClose }) {
                   type="button"
                   onClick={() => go(r)}
                   onMouseEnter={() => setCursor(i)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-[14px] px-3 py-2.5 text-left text-sm transition-colors ${
                     i === cursor ? "bg-marker-soft" : ""
                   }`}
                 >

@@ -69,7 +69,7 @@ export function ChallengeCreate({ courseId }) {
               href={`https://wa.me/?text=${encodeURIComponent(text)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-dark"
+              className="glass-btn is-tinted inline-flex h-10 items-center rounded-full px-5 text-sm font-medium"
             >
               Send on WhatsApp
             </a>

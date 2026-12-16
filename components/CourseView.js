@@ -123,7 +123,7 @@ export function CourseView({ id, initialTab, initialTopic }) {
         }))}
       />
 
-      <div className="tab-stage pt-6" key={current} data-fx={current} data-dir={dir}>
+      <div className="tab-stage pt-6" key={current} data-dir={dir}>
         <h2 className="sr-only">{tabLabels[current]}</h2>
         {current === "radar" && (
           <RadarTab

@@ -195,7 +195,7 @@ export default async function Landing() {
             )}
             <Link
               href={primary.href}
-              className="ml-1 inline-flex h-10 items-center rounded-lg bg-brand px-4 font-medium text-white transition-colors hover:bg-brand-dark"
+              className="glass-btn is-tinted ml-1 inline-flex h-10 items-center rounded-full px-5 font-medium"
             >
               {user ? "Dashboard" : "Start free"}
             </Link>

@@ -11,6 +11,7 @@ import * as practiceItem from "@/app/api/practice/[id]/route.js";
 import * as attempts from "@/app/api/practice/[id]/attempts/route.js";
 import * as readAnswer from "@/app/api/practice/[id]/read-answer/route.js";
 import * as stats from "@/app/api/stats/route.js";
+import * as questions from "@/app/api/questions/route.js";
 import * as solve from "@/app/api/solve/route.js";
 import * as wrapped from "@/app/api/courses/[id]/wrapped/route.js";
 import * as challenges from "@/app/api/challenges/route.js";
@@ -227,5 +228,73 @@ describe("List counts", () => {
     expect(answered.bestScore).toBeGreaterThanOrEqual(0);
     const all = await call(courses.GET, { cookie: A });
     expect(all.data.courses[0]).toMatchObject({ paperCount: 1, questionCount: 4 });
+  });
+});
+
+describe("Question bank includes AI practice questions", () => {
+  it("TC-74 a course with no scanned papers still lists its practice questions", async () => {
+    const fresh = (
+      await call(courses.POST, {
+        method: "POST",
+        cookie: A,
+        body: { code: "PHY-12", title: "Physics", examType: "final" },
+      })
+    ).data.course.id;
+    await call(syllabus.POST, {
+      method: "POST",
+      cookie: A,
+      params: { id: fresh },
+      body: { outline: OUTLINE },
+    });
+    const { topics } = (await call(course.GET, { cookie: A, params: { id: fresh } })).data;
+    const made = await call(practice.POST, {
+      method: "POST",
+      cookie: A,
+      body: { courseId: fresh, topicId: topics[0].id },
+    });
+    expect(made.status).toBe(201);
+
+    const bank = await call(questions.GET, { cookie: A, path: `/api/questions?courseId=${fresh}` });
+    expect(bank.status).toBe(200);
+    expect(bank.data.total).toBe(1);
+    expect(bank.data.questions[0]).toMatchObject({
+      kind: "practice",
+      id: made.data.item.id,
+      courseId: fresh,
+      topicId: topics[0].id,
+      topicName: topics[0].name,
+      courseCode: "PHY-12",
+    });
+    expect(bank.data.questions[0].text.length).toBeGreaterThan(10);
+    expect(bank.data.counts).toEqual({ papers: 0, practice: 1 });
+    // Another student sees none of it.
+    const other = await call(questions.GET, { cookie: B, path: `/api/questions?courseId=${fresh}` });
+    expect(other.data.total).toBe(0);
+  });
+
+  it("TC-75 the source filter splits past-paper and practice questions, and both mix in one list", async () => {
+    const all = await call(questions.GET, { cookie: A, path: `/api/questions?courseId=${courseId}` });
+    const { papers: nPapers, practice: nPractice } = all.data.counts;
+    expect(nPapers).toBeGreaterThan(0);
+    expect(nPractice).toBe(3);
+    expect(all.data.total).toBe(nPapers + nPractice);
+    expect(new Set(all.data.questions.map((q) => q.kind))).toEqual(new Set(["paper", "practice"]));
+
+    const onlyPractice = await call(questions.GET, {
+      cookie: A,
+      path: `/api/questions?courseId=${courseId}&source=practice`,
+    });
+    expect(onlyPractice.data.total).toBe(3);
+    expect(onlyPractice.data.questions.every((q) => q.kind === "practice" && q.paperId === null)).toBe(true);
+
+    const onlyPapers = await call(questions.GET, {
+      cookie: A,
+      path: `/api/questions?courseId=${courseId}&source=papers`,
+    });
+    expect(onlyPapers.data.total).toBe(nPapers);
+    expect(onlyPapers.data.questions.every((q) => q.kind === "paper" && q.paperId)).toBe(true);
+
+    const bad = await call(questions.GET, { cookie: A, path: `/api/questions?source=nope` });
+    expect(bad.status).toBe(400);
   });
 });

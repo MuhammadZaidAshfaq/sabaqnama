@@ -1,4 +1,6 @@
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
+import { LiquidGlass } from "@/components/LiquidGlass";
+import { preload } from "react-dom";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -52,11 +54,14 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
+  // The wallpaper is the largest thing on every page; ask for it with the HTML.
+  preload("/art/wall-day.webp", { as: "image", fetchPriority: "high" });
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable} ${nastaliq.variable}`}>
       <body className="min-h-dvh antialiased">
         <div className="ambient" aria-hidden="true" />
         <RegisterServiceWorker />
+        <LiquidGlass />
         {children}
       </body>
     </html>

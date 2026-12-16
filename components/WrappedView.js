@@ -117,7 +117,7 @@ export function WrappedView({ course, wrapped: w, firstName }) {
               href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center rounded-lg border border-line-2 bg-card px-4 text-sm font-medium hover:bg-paper-2"
+              className="inline-flex h-10 items-center glass-btn is-clear rounded-full px-4 text-sm font-medium"
             >
               Send on WhatsApp
             </a>

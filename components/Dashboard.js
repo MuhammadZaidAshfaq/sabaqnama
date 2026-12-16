@@ -39,6 +39,7 @@ import { CourseFormModal } from "@/components/CourseFormModal";
 import { TiltTile } from "@/components/TiltTile";
 import { MathText } from "@/components/MathText";
 import { WelcomeTour } from "@/components/WelcomeTour";
+import { DashboardHero } from "@/components/DashboardHero";
 import { offlineDrafts } from "@/lib/offline";
 import { useT } from "@/components/I18n";
 
@@ -315,74 +316,25 @@ function AddCourseTile({ onClick }) {
   );
 }
 
-/** Greeting-bar extras: a ring counting down to the nearest exam, and the last 7 days of study. */
-function MomentumStrip({ nextExam, days }) {
-  const t = useT();
+/** A streak of 3+ study days earns a button that opens the 3D medal. */
+function Streak({ days }) {
   const [reward, setReward] = useState(false);
   // Consecutive studied days ending today (or yesterday, if today has not started yet).
-  const streak = (() => {
-    let end = days.length - 1;
-    if (!days[end]?.active) end -= 1;
-    let n = 0;
-    for (let i = end; i >= 0 && days[i].active; i--) n++;
-    return n;
-  })();
-  const R = 14;
-  const C = 2 * Math.PI * R;
-  // The ring empties as the exam gets closer; 60 days or more shows a full ring.
-  const left = nextExam ? Math.min(1, nextExam.daysLeft / 60) : 0;
+  let end = days.length - 1;
+  if (!days[end]?.active) end -= 1;
+  let streak = 0;
+  for (let i = end; i >= 0 && days[i].active; i--) streak++;
+  if (streak < 3) return null;
   return (
-    <div className="-mt-3 mb-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-      {nextExam && (
-        <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/60 py-1 pl-1.5 pr-3 text-[13.5px] font-medium backdrop-blur-md">
-          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-            <circle cx="17" cy="17" r={R} fill="none" stroke="rgb(15 46 35 / .12)" strokeWidth="4" />
-            <circle
-              cx="17"
-              cy="17"
-              r={R}
-              fill="none"
-              stroke="#ff5a36"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeDasharray={`${left * C} ${C}`}
-              transform="rotate(-90 17 17)"
-            />
-          </svg>
-          {nextExam.daysLeft} day{nextExam.daysLeft === 1 ? "" : "s"} · {nextExam.code}
-        </span>
-      )}
-      <div
-        className="flex items-center gap-1.5"
-        role="img"
-        aria-label={`Studied on ${days.filter((d) => d.active).length} of the last 7 days`}
+    <>
+      <button
+        onClick={() => setReward(true)}
+        className="inline-flex items-center gap-2 rounded-full bg-pen px-4 py-1.5 text-[13.5px] font-semibold text-deep transition-transform hover:-translate-y-0.5"
       >
-        {days.map((d) => (
-          <span key={d.day} className="flex flex-col items-center gap-0.5">
-            <span
-              className={`h-2.5 w-2.5 rounded-full ${d.active ? "bg-brand" : "bg-ink/15"}`}
-              title={d.day}
-            />
-            <span className="font-mono text-[10px] text-ink-3">
-              {new Date(`${d.day}T12:00:00Z`).toLocaleDateString("en-GB", {
-                weekday: "narrow",
-                timeZone: "UTC",
-              })}
-            </span>
-          </span>
-        ))}
-        <span className="ml-1 text-[13px] text-ink-3">{t("last 7 days")}</span>
-      </div>
-      {streak >= 3 && (
-        <button
-          onClick={() => setReward(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-pen px-4 py-1.5 text-[13.5px] font-semibold text-deep transition-transform hover:-translate-y-0.5"
-        >
-          {streak}-day streak · see your medal
-        </button>
-      )}
+        {streak}-day streak · see your medal
+      </button>
       <StreakReward3D open={reward} onClose={() => setReward(false)} streak={streak} />
-    </div>
+    </>
   );
 }
 
@@ -440,28 +392,30 @@ export function Dashboard({ initialData }) {
   const router = useRouter();
   const first = user?.name?.split(" ")[0];
 
+  const dateLabel = new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "Asia/Karachi",
+  });
+  const headerActions = (
+    <>
+      <Link
+        href="/library"
+        className="glass-btn is-clear inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium"
+      >
+        {t("Past papers")}
+      </Link>
+      <Button onClick={() => setCreating(true)}>
+        <PlusIcon className="h-4 w-4" /> {t("New course")}
+      </Button>
+    </>
+  );
   const header = (
     <PageHeader
-      eyebrow={new Date().toLocaleDateString("en-GB", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        timeZone: "Asia/Karachi",
-      })}
+      eyebrow={dateLabel}
       title={first ? t("Welcome back, {name}", { name: first }) : t("Dashboard")}
-      actions={
-        <>
-          <Link
-            href="/library"
-            className="glass inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors hover:bg-white"
-          >
-            {t("Past papers")}
-          </Link>
-          <Button onClick={() => setCreating(true)}>
-            <PlusIcon className="h-4 w-4" /> {t("New course")}
-          </Button>
-        </>
-      }
+      actions={headerActions}
     >
       {t("Here’s where your exam prep stands.")}
     </PageHeader>
@@ -534,15 +488,23 @@ export function Dashboard({ initialData }) {
 
   return (
     <>
-      {header}
-      <MomentumStrip nextExam={nextExam} days={data.studyDays} />
+      <DashboardHero
+        eyebrow={dateLabel}
+        title={first ? t("Welcome back, {name}", { name: first }) : t("Dashboard")}
+        subtitle={t("Here’s where your exam prep stands.")}
+        actions={headerActions}
+        nextExam={nextExam}
+        days={data.studyDays}
+        extra={<Streak days={data.studyDays} />}
+        setExamHref={active ? `/courses/${active.id}?tab=radar` : null}
+      />
       <OfflineDrafts />
       <WelcomeTour courses={courses} attempts={totals.attempts} />
       <TodayPanel courses={courses} reviews={data.reviews} />
       {modal}
       <TopicPreview preview={preview} onClose={() => setPreview(null)} />
       <QuickActions course={active} courses={courses} />
-      <h2 className="mb-3 font-display text-xl">{t("Your numbers")}</h2>
+      <h2 className="mb-3 ink-head font-display text-xl">{t("Your numbers")}</h2>
       <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label={t("Courses")}
@@ -571,7 +533,7 @@ export function Dashboard({ initialData }) {
         />
       </div>
 
-      <h2 className="mb-3 mt-9 font-display text-xl">{t("Your courses")}</h2>
+      <h2 className="mb-3 mt-9 ink-head font-display text-xl">{t("Your courses")}</h2>
       <div className="stagger grid gap-x-4 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
         {courses.map((c) => (
           <CourseCard key={c.id} c={c} anchor={c.id === active.id} onTopic={setPreview} />
@@ -812,7 +774,7 @@ function QuickActions({ course, courses }) {
   ];
   return (
     <section aria-labelledby="quick-title" className="mb-8">
-      <h2 id="quick-title" className="mb-3 font-display text-xl">
+      <h2 id="quick-title" className="ink-head mb-3 font-display text-xl">
         {t("What do you want to do?")}
       </h2>
       <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">

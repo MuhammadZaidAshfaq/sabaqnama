@@ -32,7 +32,7 @@ export default async function ChallengeInvite({ params }) {
         <div className="mt-7 flex flex-wrap gap-2">
           <Link
             href={`/register?next=${next}`}
-            className="inline-flex h-11 items-center rounded-lg bg-pen px-5 font-medium text-deep hover:bg-warm"
+            className="glass-btn is-coral inline-flex h-11 items-center rounded-full px-6 font-medium"
           >
             Create a free account
           </Link>

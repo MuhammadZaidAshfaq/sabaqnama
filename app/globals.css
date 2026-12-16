@@ -70,17 +70,19 @@ body {
   border-radius: 6px;
 }
 
-/* Ambient light behind everything: two soft emerald/coral pools. Radial gradients instead of
-   blur filters, so the glow costs one cheap paint and frosted cards still have colour to blur. */
+/* The wallpaper behind everything: glossy layered ribbons of mint, forest green and coral, in
+   the manner of an iOS wallpaper (scripts/make-wallpaper.py). One ~16 KB image on a fixed layer,
+   painted once; the glass tiles above it have colour and edges to blur and bend. */
 .ambient {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
+    url("/art/wall-day.webp") center / cover no-repeat,
     radial-gradient(60rem 38rem at 6% -8%, rgb(16 185 129 / 0.13), transparent 60%),
     radial-gradient(46rem 34rem at 98% 4%, rgb(255 90 54 / 0.1), transparent 60%),
-    radial-gradient(52rem 40rem at 68% 108%, rgb(16 185 129 / 0.09), transparent 60%);
+    var(--color-paper);
 }
 
 /* Highlighter stroke behind a word, like marking a past paper. */
@@ -124,13 +126,90 @@ body {
 /* ───────── Reusable surfaces and effects ─────────
    Kept in the components layer so a Tailwind utility on the same element still wins. */
 @layer components {
-  /* Frosted glass card. */
-  .glass {
-    background: rgb(255 255 255 / 0.75);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgb(15 46 35 / 0.1);
-    box-shadow: var(--shadow-card);
+  /* ───── Liquid glass ─────
+     A tile is a slab of clear glass lying on the wallpaper. Four layers make it read as glass:
+     1. the body: a thin tint over a blurred, more saturated copy of what is behind it;
+     2. thickness: inner shading, a bright lip along the top edge and a darker one at the bottom;
+     3. the rim (::after): a 1.25 px ring where light catches the polished edge, brightest at the
+        top-left and again at the bottom-right, with a faint mint/coral split like real dispersion;
+     4. a specular sheen (::before) that follows the pointer (lib/liquid-glass.js sets --lx/--ly).
+     In Chromium on desktop, lib/liquid-glass.js also bends the backdrop at the edges with an SVG
+     displacement filter sized for each tile, so colour behind the rim refracts like a lens. */
+  .glass,
+  .surface-mint,
+  .surface-ivory,
+  .surface-anchor,
+  .chip-glass,
+  .glass-btn {
+    --glass-tint: rgb(255 255 255 / 0.5);
+    --glass-blur: 6px;
+    --rim-hi: rgb(255 255 255 / 0.95);
+    --rim-lo: rgb(255 255 255 / 0.18);
+    --lip-top: rgb(255 255 255 / 0.85);
+    --lip-bottom: rgb(255 255 255 / 0.32);
+    --shade: rgb(14 52 38 / 0.1);
+    --sheen: rgb(255 255 255 / 0.5);
+    position: relative;
+    isolation: isolate;
+    background-color: var(--glass-tint);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.03);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.03) var(--lg-refract,);
+    border: 1px solid transparent;
+    box-shadow:
+      inset 0 1px 0 var(--lip-top),
+      inset 0 -1px 0 var(--lip-bottom),
+      inset 1px 0 0 rgb(255 255 255 / 0.28),
+      inset 0 16px 26px -20px rgb(255 255 255 / 0.9),
+      inset 0 -22px 30px -26px var(--shade),
+      0 1px 1px rgb(14 52 38 / 0.04),
+      0 10px 26px -12px rgb(14 52 38 / 0.18),
+      0 34px 64px -34px rgb(14 52 38 / 0.24);
+  }
+  :is(.glass, .surface-mint, .surface-ivory, .surface-anchor, .chip-glass, .glass-btn)::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1.25px;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      var(--rim-hi) 0%,
+      var(--rim-mid, rgb(255 255 255 / 0.55)) 14%,
+      var(--rim-mint, rgb(190 240 215 / 0.35)) 30%,
+      var(--rim-lo) 46%,
+      var(--rim-lo) 60%,
+      var(--rim-coral, rgb(255 190 170 / 0.3)) 76%,
+      var(--rim-end, rgb(255 255 255 / 0.7)) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  :is(.glass, .surface-mint, .surface-ivory, .surface-anchor, .chip-glass, .glass-btn)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        var(--sheen-size, 260px) circle at var(--lx, 18%) var(--ly, -10%),
+        var(--sheen),
+        transparent 62%
+      ),
+      linear-gradient(168deg, rgb(255 255 255 / 0.32), transparent 34%);
+    opacity: 0.55;
+    transition: opacity var(--t-slow) var(--ease-ink);
+  }
+  :is(.glass, .surface-mint, .surface-ivory, .surface-anchor, .chip-glass, .glass-btn).lg-hot::before {
+    opacity: 1;
   }
 
   /* Dark emerald anchor surface (CTA cards, featured highlights). */
@@ -394,49 +473,230 @@ body {
 
 /* ---- Surface personalities (Dashboard, Courses, Library, Notes) ---- */
 @layer components {
-  /* Mint-tinted frosted bento tile. */
+  /* ── Glass controls ──
+     Buttons are capsules of liquid glass. Tinted ones (primary, coral) are coloured glass with
+     light inside; plain ones are clear. Like iOS, a button swells a touch and brightens while it
+     is held, then springs back. */
+  .glass-btn {
+    --glass-blur: 4px;
+    --sheen-size: 120px;
+    box-shadow:
+      inset 0 1px 0 var(--lip-top),
+      inset 0 -1px 0 var(--lip-bottom),
+      inset 0 10px 16px -12px rgb(255 255 255 / 0.85),
+      0 1px 2px rgb(14 52 38 / 0.08),
+      0 6px 16px -8px rgb(14 52 38 / 0.22);
+    transition:
+      scale var(--d-bouncy) var(--spring-bouncy),
+      filter 200ms ease,
+      background-color 200ms ease,
+      color 150ms ease;
+  }
+  .glass-btn:not(:disabled):hover {
+    filter: brightness(1.04) saturate(1.05);
+  }
+  .glass-btn:not(:disabled):active {
+    scale: 1.045;
+    filter: brightness(1.1) saturate(1.1);
+    transition-duration: 160ms, 120ms, 120ms, 120ms;
+    transition-timing-function: ease-out;
+  }
+  .glass-btn:not(:disabled):active::before {
+    opacity: 1;
+  }
+  .glass-btn.is-tinted {
+    --glass-tint: rgb(13 98 72 / 0.9);
+    --rim-hi: rgb(200 255 230 / 0.85);
+    --rim-mid: rgb(200 255 230 / 0.35);
+    --rim-end: rgb(200 255 230 / 0.45);
+    --lip-top: rgb(200 255 230 / 0.55);
+    --lip-bottom: rgb(0 30 20 / 0.35);
+    --sheen: rgb(200 255 230 / 0.35);
+    color: #fff;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%);
+  }
+  .glass-btn.is-coral {
+    --glass-tint: rgb(196 64 34 / 0.9);
+    --rim-hi: rgb(255 220 205 / 0.85);
+    --lip-top: rgb(255 220 205 / 0.55);
+    --lip-bottom: rgb(60 10 0 / 0.3);
+    --sheen: rgb(255 220 205 / 0.35);
+    color: #fff;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%);
+  }
+  .glass-btn.is-clear {
+    --glass-tint: rgb(255 255 255 / 0.55);
+    color: var(--color-ink);
+  }
+  .glass-btn.is-danger {
+    --glass-tint: rgb(255 255 255 / 0.5);
+    color: var(--color-pen-dark);
+  }
+
+  /* Fields: a recessed pane of frosted glass. (Inputs cannot carry ::before/::after, so the
+     rim and depth are all in the shadow.) Focus lifts the pane and rings it in mint light. */
+  .glass-field {
+    background-color: rgb(255 255 255 / 0.56);
+    -webkit-backdrop-filter: blur(8px) saturate(1.6);
+    backdrop-filter: blur(8px) saturate(1.6) var(--lg-refract,);
+    border: 1px solid rgb(255 255 255 / 0.7);
+    box-shadow:
+      inset 0 1px 2px rgb(14 52 38 / 0.08),
+      inset 0 0 0 0.5px rgb(14 52 38 / 0.06),
+      0 1px 0 rgb(255 255 255 / 0.6);
+    transition:
+      box-shadow 260ms var(--ease-ink),
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+  .glass-field:hover {
+    background-color: rgb(255 255 255 / 0.66);
+  }
+  .glass-field:focus,
+  .glass-field:focus-visible {
+    outline: none;
+    background-color: rgb(255 255 255 / 0.8);
+    border-color: rgb(16 150 105 / 0.45);
+    box-shadow:
+      inset 0 1px 2px rgb(14 52 38 / 0.06),
+      0 0 0 4px rgb(16 185 129 / 0.16),
+      0 6px 18px -10px rgb(14 92 70 / 0.35);
+  }
+
+  /* Chips and badges: small drops of tinted glass. No blur (there are many of them); the gloss
+     is a highlight on the top edge and a hairline rim. */
+  .glass-chip {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.65),
+      inset 0 0 0 0.5px rgb(14 52 38 / 0.1),
+      0 1px 2px rgb(14 52 38 / 0.06);
+  }
+
+  /* iOS switch: a glass track; the white knob stretches while it is pressed and springs across. */
+  .ios-switch {
+    position: relative;
+    width: 51px;
+    height: 31px;
+    flex: none;
+    border-radius: 999px;
+    background: rgb(120 130 125 / 0.22);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.12),
+      inset 0 0 0 0.5px rgb(0 0 0 / 0.06);
+    transition: background-color 300ms ease;
+  }
+  .ios-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 27px;
+    height: 27px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #fff, #f3f5f4);
+    box-shadow:
+      0 3px 8px rgb(0 0 0 / 0.16),
+      0 1px 1px rgb(0 0 0 / 0.12),
+      inset 0 0 0 0.5px rgb(0 0 0 / 0.04);
+    transition:
+      translate var(--d-bouncy) var(--spring-bouncy),
+      width var(--d-snappy) var(--spring-snappy);
+  }
+  :checked + .ios-switch {
+    background: var(--color-brand);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 60%);
+  }
+  :checked + .ios-switch::after {
+    translate: 20px 0;
+  }
+  label:active > .ios-switch::after {
+    width: 33px;
+  }
+  label:active > :checked + .ios-switch::after {
+    translate: 14px 0;
+  }
+  :focus-visible + .ios-switch {
+    outline: 2px solid var(--color-pen);
+    outline-offset: 2px;
+  }
+
+  /* Menus open like iOS context menus: out of the button, on a bouncy spring. */
+  .glass-menu {
+    --glass-tint: rgb(250 251 248 / 0.78);
+    --glass-blur: 26px;
+    transform-origin: var(--menu-origin, top right);
+  }
+
+  /* Mint-tinted glass (sea glass). */
   .surface-mint {
-    background: rgb(235 247 240 / 0.8);
-    border: 1px solid rgb(13 92 70 / 0.14);
-    backdrop-filter: blur(10px);
-    box-shadow: var(--shadow-card);
+    --glass-tint: rgb(226 246 236 / 0.5);
   }
-  /* Warm ivory frosted tile. */
+  /* Warm glass, like a pane over old paper. */
   .surface-ivory {
-    background: rgb(251 248 241 / 0.85);
-    border: 1px solid rgb(15 46 35 / 0.1);
-    backdrop-filter: blur(10px);
-    box-shadow: var(--shadow-card);
+    --glass-tint: rgb(253 248 238 / 0.55);
   }
-  /* Dark-emerald anchor card: one per view. */
+  /* Smoked emerald glass: the one dark focal tile per view. */
   .surface-anchor {
-    background: linear-gradient(145deg, #0e3426, #144634);
-    border: 1px solid rgb(255 255 255 / 0.14);
+    --glass-tint: rgb(12 48 35 / 0.86);
+    --glass-blur: 12px;
+    --rim-hi: rgb(200 255 230 / 0.75);
+    --rim-lo: rgb(255 255 255 / 0.06);
+    --rim-mid: rgb(200 255 230 / 0.3);
+    --rim-end: rgb(200 255 230 / 0.35);
+    --lip-top: rgb(190 255 225 / 0.38);
+    --lip-bottom: rgb(0 0 0 / 0.3);
+    --shade: rgb(0 0 0 / 0.35);
+    --sheen: rgb(167 243 208 / 0.22);
     color: #f6f5f0;
     box-shadow:
-      var(--shadow-lift),
-      0 0 40px -12px rgb(110 231 183 / 0.35);
+      inset 0 1px 0 var(--lip-top),
+      inset 0 -1px 0 var(--lip-bottom),
+      inset 0 18px 30px -22px rgb(167 243 208 / 0.35),
+      0 2px 4px rgb(14 52 38 / 0.2),
+      0 22px 44px -18px rgb(14 52 38 / 0.5),
+      0 0 46px -14px rgb(110 231 183 / 0.4);
+  }
+  /* Small glass pill (filters, toggles). */
+  .chip-glass {
+    --glass-blur: 12px;
+    --sheen-size: 90px;
+    color: var(--color-ink-2);
+  }
+  .chip-glass.is-on {
+    --glass-tint: rgb(14 52 38 / 0.88);
+    --rim-hi: rgb(200 255 230 / 0.7);
+    --lip-top: rgb(190 255 225 / 0.35);
+    --sheen: rgb(167 243 208 / 0.2);
+    color: #f6f5f0;
   }
 }
 
 /* ---- Pop-ups: centered modal and right-side drawer, both on native <dialog> ----
    <dialog> already gives us Escape-to-close and focus trapping, so the CSS only animates. */
 @media (prefers-reduced-motion: no-preference) {
+  /* A dialog springs up out of the page like an iOS alert: small and blurred, then a little
+     too big, then settled. */
   dialog.modal-pop[open] {
-    animation: modal-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    animation:
+      modal-pop var(--d-bouncy) var(--spring-bouncy),
+      modal-fade 220ms ease-out;
   }
   dialog.modal-pop[open]::backdrop,
   dialog.drawer[open]::backdrop {
-    animation: scrim-in 0.2s ease-out;
+    animation: scrim-in 300ms ease-out;
   }
   dialog.drawer[open] {
-    animation: drawer-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: drawer-in var(--d-smooth) var(--spring-smooth);
   }
   @keyframes modal-pop {
     from {
+      transform: translateY(26px) scale(0.86);
+    }
+  }
+  @keyframes modal-fade {
+    from {
       opacity: 0;
-      transform: scale(0.96);
-      filter: blur(3px);
+      filter: blur(6px);
     }
   }
   @keyframes drawer-in {
@@ -453,13 +713,15 @@ body {
 
 /* ---- Toast ---- */
 @media (prefers-reduced-motion: no-preference) {
+  /* Toasts drop in like an iOS banner: from below, slightly small, with a bounce. */
   .toast {
-    animation: toast-in 0.25s ease-out;
+    animation:
+      toast-in var(--d-bouncy) var(--spring-bouncy),
+      modal-fade 200ms ease-out;
   }
   @keyframes toast-in {
     from {
-      opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(30px) scale(0.84);
     }
   }
 }
@@ -522,35 +784,42 @@ body {
     position: relative;
     isolation: isolate;
   }
-  .surface-anchor::before {
-    content: "";
-    position: absolute;
-    right: -18px;
-    bottom: -18px;
-    width: 150px;
-    height: 150px;
-    z-index: -1;
-    opacity: 0.07;
-    pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='white' stroke-width='2'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Ccircle cx='50' cy='50' r='40' stroke-dasharray='2 3'/%3E%3Cpath d='M22 62V36q14-4 28 4 14-8 28-4v26q-14-4-28 4-14-8-28-4zM50 40v26'/%3E%3C/svg%3E")
-      center / contain no-repeat;
+  .surface-anchor {
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='white' stroke-opacity='0.08' stroke-width='2'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Ccircle cx='50' cy='50' r='40' stroke-dasharray='2 3'/%3E%3Cpath d='M22 62V36q14-4 28 4 14-8 28-4v26q-14-4-28 4-14-8-28-4zM50 40v26'/%3E%3C/svg%3E"),
+      linear-gradient(150deg, rgb(255 255 255 / 0.06), transparent 40%, rgb(0 0 0 / 0.12));
+    background-size:
+      150px 150px,
+      auto;
+    background-position:
+      right -18px bottom -18px,
+      0 0;
+    background-repeat: no-repeat;
   }
 }
 
 /* ---- Page motion ---- */
 @media (prefers-reduced-motion: no-preference) {
+  /* A new page settles in like an iOS screen: from slightly back and below, on a spring. */
   .page-enter {
-    animation: page-enter var(--t-slow) var(--ease-ink);
+    animation: page-enter var(--d-smooth) var(--spring-smooth);
   }
   @keyframes page-enter {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px) scale(0.985);
     }
+  }
+  /* Press feedback: things you tap give a little, then spring back. */
+  .interactive-tile,
+  .press {
+    transition: scale var(--d-bouncy) var(--spring-bouncy);
   }
   .interactive-tile:active,
   .press:active {
-    transform: scale(0.97);
+    scale: 0.96;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
   }
 }
 /* The thin bar under the header while a page loads. */
@@ -915,6 +1184,164 @@ body {
    switched off under prefers-reduced-motion. */
 :root {
   --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
+  /* iOS-style springs (damped spring curves, SwiftUI bounce 0.15 / 0.22 / 0.34), written as
+     linear() so CSS plays the real curve: a slight overshoot, then settling. */
+  --spring-snappy: linear(
+    0,
+    0.0139,
+    0.0504,
+    0.1027,
+    0.1653,
+    0.234,
+    0.3052,
+    0.3765,
+    0.446,
+    0.5123,
+    0.5744,
+    0.6318,
+    0.6841,
+    0.7314,
+    0.7736,
+    0.8109,
+    0.8436,
+    0.8721,
+    0.8966,
+    0.9175,
+    0.9352,
+    0.9501,
+    0.9624,
+    0.9726,
+    0.9809,
+    0.9875,
+    0.9928,
+    0.9969,
+    1,
+    1.0023,
+    1.004,
+    1.0051,
+    1.0058,
+    1.0062,
+    1.0063,
+    1.0062,
+    1.006,
+    1.0056,
+    1.0052,
+    1.0048,
+    1.0044,
+    1.0039,
+    1.0035,
+    1.0031,
+    1.0027,
+    1.0023,
+    1.002,
+    1.0017,
+    1
+  );
+  --spring-smooth: linear(
+    0,
+    0.0131,
+    0.0478,
+    0.0983,
+    0.1596,
+    0.2278,
+    0.2994,
+    0.372,
+    0.4435,
+    0.5124,
+    0.5775,
+    0.6381,
+    0.6937,
+    0.7441,
+    0.7892,
+    0.8292,
+    0.8641,
+    0.8944,
+    0.9203,
+    0.9422,
+    0.9604,
+    0.9755,
+    0.9876,
+    0.9973,
+    1.0048,
+    1.0104,
+    1.0145,
+    1.0172,
+    1.0189,
+    1.0198,
+    1.0199,
+    1.0195,
+    1.0187,
+    1.0177,
+    1.0164,
+    1.015,
+    1.0136,
+    1.0121,
+    1.0107,
+    1.0094,
+    1.0081,
+    1.0069,
+    1.0058,
+    1.0048,
+    1.004,
+    1.0032,
+    1.0025,
+    1.002,
+    1
+  );
+  --spring-bouncy: linear(
+    0,
+    0.02,
+    0.0725,
+    0.1478,
+    0.2375,
+    0.3346,
+    0.4336,
+    0.5304,
+    0.6217,
+    0.7054,
+    0.7802,
+    0.8452,
+    0.9005,
+    0.9462,
+    0.983,
+    1.0115,
+    1.0327,
+    1.0475,
+    1.0569,
+    1.0619,
+    1.0633,
+    1.0619,
+    1.0586,
+    1.0538,
+    1.0481,
+    1.0419,
+    1.0356,
+    1.0295,
+    1.0238,
+    1.0185,
+    1.0138,
+    1.0097,
+    1.0062,
+    1.0033,
+    1.001,
+    0.9992,
+    0.9979,
+    0.997,
+    0.9964,
+    0.9961,
+    0.996,
+    0.9961,
+    0.9963,
+    0.9966,
+    0.997,
+    0.9974,
+    0.9978,
+    0.9981,
+    1
+  );
+  --d-snappy: 380ms;
+  --d-smooth: 560ms;
+  --d-bouncy: 680ms;
   --t-quick: 150ms;
   --t-base: 250ms;
   --t-slow: 500ms;
@@ -946,100 +1373,38 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .page-enter > * > :not(dialog) {
-    animation: fx-rise var(--t-slow) var(--ease-ink) calc(var(--i, 0) * var(--stagger)) both;
+    animation: fx-rise var(--d-smooth) var(--spring-smooth) calc(var(--i, 0) * var(--stagger)) both;
   }
-  /* Each course tab opens in its own way: the panel slides in from the side of the tab that
-     was clicked, then its sections arrive with that tab's signature move. */
+  /* A course tab slides in from the side of the tab that was tapped, like an iOS segmented
+     page, and its sections follow on the same spring, one after another. */
   .tab-stage {
-    animation: tab-in var(--t-slow) var(--ease-ink) both;
+    animation: tab-in var(--d-smooth) var(--spring-smooth) both;
   }
   .tab-stage[data-dir="back"] {
     animation-name: tab-in-back;
   }
   .tab-stage > * > :not(dialog) {
-    animation: var(--fx, fx-rise) var(--t-slow) var(--ease-ink) calc(80ms + var(--i, 0) * var(--stagger)) both;
-  }
-  .tab-stage[data-fx="radar"] {
-    --fx: fx-focus;
-  }
-  .tab-stage[data-fx="papers"] {
-    --fx: fx-deal;
-  }
-  .tab-stage[data-fx="practice"] {
-    --fx: fx-write;
-  }
-  .tab-stage[data-fx="mocks"] {
-    --fx: fx-flip;
-  }
-  .tab-stage[data-fx="syllabus"] {
-    --fx: fx-ink;
+    animation: fx-rise var(--d-smooth) var(--spring-smooth) calc(60ms + var(--i, 0) * var(--stagger)) both;
   }
 
   @keyframes tab-in {
     from {
       opacity: 0;
-      transform: translateX(22px);
+      transform: translateX(34px);
     }
   }
   @keyframes tab-in-back {
     from {
       opacity: 0;
-      transform: translateX(-22px);
+      transform: translateX(-34px);
     }
   }
   @keyframes fx-rise {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(18px) scale(0.985);
     }
   }
-  /* Radar: sections pull into focus like a lens. */
-  @keyframes fx-focus {
-    from {
-      opacity: 0;
-      transform: scale(0.97);
-      filter: blur(5px);
-    }
-  }
-  /* Papers: dealt onto the desk, slightly askew, then squared up. */
-  @keyframes fx-deal {
-    from {
-      opacity: 0;
-      transform: translate(-18px, 20px) rotate(-2.4deg);
-    }
-  }
-  /* Practice: written in from left to right. */
-  @keyframes fx-write {
-    from {
-      opacity: 0.2;
-      clip-path: inset(0 100% 0 0 round 14px);
-    }
-    99% {
-      opacity: 1;
-      clip-path: inset(-40px -40px -40px -40px);
-    }
-    to {
-      opacity: 1;
-      clip-path: none;
-    }
-  }
-  /* Mock exams: exam sheets flipped over onto the desk. */
-  @keyframes fx-flip {
-    from {
-      opacity: 0;
-      transform: perspective(900px) rotateX(16deg) translateY(12px);
-      transform-origin: 50% 0;
-    }
-  }
-  /* Syllabus: ink soaking into the page. */
-  @keyframes fx-ink {
-    from {
-      opacity: 0;
-      filter: blur(6px);
-      transform: translateY(6px);
-    }
-  }
-
   /* The coral pen line under a page title, drawn when the page opens. */
   .pen-line path {
     stroke-dasharray: 1;
@@ -1054,7 +1419,7 @@ body {
 
   /* Red-pen marking: each point's tick or cross is drawn, row after row. */
   .mark-row {
-    animation: fx-rise var(--t-slow) var(--ease-ink) var(--d, 0ms) both;
+    animation: fx-rise var(--d-smooth) var(--spring-smooth) var(--d, 0ms) both;
   }
   .pen-mark path {
     stroke-dasharray: 1;
@@ -1176,16 +1541,39 @@ body {
 }
 [data-theme="night"] .ambient {
   background:
+    url("/art/wall-night.webp") center / cover no-repeat,
     radial-gradient(60rem 38rem at 6% -8%, rgb(16 185 129 / 0.12), transparent 60%),
-    radial-gradient(46rem 34rem at 98% 4%, rgb(255 90 54 / 0.06), transparent 60%);
+    var(--color-paper);
 }
-[data-theme="night"] :is(.glass, .surface-ivory) {
-  background: rgb(17 32 26 / 0.82);
-  border-color: rgb(255 255 255 / 0.07);
+/* Night glass: dark smoked panes that glow faintly at the rim. */
+[data-theme="night"] :is(.glass, .surface-ivory, .surface-mint, .chip-glass:not(.is-on)) {
+  --glass-tint: rgb(14 30 24 / 0.6);
+  --rim-hi: rgb(190 255 225 / 0.42);
+  --rim-mid: rgb(190 255 225 / 0.2);
+  --rim-mint: rgb(120 220 180 / 0.14);
+  --rim-coral: rgb(255 160 130 / 0.1);
+  --rim-end: rgb(190 255 225 / 0.22);
+  --rim-lo: rgb(255 255 255 / 0.04);
+  --lip-top: rgb(190 255 225 / 0.16);
+  --lip-bottom: rgb(0 0 0 / 0.4);
+  --shade: rgb(0 0 0 / 0.4);
+  --sheen: rgb(167 243 208 / 0.12);
+  box-shadow:
+    inset 0 1px 0 var(--lip-top),
+    inset 0 -1px 0 var(--lip-bottom),
+    inset 0 16px 26px -20px rgb(167 243 208 / 0.12),
+    0 2px 4px rgb(0 0 0 / 0.35),
+    0 22px 44px -20px rgb(0 0 0 / 0.7);
 }
 [data-theme="night"] .surface-mint {
-  background: rgb(19 52 40 / 0.6);
-  border-color: rgb(106 214 170 / 0.16);
+  --glass-tint: rgb(18 52 40 / 0.55);
+}
+[data-theme="night"] :is(.glass, .surface-ivory, .surface-mint, .surface-anchor, .chip-glass)::before {
+  background: radial-gradient(
+    var(--sheen-size, 260px) circle at var(--lx, 18%) var(--ly, -10%),
+    var(--sheen),
+    transparent 62%
+  );
 }
 [data-theme="night"]
   :is(.bg-white, .bg-white\/95, .bg-white\/80, .bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40) {
@@ -1262,4 +1650,207 @@ body.focus-exam .exam-list:focus-within .exam-q:not(:focus-within) {
 }
 [data-theme="night"] .text-\[\#b8341a\] {
   color: var(--color-pen-dark);
+}
+
+/* People who ask for less transparency get solid panes (and no refraction). */
+@media (prefers-reduced-transparency: reduce) {
+  :is(.glass, .surface-mint, .surface-ivory, .chip-glass) {
+    --glass-tint: var(--color-card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ───────── Dashboard hero: a pane of glass holding two iOS-style widgets ───────── */
+/* Each widget is a lens of clearer glass inside the pane. */
+.widget {
+  --glass-tint: rgb(255 255 255 / 0.42);
+  --glass-blur: 8px;
+  --sheen-size: 200px;
+  box-shadow:
+    inset 0 1px 0 var(--lip-top),
+    inset 0 -1px 0 var(--lip-bottom),
+    inset 0 14px 22px -18px rgb(255 255 255 / 0.9),
+    0 2px 4px rgb(14 52 38 / 0.06),
+    0 14px 30px -18px rgb(14 52 38 / 0.3);
+}
+[data-theme="night"] .widget {
+  --glass-tint: rgb(20 40 33 / 0.55);
+}
+
+/* Section headings get a small glossy capsule in front, like an iOS section accent. */
+.ink-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ink-head::before {
+  content: "";
+  width: 0.32em;
+  height: 0.95em;
+  flex: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #34d399, var(--color-brand));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 2px 6px rgb(14 92 70 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Widgets pop in one after the other on a bouncy spring, then their rings fill and the week's
+     bars grow, like iOS widgets settling onto the Home Screen. */
+  .widget {
+    animation:
+      widget-pop var(--d-bouncy) var(--spring-bouncy) both,
+      modal-fade 260ms ease-out both;
+    animation-delay: calc(160ms + var(--w, 0) * 90ms);
+  }
+  .widget-ring {
+    animation: ring-draw 1.1s var(--spring-smooth) both;
+    animation-delay: calc(360ms + var(--w, 0) * 90ms);
+  }
+  .week-bar {
+    transform-origin: bottom;
+    animation: bar-grow var(--d-bouncy) var(--spring-bouncy) both;
+    animation-delay: calc(520ms + var(--i) * 45ms);
+  }
+  @keyframes widget-pop {
+    from {
+      transform: translateY(14px) scale(0.82);
+    }
+  }
+  @keyframes ring-draw {
+    from {
+      stroke-dashoffset: var(--ring-len);
+    }
+  }
+  @keyframes bar-grow {
+    from {
+      transform: scaleY(0.1);
+    }
+  }
+}
+
+/* Outline badges and secondary text keep their contrast on the dark emerald glass. */
+.surface-anchor .text-ink-2 {
+  color: rgb(255 255 255 / 0.82);
+}
+.surface-anchor .border-line-2 {
+  border-color: rgb(255 255 255 / 0.32);
+}
+
+/* ───────── Floating glass bars and the sliding lens ───────── */
+/* The top bar and the phone's tab bar float above the page as capsules of glass. They blur
+   harder than tiles because page text scrolls underneath them. */
+.nav-capsule {
+  --glass-tint: rgb(250 248 242 / 0.6);
+  --glass-blur: 14px;
+  --sheen-size: 340px;
+}
+/* The lens: a drop of clearer, brighter glass under the active item. It slides with a slight
+   overshoot (translate) and squashes as it travels (scale, run by GlassLens). */
+.lens {
+  --glass-tint: rgb(255 255 255 / 0.72);
+  --glass-blur: 4px;
+  --sheen-size: 120px;
+  z-index: 0;
+  opacity: 0;
+  transition:
+    translate 480ms cubic-bezier(0.34, 1.28, 0.5, 1),
+    width 480ms cubic-bezier(0.34, 1.28, 0.5, 1),
+    height 300ms var(--ease-ink),
+    opacity 200ms ease;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(14 52 38 / 0.08),
+    0 1px 2px rgb(14 52 38 / 0.08),
+    0 6px 16px -8px rgb(14 52 38 / 0.25);
+}
+.tab-capsule {
+  --glass-tint: rgb(255 255 255 / 0.38);
+}
+[data-theme="night"] .nav-capsule {
+  --glass-tint: rgb(12 26 21 / 0.66);
+}
+[data-theme="night"] .lens {
+  --glass-tint: rgb(190 255 225 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(190 255 225 / 0.22),
+    0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lens {
+    transition: opacity 150ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glass-menu {
+    animation:
+      menu-pop var(--d-bouncy) var(--spring-bouncy),
+      modal-fade 180ms ease-out;
+  }
+  @keyframes menu-pop {
+    from {
+      transform: scale(0.6);
+    }
+  }
+}
+[data-theme="night"] .glass-btn.is-clear,
+[data-theme="night"] .glass-btn.is-danger {
+  --glass-tint: rgb(30 52 44 / 0.6);
+  --rim-hi: rgb(190 255 225 / 0.4);
+  --rim-mid: rgb(190 255 225 / 0.16);
+  --rim-end: rgb(190 255 225 / 0.2);
+  --lip-top: rgb(190 255 225 / 0.18);
+  --lip-bottom: rgb(0 0 0 / 0.4);
+  --sheen: rgb(167 243 208 / 0.12);
+  color: var(--color-ink);
+}
+[data-theme="night"] .glass-btn.is-tinted {
+  --glass-tint: rgb(22 140 100 / 0.85);
+}
+[data-theme="night"] .glass-btn.is-danger {
+  color: #ff9b80;
+}
+[data-theme="night"] .glass-field {
+  background-color: rgb(16 32 26 / 0.6);
+  border-color: rgb(190 255 225 / 0.12);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.3),
+    0 1px 0 rgb(190 255 225 / 0.05);
+}
+[data-theme="night"] .glass-field:focus {
+  background-color: rgb(18 38 30 / 0.85);
+  border-color: rgb(95 211 165 / 0.5);
+}
+[data-theme="night"] .glass-chip {
+  box-shadow:
+    inset 0 1px 0 rgb(190 255 225 / 0.14),
+    inset 0 0 0 0.5px rgb(190 255 225 / 0.1);
+}
+[data-theme="night"] .ios-switch {
+  background: rgb(120 140 130 / 0.28);
+}
+[data-theme="night"] .glass-menu {
+  --glass-tint: rgb(14 30 24 / 0.82);
+}
+/* Dialogs are sheets of glass over a softly blurred, dimmed page. */
+dialog.glass-sheet {
+  --glass-tint: rgb(250 251 248 / 0.84);
+  --glass-blur: 30px;
+}
+dialog.glass-sheet::backdrop {
+  background: rgb(8 24 18 / 0.28);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+[data-theme="night"] dialog.glass-sheet {
+  --glass-tint: rgb(14 28 23 / 0.86);
+}
+
+/* While a slower device scrolls, panes keep their frosted glass and rims but stop bending the
+   page behind them (lib/liquid-glass.js decides, from measured frame times). */
+html.lg-scrolling :is(.glass, .surface-mint, .surface-ivory, .surface-anchor, .chip-glass) {
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8) brightness(1.03);
 }

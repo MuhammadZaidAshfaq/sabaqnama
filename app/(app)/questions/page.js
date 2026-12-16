@@ -6,7 +6,9 @@ export const metadata = { title: "Question bank" };
 export default function QuestionsPage() {
   return (
     <>
-      <PageHeader title="Question bank">Every question from every paper you’ve scanned.</PageHeader>
+      <PageHeader title="Question bank">
+        Every question you have: from the papers you scanned and from your AI practice, in every course.
+      </PageHeader>
       <QuestionBank />
     </>
   );

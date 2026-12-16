@@ -284,7 +284,7 @@ function TestView({ mock, items, course, onSubmitted }) {
 
   return (
     <>
-      <div className="exam-bar sticky top-14 z-20 -mx-4 mb-5 border-b border-line bg-paper/95 px-4 py-2.5 backdrop-blur-md">
+      <div className="exam-bar sticky top-[78px] z-20 -mx-4 mb-5 border-b border-line bg-paper/95 px-4 py-2.5 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <TimerRing left={left} total={mock.durationMinutes * 60_000} urgent={urgent} />
           <span

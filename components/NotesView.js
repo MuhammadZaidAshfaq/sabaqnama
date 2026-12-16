@@ -14,7 +14,7 @@ function LinkButton({ href, children }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line-2 bg-card px-4 text-[14.5px] font-medium hover:bg-paper-2"
+      className="inline-flex h-10 items-center gap-1.5 glass-btn is-clear rounded-full px-4 text-[14.5px] font-medium"
     >
       {children} <ExternalIcon className="h-3.5 w-3.5" />
     </a>

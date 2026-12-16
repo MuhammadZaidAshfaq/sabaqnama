@@ -8,7 +8,7 @@ import { useToast } from "@/components/Toast";
 import { SlideOverDrawer } from "@/components/SlideOverDrawer";
 import { TutorPanel } from "@/components/TutorPanel";
 import { Badge, Input, Select, Button, ErrorBlock, LoadingBlock, EmptyState } from "@/components/ui";
-import { SearchIcon, StackIcon, CheckIcon } from "@/components/icons";
+import { SearchIcon, StackIcon, CheckIcon, SparkIcon } from "@/components/icons";
 import { MathText } from "@/components/MathText";
 
 function useDebounced(value, ms = 300) {
@@ -24,21 +24,29 @@ function useDebounced(value, ms = 300) {
 const accentFor = (type) =>
   type === "numerical" || type === "derivation" ? "border-l-pen" : "border-l-brand";
 
-/** One floating question card. Clicking it opens the practice drawer. */
+/**
+ * One floating question card. A scanned question opens the drawer (tag review, tutor);
+ * an AI practice question opens its practice page, where it can be answered and marked.
+ */
 function QuestionCard({ q, showCourse, onOpen }) {
+  const practice = q.kind === "practice";
   const lowConfidence = q.topicId && !q.reviewed && q.tagConfidence != null && q.tagConfidence < 0.6;
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={`glass bg-dots block w-full rounded-xl border-l-4 px-4 py-3.5 text-left transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:px-5 ${accentFor(q.questionType)}`}
-    >
+  const className = `glass bg-dots block w-full rounded-xl border-l-4 px-4 py-3.5 text-left transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:px-5 ${practice ? "border-l-marker" : accentFor(q.questionType)}`;
+  const body = (
+    <>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">
-        <span className="rounded bg-ink/10 px-1.5 py-0.5 font-mono font-medium text-ink-2">{q.number}</span>
+        {practice ? (
+          <span className="inline-flex items-center gap-1 rounded bg-marker-soft px-1.5 py-0.5 font-medium text-brand">
+            <SparkIcon className="h-3.5 w-3.5" /> AI practice
+          </span>
+        ) : (
+          <span className="rounded bg-ink/10 px-1.5 py-0.5 font-mono font-medium text-ink-2">{q.number}</span>
+        )}
         {showCourse && <span className="font-mono">{q.courseCode} ·</span>}
         <span>
-          {q.paperUniversity ? `${q.paperUniversity} · ` : ""}
-          {paperTitle(q.paperTerm, q.paperYear, q.paperExamType)}
+          {practice
+            ? "Written in your examiner’s style"
+            : `${q.paperUniversity ? `${q.paperUniversity} · ` : ""}${paperTitle(q.paperTerm, q.paperYear, q.paperExamType)}`}
         </span>
         {q.marks != null && (
           <span className="ml-auto rounded bg-marker-soft px-1.5 py-0.5 font-mono text-brand">
@@ -52,16 +60,32 @@ function QuestionCard({ q, showCourse, onOpen }) {
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {q.topicName ? <Badge tone="ink">{q.topicName}</Badge> : <Badge tone="warm">Untagged</Badge>}
         <Badge tone="outline">{typeLabel[q.questionType]}</Badge>
-        {q.reviewed && (
+        {q.reviewed && !practice && (
           <span className="inline-flex items-center gap-0.5 text-[13px] text-moss">
             <CheckIcon className="h-3.5 w-3.5" /> reviewed
           </span>
         )}
         {lowConfidence && <span className="text-[13px] text-[#b8341a]">check this tag</span>}
+        {practice && <span className="ml-auto text-[13px] font-medium text-brand">Answer it →</span>}
       </div>
+    </>
+  );
+  return practice ? (
+    <Link href={`/practice/${q.id}`} className={className}>
+      {body}
+    </Link>
+  ) : (
+    <button type="button" onClick={onOpen} className={className}>
+      {body}
     </button>
   );
 }
+
+const SOURCES = [
+  ["all", "All"],
+  ["papers", "Past papers"],
+  ["practice", "AI practice"],
+];
 
 /** Slide-over for one question: read it in full, confirm or fix its topic tag, move to the next one. */
 function QuestionDrawer({ open, questions, index, onIndex, onClose, onChanged }) {
@@ -188,6 +212,7 @@ export function QuestionBank({ courseId: fixedCourse, topics: fixedTopics }) {
   const [courseId, setCourseId] = useState(fixedCourse ?? "");
   const [topicId, setTopicId] = useState("");
   const [type, setType] = useState("");
+  const [source, setSource] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const q = useDebounced(search.trim());
@@ -202,11 +227,14 @@ export function QuestionBank({ courseId: fixedCourse, topics: fixedTopics }) {
     if (topicId) p.set("topicId", topicId);
     if (type) p.set("type", type);
     if (q) p.set("q", q);
+    if (source !== "all") p.set("source", source);
     return `/api/questions?${p}`;
-  }, [courseId, topicId, type, q, page]);
+  }, [courseId, topicId, type, q, page, source]);
   const { data, error, loading, reload } = useApi(path);
   const [openIndex, setOpenIndex] = useState(null);
-  const filtered = Boolean(topicId || type || q || (!fixedCourse && courseId));
+  // The drawer steps through scanned questions only; practice cards open their own page.
+  const scanned = useMemo(() => (data?.questions ?? []).filter((r) => r.kind !== "practice"), [data]);
+  const filtered = Boolean(topicId || type || q || source !== "all" || (!fixedCourse && courseId));
 
   return (
     <div className="space-y-4">
@@ -277,6 +305,34 @@ export function QuestionBank({ courseId: fixedCourse, topics: fixedTopics }) {
         </Select>
       </div>
 
+      <div role="radiogroup" aria-label="Where the questions come from" className="flex flex-wrap gap-1.5">
+        {SOURCES.map(([value, label]) => {
+          const n =
+            value === "all"
+              ? data?.counts && data.counts.papers + data.counts.practice
+              : data?.counts?.[value];
+          const on = source === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => {
+                setSource(value);
+                setPage(1);
+              }}
+              className={`chip-glass rounded-full px-3.5 py-1.5 text-[14px] font-medium transition-colors ${on ? "is-on" : ""}`}
+            >
+              {label}
+              {source === "all" && n != null && (
+                <span className="ml-1.5 font-mono text-[12px] opacity-70">{n}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       {loading && !data ? (
         <LoadingBlock label="Loading questions…" />
       ) : error ? (
@@ -286,7 +342,8 @@ export function QuestionBank({ courseId: fixedCourse, topics: fixedTopics }) {
           <EmptyState title="No matching questions">Try a different word or clear a filter.</EmptyState>
         ) : (
           <EmptyState icon={<StackIcon className="h-9 w-9" />} title="Your question bank is empty">
-            Every question from every paper you scan lands here, searchable and tagged by topic.
+            Every question from every paper you scan, and every AI practice question you make, lands here,
+            searchable and tagged by topic.
           </EmptyState>
         )
       ) : (
@@ -298,17 +355,17 @@ export function QuestionBank({ courseId: fixedCourse, topics: fixedTopics }) {
             {loading && <span>Updating…</span>}
           </div>
           <div className="space-y-3">
-            {data.questions.map((row, i) => (
+            {data.questions.map((row) => (
               <QuestionCard
                 key={row.id}
                 q={row}
                 showCourse={!fixedCourse && !courseId}
-                onOpen={() => setOpenIndex(i)}
+                onOpen={() => setOpenIndex(scanned.indexOf(row))}
               />
             ))}
           </div>
           <QuestionDrawer
-            questions={data.questions}
+            questions={scanned}
             index={openIndex ?? 0}
             onIndex={setOpenIndex}
             onClose={() => setOpenIndex(null)}

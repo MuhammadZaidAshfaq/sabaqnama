@@ -1,8 +1,10 @@
 "use client";
 
+import { GlassLens } from "@/components/GlassLens";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { useApi, api } from "@/lib/client";
 import { useShell } from "@/components/AppShell";
 import { useToast } from "@/components/Toast";
@@ -25,21 +27,31 @@ import { getFeel, setFeel, celebrate } from "@/lib/feel";
 import { clearOffline } from "@/lib/offline";
 
 /** A row of pill buttons that behaves as a radio group. */
+/** An iOS segmented control: a glass track with a drop of clearer glass under the choice. */
 function Choice({ label, value, options, onChange }) {
+  const items = useRef({});
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-paper p-1"
+      className="chip-glass relative inline-flex flex-wrap gap-0.5 rounded-full p-1"
     >
+      <GlassLens
+        getTarget={() => items.current[value]}
+        deps={[value, options.length]}
+        className="rounded-full"
+      />
       {options.map((o) => (
         <button
           key={o.value}
+          ref={(el) => {
+            items.current[o.value] = el;
+          }}
           type="button"
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded-lg px-3.5 py-1.5 text-[14.5px] transition-colors ${value === o.value ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2 hover:text-ink"}`}
+          className={`relative z-10 rounded-full px-4 py-1.5 text-[14.5px] font-medium transition-colors ${value === o.value ? "text-ink" : "text-ink-3 hover:text-ink"}`}
         >
           {o.label}
         </button>
@@ -48,19 +60,17 @@ function Choice({ label, value, options, onChange }) {
   );
 }
 
+/** An iOS switch (see .ios-switch): the knob stretches while pressed and springs across. */
 function Toggle({ label, hint, checked, onChange }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3">
+    <label className="flex cursor-pointer items-center gap-3">
       <input
         type="checkbox"
         className="peer sr-only"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
-      <span
-        aria-hidden="true"
-        className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-line-2 transition-colors peer-checked:bg-brand peer-focus-visible:outline-2 peer-focus-visible:outline-pen after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
-      />
+      <span aria-hidden="true" className="ios-switch" />
       <span>
         <span className="block text-[15px]">{label}</span>
         {hint && <span className="block text-[13px] text-ink-3">{hint}</span>}

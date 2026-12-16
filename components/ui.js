@@ -1,5 +1,7 @@
 "use client";
 
+import { GlassLens } from "@/components/GlassLens";
+
 import { useEffect, useRef, useState } from "react";
 import { EmptyIllo } from "@/components/Illustrations";
 import { useT } from "@/components/I18n";
@@ -7,15 +9,16 @@ import { useT } from "@/components/I18n";
 const cx = (...c) => c.filter(Boolean).join(" ");
 
 export function Button({ variant = "primary", size = "md", loading = false, className, children, ...props }) {
+  // Every button is a capsule of liquid glass: tinted for the main action, clear otherwise.
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[color,background-color,transform] active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-55 select-none";
-  const sizes = { sm: "h-8 px-3 text-[14px]", md: "h-10 px-4 text-sm", lg: "h-12 px-6 text-[16px]" };
+    "inline-flex items-center justify-center gap-2 rounded-full font-medium disabled:cursor-not-allowed disabled:opacity-55 select-none";
+  const sizes = { sm: "h-8 px-3.5 text-[14px]", md: "h-10 px-5 text-sm", lg: "h-12 px-7 text-[16px]" };
   const variants = {
-    primary: "bg-brand text-white hover:bg-brand-dark active:bg-[#06352a]",
-    pen: "bg-pen-dark text-white hover:bg-[#9c2b14]",
-    secondary: "border border-line-2 bg-card text-ink hover:bg-paper-2",
-    ghost: "text-ink-2 hover:bg-paper-2 hover:text-ink",
-    danger: "border border-pen/30 bg-card text-pen-dark hover:bg-pen-soft",
+    primary: "glass-btn is-tinted",
+    pen: "glass-btn is-coral",
+    secondary: "glass-btn is-clear",
+    ghost: "text-ink-2 transition-colors hover:bg-white/45 hover:text-ink active:bg-white/60",
+    danger: "glass-btn is-danger",
   };
   return (
     <button
@@ -65,7 +68,7 @@ export function Field({ label, hint, error, htmlFor, children, className }) {
 }
 
 const control =
-  "w-full rounded-lg border border-line-2 bg-card px-3 text-[16px] text-ink placeholder:text-ink-3 transition-colors focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:opacity-60";
+  "glass-field w-full rounded-xl px-3.5 text-[16px] text-ink placeholder:text-ink-3 disabled:opacity-60";
 
 export function Input({ className, ...props }) {
   return <input className={cx(control, "h-10", className)} {...props} />;
@@ -104,18 +107,18 @@ export function Card({ className, children, ...props }) {
 
 export function Badge({ tone = "neutral", className, children }) {
   const tones = {
-    neutral: "bg-paper-2 text-ink-2",
-    ink: "bg-ink text-paper",
-    hot: "bg-pen-soft text-pen-dark",
-    warm: "bg-warm-soft text-pen-dark",
-    cold: "bg-paper-2 text-ink-2",
-    good: "bg-moss-soft text-moss",
+    neutral: "bg-paper-2/70 text-ink-2",
+    ink: "bg-ink/90 text-paper",
+    hot: "bg-pen-soft/80 text-pen-dark",
+    warm: "bg-warm-soft/80 text-pen-dark",
+    cold: "bg-paper-2/70 text-ink-2",
+    good: "bg-moss-soft/80 text-moss",
     outline: "border border-line-2 text-ink-2",
   };
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-medium",
+        "glass-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-medium",
         tones[tone],
         className,
       )}
@@ -144,7 +147,7 @@ export function Alert({ tone = "error", children, className }) {
 
 export function EmptyState({ icon, title, children, action }) {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-line-2 bg-card/60 px-6 py-12 text-center">
+    <div className="glass flex flex-col items-center rounded-[24px] px-6 py-12 text-center">
       <EmptyIllo className="mb-2 w-40" />
       {icon && <div className="sr-only">{icon}</div>}
       <h3 className="font-display text-xl">{title}</h3>
@@ -254,17 +257,17 @@ export function Modal({ open, onClose, title, children, footer, wide = false }) 
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       className={cx(
-        "modal-pop m-auto w-[calc(100%-24px)] rounded-2xl border border-ink/10 bg-card/95 p-0 text-ink shadow-lift backdrop:bg-ink/40 backdrop:backdrop-blur-sm",
+        "glass glass-sheet modal-pop fixed m-auto w-[calc(100%-24px)] rounded-[28px] p-0 text-ink",
         wide ? "max-w-2xl" : "max-w-md",
       )}
     >
       {open && (
         <div className="flex max-h-[85dvh] flex-col">
-          <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+          <div className="flex items-center justify-between border-b border-ink/10 px-6 py-4">
             <h2 className="font-display text-[22px] leading-tight">{title}</h2>
             <button
               onClick={onClose}
-              className="rounded-md p-1 text-ink-3 hover:bg-paper-2 hover:text-ink"
+              className="press grid h-8 w-8 place-items-center rounded-full bg-ink/5 text-ink-3 transition-colors hover:bg-ink/10 hover:text-ink"
               aria-label="Close"
             >
               <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor">
@@ -272,8 +275,10 @@ export function Modal({ open, onClose, title, children, footer, wide = false }) 
               </svg>
             </button>
           </div>
-          <div className="overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
+          <div className="overflow-y-auto px-6 py-5">{children}</div>
+          {footer && (
+            <div className="flex justify-end gap-2 border-t border-ink/10 px-6 py-3.5">{footer}</div>
+          )}
         </div>
       )}
     </dialog>
@@ -339,22 +344,16 @@ export function ConfirmButton({
 }
 
 export function Tabs({ tabs, value, onChange }) {
-  const barRef = useRef(null);
   const buttons = useRef({});
-
-  // One underline slides to whichever tab is selected. It is moved by writing straight to the
-  // element's style, so a tab change costs no React re-render.
-  useEffect(() => {
-    const bar = barRef.current;
-    const btn = buttons.current[value];
-    if (!bar || !btn) return;
-    bar.style.width = `${btn.offsetWidth - 16}px`;
-    bar.style.transform = `translateX(${btn.offsetLeft + 8}px)`;
-  }, [value, tabs]);
-
   return (
-    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
-      <div className="relative flex min-w-max gap-1 border-b border-ink/10">
+    <div className="-mx-4 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0" role="tablist">
+      {/* A segmented bar of glass; the selected tab sits under a sliding drop of clearer glass. */}
+      <div className="chip-glass tab-capsule relative flex w-max min-w-max gap-0.5 rounded-full p-1">
+        <GlassLens
+          getTarget={() => buttons.current[value]}
+          deps={[value, tabs.length]}
+          className="tab-lens rounded-full"
+        />
         {tabs.map((t) => (
           <button
             key={t.value}
@@ -365,7 +364,7 @@ export function Tabs({ tabs, value, onChange }) {
             aria-selected={value === t.value}
             onClick={() => onChange(t.value)}
             className={cx(
-              "relative px-3.5 pb-2.5 pt-1.5 text-sm font-medium transition-colors",
+              "relative z-10 rounded-full px-4 py-2 text-sm font-medium transition-colors",
               value === t.value ? "text-ink" : "text-ink-3 hover:text-ink-2",
             )}
           >
@@ -373,11 +372,6 @@ export function Tabs({ tabs, value, onChange }) {
             {t.count != null && <span className="ml-1.5 font-mono text-[12px] text-ink-3">{t.count}</span>}
           </button>
         ))}
-        <span
-          ref={barRef}
-          aria-hidden="true"
-          className="absolute -bottom-px left-0 h-[2px] rounded-full bg-pen transition-[transform,width] duration-300 ease-out motion-reduce:transition-none"
-        />
       </div>
     </div>
   );

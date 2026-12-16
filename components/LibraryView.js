@@ -430,7 +430,7 @@ function SubjectList({ title, subjects, onPick, note }) {
           </Button>
           <Link
             href="/notes"
-            className="inline-flex h-10 items-center rounded-lg border border-line-2 bg-card px-4 text-sm font-medium hover:bg-paper-2"
+            className="inline-flex h-10 items-center glass-btn is-clear rounded-full px-4 text-sm font-medium"
           >
             Open Notes →
           </Link>
@@ -487,7 +487,7 @@ function OnlineLinksCard({ s, subjectName }) {
             href={l.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-2 bg-card px-3 text-[14px] font-medium hover:bg-paper-2"
+            className="inline-flex h-9 items-center gap-1.5 glass-btn is-clear rounded-full px-3 text-[14px] font-medium"
           >
             {l.label} <ExternalIcon className="h-3.5 w-3.5" />
           </a>
